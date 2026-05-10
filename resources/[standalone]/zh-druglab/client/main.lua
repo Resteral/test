@@ -93,13 +93,24 @@ function SpawnPlantProp(plant)
     local drugConfig = Config.DrugTypes[plant.drugType]
     if not drugConfig then return end
 
-    -- Pick model based on growth stage
-    local stagePercent = plant.currentStage / drugConfig.growthStages
+    -- Pick model based on growth stage (use stageModels if available)
     local modelName
-    if stagePercent < 0.5 then
-        modelName = drugConfig.seedlingPropModel or 'prop_plant_01a'
+    local modelScale = 1.0
+
+    if drugConfig.stageModels and #drugConfig.stageModels > 0 then
+        local stageIdx = math.min(plant.currentStage + 1, #drugConfig.stageModels)
+        modelName = drugConfig.stageModels[stageIdx]
+        if drugConfig.stageScales then
+            modelScale = drugConfig.stageScales[stageIdx] or 1.0
+        end
     else
-        modelName = drugConfig.grownPropModel or 'prop_weed_01'
+        -- Legacy fallback
+        local stagePercent = plant.currentStage / drugConfig.growthStages
+        if stagePercent < 0.5 then
+            modelName = drugConfig.seedlingPropModel or 'prop_plant_01a'
+        else
+            modelName = drugConfig.grownPropModel or 'prop_weed_01'
+        end
     end
 
     local model = GetHashKey(modelName)
@@ -109,6 +120,11 @@ function SpawnPlantProp(plant)
     local prop = CreateObject(model, pos.x, pos.y, pos.z - 1.0, false, true, false)
     PlaceObjectOnGroundProperly(prop)
     FreezeEntityPosition(prop, true)
+
+    -- Apply scale for growth stage
+    if modelScale ~= 1.0 then
+        SetEntityScale(prop, modelScale, modelScale, modelScale)
+    end
 
     spawnedProps[plant.id] = prop
 

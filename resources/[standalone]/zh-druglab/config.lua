@@ -16,9 +16,27 @@ Config.DrugTypes = {
         seedItem = 'weed_seed',
         harvestItem = 'weed_raw',
         processedItem = 'weed_baggy',
-        propModel = 'prop_weed_01',               -- Pot plant prop
-        grownPropModel = 'prop_weed_01',           -- Fully grown prop
-        seedlingPropModel = 'prop_plant_01a',      -- Small seedling
+        -- Realistic growth stage models (soil pot → seedling → bushy plant → tall plant → budding → full bud)
+        stageModels = {
+            'prop_plant_pot_01',         -- Stage 0: Empty soil pot
+            'prop_weed_01',              -- Stage 1: Small seedling sprouting
+            'prop_weed_01',              -- Stage 2: Getting bushy (scaled up)
+            'prop_weed_02',              -- Stage 3: Tall with leaves
+            'prop_weed_02',              -- Stage 4: Budding (scaled up)
+            'prop_weed_01',              -- Stage 5: Full bud ready for harvest
+        },
+        stageScales = {
+            0.4,    -- Stage 0: tiny pot
+            0.5,    -- Stage 1: small seedling
+            0.7,    -- Stage 2: medium bush
+            0.85,   -- Stage 3: tall plant
+            1.0,    -- Stage 4: full size budding
+            1.1,    -- Stage 5: heavy with buds
+        },
+        -- Legacy fallback
+        propModel = 'prop_weed_01',
+        grownPropModel = 'prop_weed_01',
+        seedlingPropModel = 'prop_plant_pot_01',
         growthStages = 5,
         growthTimePerStage = 120,                  -- Seconds per growth stage (2 min each = 10 min total)
         waterNeeded = true,
@@ -37,9 +55,27 @@ Config.DrugTypes = {
         seedItem = 'coca_seed',
         harvestItem = 'coca_leaf',
         processedItem = 'coke_baggy',
-        propModel = 'prop_plant_palm_01a',
-        grownPropModel = 'prop_plant_palm_01a',
-        seedlingPropModel = 'prop_plant_01a',
+        stageModels = {
+            'prop_plant_pot_01',         -- Stage 0: Empty pot
+            'prop_plant_01a',            -- Stage 1: Tiny coca sprout
+            'prop_plant_01b',            -- Stage 2: Small bush
+            'prop_plant_fern_01a',       -- Stage 3: Leafy bush
+            'prop_plant_fern_01b',       -- Stage 4: Full coca bush
+            'prop_plant_fern_01a',       -- Stage 5: Dense with leaves
+            'prop_plant_fern_01b',       -- Stage 6: Ready to harvest
+        },
+        stageScales = {
+            0.4,    -- Stage 0
+            0.5,    -- Stage 1
+            0.65,   -- Stage 2
+            0.8,    -- Stage 3
+            0.9,    -- Stage 4
+            1.0,    -- Stage 5
+            1.1,    -- Stage 6
+        },
+        propModel = 'prop_plant_fern_01b',
+        grownPropModel = 'prop_plant_fern_01b',
+        seedlingPropModel = 'prop_plant_pot_01',
         growthStages = 6,
         growthTimePerStage = 180,                  -- 3 min each = 18 min total
         waterNeeded = true,
@@ -73,13 +109,41 @@ Config.DrugTypes = {
         processTime = 35,
         sellPrice = { min = 500, max = 1200 },
         color = { r = 33, g = 150, b = 243 },     -- Blue
-        -- Meth cooking requires chemicals, not plants
         cookingIngredients = {
             { item = 'pseudoephedrine', amount = 2 },
             { item = 'acetone', amount = 1 },
             { item = 'lithium', amount = 1 },
         },
         cookYield = { min = 2, max = 4 },
+    },
+}
+
+-- ============================================================================
+-- GROWING MINIGAME: Water Timing
+-- A moving bar goes back and forth — press SPACE when it's in the green zone
+-- Simple, fast, satisfying
+-- ============================================================================
+Config.GrowMinigame = {
+    enabled = true,                     -- Set false to skip minigames entirely
+    barSpeed = 2.0,                     -- Speed of the moving indicator (higher = harder)
+    greenZoneSize = 0.18,               -- Size of the green target zone (0.1-0.5, lower = harder)
+    -- Watering minigame: easier
+    watering = {
+        barSpeed = 1.5,
+        greenZoneSize = 0.25,
+        rounds = 2,                     -- How many rounds to pass
+    },
+    -- Planting minigame: medium
+    planting = {
+        barSpeed = 2.0,
+        greenZoneSize = 0.20,
+        rounds = 2,
+    },
+    -- Harvesting minigame: harder (quality depends on it)
+    harvesting = {
+        barSpeed = 2.5,
+        greenZoneSize = 0.15,
+        rounds = 3,
     },
 }
 

@@ -16,6 +16,7 @@ client_scripts {
     '@qbx_core/modules/playerdata.lua',
     'client/main.lua',
     'client/growing.lua',
+    'client/growgame.lua',
     'client/processing.lua',
     'client/minigames.lua',
 }

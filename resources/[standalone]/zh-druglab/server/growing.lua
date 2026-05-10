@@ -142,7 +142,7 @@ end)
 -- HARVESTING
 -- ============================================================================
 
-RegisterNetEvent('zh-druglab:server:harvestPlant', function(plantId)
+RegisterNetEvent('zh-druglab:server:harvestPlant', function(plantId, damaged)
     local src = source
     local player = exports.qbx_core:GetPlayer(src)
     if not player then return end
@@ -171,6 +171,11 @@ RegisterNetEvent('zh-druglab:server:harvestPlant', function(plantId)
     local amount = math.random(drugConfig.harvestAmount.min, drugConfig.harvestAmount.max)
     if plant.quality >= 90 then
         amount = amount + 1
+    end
+
+    -- Reduce amount if damaged during harvest minigame
+    if damaged then
+        amount = math.max(1, math.floor(amount * 0.6))
     end
 
     -- Give items

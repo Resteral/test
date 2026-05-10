@@ -33,6 +33,15 @@ RegisterNetEvent('zh-druglab:client:useSeed', function(drugType)
         return
     end
 
+    -- Growing minigame: planting
+    if Config.GrowMinigame and Config.GrowMinigame.enabled then
+        local gameResult = StartGrowMinigame('planting')
+        if not gameResult then
+            Notify('Failed to plant properly — seed wasted!', 'error')
+            return
+        end
+    end
+
     PlayConfigSound(Config.Sounds.plantSeed)
 
     -- Get position at player's feet with small random offset
@@ -65,6 +74,15 @@ RegisterNetEvent('zh-druglab:client:waterPlant', function(plantId)
     if not success then
         Notify('Watering cancelled', 'error')
         return
+    end
+
+    -- Growing minigame: watering
+    if Config.GrowMinigame and Config.GrowMinigame.enabled then
+        local gameResult = StartGrowMinigame('watering')
+        if not gameResult then
+            Notify('You spilled the water! Try again.', 'error')
+            return
+        end
     end
 
     PlayConfigSound(Config.Sounds.waterPlant)
@@ -100,6 +118,17 @@ RegisterNetEvent('zh-druglab:client:harvestPlant', function(plantId)
     if not success then
         Notify('Harvesting cancelled', 'error')
         return
+    end
+
+    -- Growing minigame: harvesting (quality depends on it)
+    if Config.GrowMinigame and Config.GrowMinigame.enabled then
+        local gameResult = StartGrowMinigame('harvesting')
+        if not gameResult then
+            Notify('You damaged some of the crop during harvest!', 'error')
+            -- Still harvest but with reduced quality
+            TriggerServerEvent('zh-druglab:server:harvestPlant', plantId, true) -- true = damaged harvest
+            return
+        end
     end
 
     PlayConfigSound(Config.Sounds.harvest)

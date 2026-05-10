@@ -36,6 +36,11 @@ window.addEventListener('message', (event) => {
             startTempControl(data.duration, data.targetTemp, data.tolerance);
             break;
 
+        // Growing minigame
+        case 'startGrowGame':
+            startGrowGame(data.barSpeed, data.greenZoneSize, data.rounds);
+            break;
+
         // Effects
         case 'showLootScreen':
             showLootScreen(data.loot);
@@ -83,6 +88,7 @@ function hideAll() {
     document.getElementById('chemical-mix-overlay').classList.add('hidden');
     document.getElementById('wire-cut-overlay').classList.add('hidden');
     document.getElementById('temp-control-overlay').classList.add('hidden');
+    document.getElementById('grow-game-overlay').classList.add('hidden');
     document.getElementById('loot-overlay').classList.add('hidden');
     document.getElementById('robbery-alert').classList.add('hidden');
     document.getElementById('effect-overlay').classList.add('hidden');
@@ -702,6 +708,160 @@ function showRobberyAlert(labName) {
     setTimeout(() => {
         alert.classList.add('hidden');
     }, 4000);
+}
+
+// ============================================================================
+// GROWING MINIGAME: Water Timing
+// A bar bounces left-right, press SPACE when marker is in the green zone
+// ============================================================================
+
+let growState = null;
+
+function startGrowGame(barSpeed, greenZoneSize, rounds) {
+    const overlay = document.getElementById('grow-game-overlay');
+    overlay.classList.remove('hidden');
+
+    barSpeed = barSpeed || 2.0;
+    greenZoneSize = greenZoneSize || 0.2;
+    rounds = rounds || 2;
+
+    // Random green zone position
+    const greenStart = Math.random() * (1 - greenZoneSize);
+
+    growState = {
+        barSpeed: barSpeed,
+        greenStart: greenStart,
+        greenEnd: greenStart + greenZoneSize,
+        greenZoneSize: greenZoneSize,
+        rounds: rounds,
+        currentRound: 1,
+        markerPos: 0.0,
+        direction: 1,
+        active: true,
+        waitingForInput: false,
+    };
+
+    document.getElementById('grow-current-round').textContent = '1';
+    document.getElementById('grow-total-rounds').textContent = rounds;
+    document.getElementById('grow-result-display').classList.add('hidden');
+
+    // Position green zone
+    const greenZone = document.getElementById('grow-green-zone');
+    greenZone.style.left = (greenStart * 100) + '%';
+    greenZone.style.width = (greenZoneSize * 100) + '%';
+
+    // Position marker at start
+    const marker = document.getElementById('grow-marker');
+    marker.style.left = '0%';
+    marker.style.background = '#ffffff';
+
+    // Game loop
+    let lastTime = performance.now();
+    const animLoop = (now) => {
+        if (!growState || !growState.active) return;
+
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+
+        // Move marker
+        growState.markerPos += growState.direction * growState.barSpeed * dt;
+        if (growState.markerPos >= 1.0) {
+            growState.markerPos = 1.0;
+            growState.direction = -1;
+        } else if (growState.markerPos <= 0.0) {
+            growState.markerPos = 0.0;
+            growState.direction = 1;
+        }
+
+        marker.style.left = (growState.markerPos * 100) + '%';
+
+        requestAnimationFrame(animLoop);
+    };
+    requestAnimationFrame(animLoop);
+
+    // Key handler
+    const keyHandler = (e) => {
+        if (!growState || !growState.active) {
+            document.removeEventListener('keydown', keyHandler);
+            return;
+        }
+
+        if (e.key === ' ' || e.code === 'Space') {
+            e.preventDefault();
+
+            // Check if marker is in green zone
+            const pos = growState.markerPos;
+            const inZone = pos >= growState.greenStart && pos <= growState.greenEnd;
+
+            const resultDisplay = document.getElementById('grow-result-display');
+            const resultText = document.getElementById('grow-result-text');
+            const markerEl = document.getElementById('grow-marker');
+
+            if (inZone) {
+                // Success for this round
+                markerEl.style.background = '#00ffa3';
+                resultText.textContent = 'NICE!';
+                resultText.style.color = '#00ffa3';
+                resultDisplay.classList.remove('hidden');
+
+                growState.currentRound++;
+
+                if (growState.currentRound > growState.rounds) {
+                    // All rounds complete - win!
+                    growState.active = false;
+                    document.removeEventListener('keydown', keyHandler);
+
+                    setTimeout(() => {
+                        overlay.classList.add('hidden');
+                        fetch('https://zh-druglab/growGameResult', {
+                            method: 'POST',
+                            body: JSON.stringify({ success: true }),
+                        });
+                    }, 600);
+                } else {
+                    // Next round with new green zone position
+                    setTimeout(() => {
+                        if (!growState) return;
+                        resultDisplay.classList.add('hidden');
+                        document.getElementById('grow-current-round').textContent = growState.currentRound;
+
+                        // New random green zone
+                        const newGreenStart = Math.random() * (1 - growState.greenZoneSize);
+                        growState.greenStart = newGreenStart;
+                        growState.greenEnd = newGreenStart + growState.greenZoneSize;
+
+                        const greenZone = document.getElementById('grow-green-zone');
+                        greenZone.style.left = (newGreenStart * 100) + '%';
+                        greenZone.style.width = (growState.greenZoneSize * 100) + '%';
+
+                        markerEl.style.background = '#ffffff';
+
+                        // Speed up slightly each round
+                        growState.barSpeed += 0.3;
+                    }, 400);
+                }
+            } else {
+                // Failed - missed the green zone
+                markerEl.style.background = '#ff4444';
+                resultText.textContent = 'MISS!';
+                resultText.style.color = '#ff4444';
+                resultDisplay.classList.remove('hidden');
+
+                growState.active = false;
+                document.removeEventListener('keydown', keyHandler);
+
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    fetch('https://zh-druglab/growGameResult', {
+                        method: 'POST',
+                        body: JSON.stringify({ success: false }),
+                    });
+                }, 800);
+            }
+        }
+    };
+
+    document.addEventListener('keydown', keyHandler);
 }
 
 // ============================================================================
