@@ -1,0 +1,892 @@
+/* ============================================================================
+   ZH-DRUGLAB NUI STYLES
+   Dark cyberpunk aesthetic with neon accents
+   ============================================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Rajdhani', sans-serif;
+    color: #e0e0e0;
+    overflow: hidden;
+    user-select: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 0.85em;
+    font-family: 'Orbitron', monospace;
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.1);
+    border: 1px solid rgba(0, 255, 163, 0.4);
+    border-radius: 4px;
+    margin: 0 2px;
+}
+
+/* ============================================================================
+   LAB HUD
+   ============================================================================ */
+
+.lab-hud {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, rgba(10, 10, 30, 0.92), rgba(20, 20, 50, 0.88));
+    border: 1px solid rgba(0, 255, 163, 0.3);
+    border-radius: 12px;
+    padding: 14px 22px;
+    backdrop-filter: blur(16px);
+    box-shadow:
+        0 0 20px rgba(0, 255, 163, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 100;
+}
+
+.hud-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hud-icon {
+    font-size: 1.6em;
+    filter: drop-shadow(0 0 6px rgba(0, 255, 163, 0.5));
+}
+
+.hud-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hud-status {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75em;
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.15);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(0, 255, 163, 0.3);
+    animation: pulse-glow 2s infinite;
+}
+
+/* ============================================================================
+   MINIGAME OVERLAY (shared)
+   ============================================================================ */
+
+.minigame-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.9) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+/* ============================================================================
+   SAFECRACKER MINIGAME
+   ============================================================================ */
+
+.safe-container {
+    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.safe-frame {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid rgba(255, 170, 0, 0.4);
+    border-radius: 20px;
+    padding: 30px 40px;
+    box-shadow:
+        0 0 40px rgba(255, 170, 0, 0.15),
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    min-width: 400px;
+}
+
+.safe-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #ffaa00;
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 0 0 20px rgba(255, 170, 0, 0.5);
+    letter-spacing: 3px;
+}
+
+.safe-icon {
+    font-size: 1.2em;
+    margin-right: 8px;
+}
+
+.safe-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.safe-dial-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+}
+
+#safe-dial {
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a2a3e 0%, #1a1a2e 70%);
+    border: 3px solid rgba(255, 170, 0, 0.5);
+    box-shadow:
+        0 0 30px rgba(255, 170, 0, 0.2),
+        inset 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.dial-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Orbitron', monospace;
+    font-size: 3em;
+    font-weight: 700;
+    color: #ffaa00;
+    text-shadow: 0 0 15px rgba(255, 170, 0, 0.6);
+}
+
+.combo-slots {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.combo-slot {
+    width: 50px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid rgba(255, 170, 0, 0.3);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #555;
+    transition: all 0.3s ease;
+}
+
+.combo-slot.filled {
+    color: #ffaa00;
+    border-color: #ffaa00;
+    background: rgba(255, 170, 0, 0.1);
+    box-shadow: 0 0 15px rgba(255, 170, 0, 0.3);
+}
+
+.combo-slot.active {
+    border-color: #ff4444;
+    animation: pulse-border 0.8s infinite;
+}
+
+.safe-instructions {
+    font-size: 0.85em;
+    color: #888;
+    text-align: center;
+}
+
+/* ============================================================================
+   TIMER BAR (shared across minigames)
+   ============================================================================ */
+
+.timer-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+
+.timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00ffa3, #ffaa00);
+    border-radius: 3px;
+    transition: width 0.1s linear;
+    width: 100%;
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.4);
+}
+
+.timer-fill.danger {
+    background: linear-gradient(90deg, #ff4444, #ff6644) !important;
+    box-shadow: 0 0 10px rgba(255, 68, 68, 0.4) !important;
+}
+
+.timer-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8em;
+    color: #888;
+    margin-top: 4px;
+    display: block;
+    text-align: right;
+}
+
+.safe-timer, .wire-timer, .temp-timer {
+    width: 100%;
+}
+
+/* ============================================================================
+   CHEMICAL MIXING MINIGAME
+   ============================================================================ */
+
+.chem-container {
+    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chem-frame {
+    background: linear-gradient(145deg, #1a1a2e, #0e2a1e);
+    border: 2px solid rgba(0, 255, 163, 0.4);
+    border-radius: 20px;
+    padding: 30px 40px;
+    box-shadow:
+        0 0 40px rgba(0, 255, 163, 0.15),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    min-width: 500px;
+}
+
+.chem-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #00ffa3;
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 0 0 20px rgba(0, 255, 163, 0.5);
+    letter-spacing: 3px;
+}
+
+.chem-icon {
+    font-size: 1.2em;
+    margin-right: 8px;
+}
+
+.chem-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.chem-beakers {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+.beaker {
+    width: 80px;
+    height: 140px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0 0 20px 20px;
+    border-top: none;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s;
+}
+
+.beaker::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -10px;
+    right: -10px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.beaker:hover {
+    border-color: rgba(0, 255, 163, 0.6);
+}
+
+.beaker-liquid {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--level);
+    background: var(--color);
+    opacity: 0.7;
+    transition: height 0.3s ease;
+    border-radius: 0 0 18px 18px;
+}
+
+.beaker-label {
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9em;
+    color: #888;
+}
+
+.target-swatch, .result-swatch {
+    width: 60px;
+    height: 40px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+}
+
+.chem-target, .chem-result {
+    font-size: 1em;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chem-controls {
+    font-size: 0.85em;
+    color: #888;
+    text-align: center;
+}
+
+/* ============================================================================
+   WIRE CUTTING MINIGAME
+   ============================================================================ */
+
+.wire-container {
+    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wire-frame {
+    background: linear-gradient(145deg, #1a1a2e, #2a1a1e);
+    border: 2px solid rgba(255, 68, 68, 0.4);
+    border-radius: 20px;
+    padding: 30px 40px;
+    box-shadow:
+        0 0 40px rgba(255, 68, 68, 0.15),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    min-width: 450px;
+}
+
+.wire-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #ff4444;
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+    letter-spacing: 3px;
+}
+
+.wire-icon {
+    font-size: 1.2em;
+    margin-right: 8px;
+}
+
+.wire-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.wire-panel {
+    width: 100%;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wire-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+.wire-row:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.wire-color {
+    width: 60px;
+    height: 8px;
+    border-radius: 4px;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.wire-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9em;
+    color: #aaa;
+    flex: 1;
+}
+
+.wire-status {
+    font-size: 0.85em;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-family: 'Orbitron', monospace;
+}
+
+.wire-row.cut .wire-color {
+    opacity: 0.3;
+}
+
+.wire-row.cut .wire-status {
+    color: #00ffa3;
+    background: rgba(0, 255, 163, 0.1);
+}
+
+.wire-row.wrong .wire-status {
+    color: #ff4444;
+    background: rgba(255, 68, 68, 0.1);
+}
+
+.wire-hint {
+    font-size: 0.9em;
+    color: #ffaa00;
+    text-align: center;
+    font-style: italic;
+}
+
+/* ============================================================================
+   TEMPERATURE CONTROL MINIGAME
+   ============================================================================ */
+
+.temp-container {
+    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.temp-frame {
+    background: linear-gradient(145deg, #1a1a2e, #1e2a3e);
+    border: 2px solid rgba(33, 150, 243, 0.4);
+    border-radius: 20px;
+    padding: 30px 40px;
+    box-shadow:
+        0 0 40px rgba(33, 150, 243, 0.15),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    min-width: 400px;
+}
+
+.temp-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #2196f3;
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 0 0 20px rgba(33, 150, 243, 0.5);
+    letter-spacing: 3px;
+}
+
+.temp-icon {
+    font-size: 1.2em;
+    margin-right: 8px;
+}
+
+.temp-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.thermometer {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    height: 250px;
+}
+
+.thermo-tube {
+    width: 40px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.thermo-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30%;
+    background: linear-gradient(0deg, #2196f3, #ff4444);
+    border-radius: 0 0 18px 18px;
+    transition: height 0.15s ease;
+}
+
+.thermo-target {
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    height: 20px;
+    border: 2px dashed #00ffa3;
+    border-radius: 4px;
+    background: rgba(0, 255, 163, 0.1);
+    transition: bottom 0.3s;
+}
+
+.thermo-labels {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7em;
+    color: #666;
+}
+
+.temp-display {
+    text-align: center;
+}
+
+.temp-current {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5em;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 0 15px rgba(33, 150, 243, 0.4);
+}
+
+.temp-target-text {
+    font-size: 0.9em;
+    color: #00ffa3;
+    margin-top: 4px;
+}
+
+.temp-controls {
+    font-size: 0.85em;
+    color: #888;
+    text-align: center;
+}
+
+/* ============================================================================
+   LOOT SCREEN
+   ============================================================================ */
+
+.loot-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.95) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1100;
+    animation: fadeIn 0.5s ease;
+}
+
+.loot-container {
+    background: linear-gradient(145deg, #1a1a2e, #0e1e2e);
+    border: 2px solid rgba(255, 215, 0, 0.5);
+    border-radius: 20px;
+    padding: 30px 40px;
+    box-shadow:
+        0 0 60px rgba(255, 215, 0, 0.2),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    min-width: 400px;
+    max-width: 500px;
+    animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.loot-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.loot-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 2em;
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    animation: loot-glow 1.5s infinite alternate;
+}
+
+.loot-subtitle {
+    color: #888;
+    font-size: 1em;
+    margin-top: 4px;
+}
+
+.loot-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.loot-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255, 215, 0, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.15);
+    border-radius: 10px;
+    animation: slideInLeft 0.4s ease forwards;
+    opacity: 0;
+}
+
+.loot-item-name {
+    font-size: 1em;
+    color: #e0e0e0;
+}
+
+.loot-item-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #ffd700;
+}
+
+.loot-footer {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.loot-close-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 1em;
+    font-weight: 600;
+    color: #1a1a2e;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border: none;
+    padding: 12px 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.loot-close-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(255, 215, 0, 0.5);
+}
+
+/* ============================================================================
+   ROBBERY ALERT
+   ============================================================================ */
+
+.robbery-alert {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 900;
+    animation: flash-red 0.5s ease 4;
+}
+
+.alert-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    animation: shake 0.5s ease 4;
+}
+
+.alert-icon {
+    font-size: 4em;
+    animation: pulse-scale 0.8s infinite;
+}
+
+.alert-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 2em;
+    font-weight: 700;
+    color: #ff4444;
+    text-shadow: 0 0 30px rgba(255, 68, 68, 0.8);
+    margin-top: 10px;
+    letter-spacing: 3px;
+}
+
+.alert-lab {
+    font-size: 1.2em;
+    color: #ffaa00;
+    margin-top: 8px;
+}
+
+/* ============================================================================
+   EFFECT OVERLAY (harvest/process feedback)
+   ============================================================================ */
+
+.effect-overlay {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 800;
+    animation: floatUp 2s ease forwards;
+}
+
+.effect-content {
+    text-align: center;
+}
+
+.effect-icon {
+    font-size: 3em;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.effect-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #00ffa3;
+    text-shadow: 0 0 20px rgba(0, 255, 163, 0.6);
+}
+
+/* ============================================================================
+   ANIMATIONS
+   ============================================================================ */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-80px);
+    }
+}
+
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 163, 0.2); }
+    50% { box-shadow: 0 0 15px rgba(0, 255, 163, 0.5); }
+}
+
+@keyframes pulse-border {
+    0%, 100% { border-color: rgba(255, 68, 68, 0.4); }
+    50% { border-color: rgba(255, 68, 68, 1); }
+}
+
+@keyframes pulse-scale {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+@keyframes loot-glow {
+    from { text-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+    to { text-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+}
+
+@keyframes flash-red {
+    0%, 100% { background: transparent; }
+    50% { background: rgba(255, 0, 0, 0.15); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+    25% { transform: translate(-50%, -50%) translateX(-10px); }
+    75% { transform: translate(-50%, -50%) translateX(10px); }
+}
+
+/* ============================================================================
+   SCROLLBAR
+   ============================================================================ */
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
