@@ -3,7 +3,7 @@
 -- Place soil mounds, plant up to 3 seeds in each
 -- ============================================================================
 
-local myPlanterBoxes = {}     -- entity handle -> { coords, plantCount }
+local myPlanterBoxes = {}     -- entity handle -> { coords }
 local planterTargets = {}     -- entity handle -> target ID
 
 -- Global list so growing.lua can find placed planters
@@ -12,7 +12,6 @@ PlantedBoxes = PlantedBoxes or {}
 -- Count how many plants exist near a position
 function CountPlantsNear(pos, radius)
     local count = 0
-    -- Check spawned props from main.lua
     if spawnedProps then
         for _, prop in pairs(spawnedProps) do
             if DoesEntityExist(prop) then
@@ -37,13 +36,24 @@ function GetNextPlantOffset(moundPos)
 
     local usedCount = CountPlantsNear(moundPos, 1.5)
     if usedCount >= maxPlants then
-        return nil -- Full
+        return nil
     end
 
-    -- Use the next available offset
     local idx = usedCount + 1
     if idx > #offsets then idx = #offsets end
     return offsets[idx]
+end
+
+-- Simple model loader (inline, no dependency on main.lua)
+local function RequestAndLoadModel(name)
+    local hash = GetHashKey(name)
+    RequestModel(hash)
+    local t = 0
+    while not HasModelLoaded(hash) and t < 50 do
+        Wait(100)
+        t = t + 1
+    end
+    return hash, HasModelLoaded(hash)
 end
 
 -- ============================================================================
@@ -68,13 +78,18 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
         coords.z
     )
 
-    -- Try main model, then fallback
-    local modelName = Config.PlanterBox.model or 'bkr_prop_weed_bucket'
-    local fallback = Config.PlanterBox.fallbackModel or 'prop_flowerpot_01a'
-    local model = LoadModel(modelName, fallback)
+    -- Try main model
+    local modelName = Config.PlanterBox.model or 'prop_flowerpot_01a'
+    local model, loaded = RequestAndLoadModel(modelName)
 
-    if not HasModelLoaded(model) then
-        Notify('Failed to load soil model!', 'error')
+    -- Try fallback
+    if not loaded then
+        local fallback = Config.PlanterBox.fallbackModel or 'prop_plant_int_01a'
+        model, loaded = RequestAndLoadModel(fallback)
+    end
+
+    if not loaded then
+        Notify('Failed to load planter model!', 'error')
         return
     end
 
@@ -94,11 +109,7 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
     SetModelAsNoLongerNeeded(model)
 
     local boxCoords = GetEntityCoords(box)
-    myPlanterBoxes[box] = {
-        coords = boxCoords,
-        plantCount = 0,
-    }
-
+    myPlanterBoxes[box] = { coords = boxCoords }
     PlantedBoxes[#PlantedBoxes + 1] = box
 
     -- Add ox_target interactions
@@ -110,14 +121,12 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
             icon = 'fas fa-seedling',
             distance = 2.5,
             onSelect = function()
-                -- Check how many plants are already in this mound
                 local currentCount = CountPlantsNear(boxCoords, 1.5)
                 if currentCount >= maxPlants then
-                    Notify('This soil mound is full! (' .. maxPlants .. '/' .. maxPlants .. ')', 'error')
+                    Notify('This soil is full! (' .. maxPlants .. '/' .. maxPlants .. ')', 'error')
                     return
                 end
 
-                -- Show seed selection menu
                 local options = {}
                 for drugType, drugConfig in pairs(Config.DrugTypes) do
                     if drugConfig.seedItem then
@@ -149,11 +158,10 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
         },
         {
             name = 'zh_planter_pickup_' .. box,
-            label = 'Pick Up Soil Mound',
+            label = 'Pick Up Planter',
             icon = 'fas fa-hand-holding',
             distance = 2.5,
             onSelect = function()
-                -- Check if plants are still growing
                 local plantCount = CountPlantsNear(boxCoords, 1.5)
                 if plantCount > 0 then
                     Notify('Remove the plants first! (' .. plantCount .. ' growing)', 'error')
@@ -175,13 +183,13 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
                     end
                 end
                 TriggerServerEvent('zh-druglab:server:planterPickedUp')
-                Notify('Soil mound picked up.', 'inform')
+                Notify('Planter picked up.', 'inform')
             end,
         },
     })
 
     planterTargets[box] = targetId
-    Notify('Soil mound placed! Look at it to plant seeds (up to ' .. maxPlants .. ').', 'success')
+    Notify('Planter placed! Look at it to plant seeds (up to ' .. maxPlants .. ').', 'success')
 end)
 
 -- ============================================================================
@@ -202,24 +210,23 @@ RegisterNetEvent('zh-druglab:client:useSeedAtPlanter', function(drugType, plante
     end
 
     if not planterEntity or not DoesEntityExist(planterEntity) then
-        Notify('Soil mound not found!', 'error')
+        Notify('Planter not found!', 'error')
         return
     end
 
     local moundPos = GetEntityCoords(planterEntity)
     local maxPlants = Config.PlanterBox.maxPlantsPerBox or 3
-
-    -- Check capacity
     local currentCount = CountPlantsNear(moundPos, 1.5)
+
     if currentCount >= maxPlants then
-        Notify('This soil is full! (' .. maxPlants .. '/' .. maxPlants .. ')', 'error')
+        Notify('This planter is full! (' .. maxPlants .. '/' .. maxPlants .. ')', 'error')
         return
     end
 
     -- Get offset position for the new plant
     local offset = GetNextPlantOffset(moundPos)
     if not offset then
-        Notify('No room left in this soil!', 'error')
+        Notify('No room left!', 'error')
         return
     end
 

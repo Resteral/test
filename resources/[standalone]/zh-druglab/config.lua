@@ -11,8 +11,8 @@ Config.NotificationSystem = 'ox' -- 'ox' or 'qbx'
 -- PLANTER BOX
 -- ============================================================================
 Config.PlanterBox = {
-    model = 'bkr_prop_weed_bucket',      -- Bikers DLC bucket with soil (dirt mound)
-    fallbackModel = 'prop_flowerpot_01a', -- Fallback if bikers model fails
+    model = 'prop_flowerpot_01a',        -- Small flower pot (guaranteed GTA model)
+    fallbackModel = 'prop_plant_int_01a', -- Fallback interior plant
     placeDistance = 2.0,                 -- How far in front to place
     maxBoxesPerPlayer = 10,              -- Max planter boxes one player can have
     maxPlantsPerBox = 3,                 -- 3 seeds per soil mound
@@ -28,9 +28,9 @@ Config.PlantOffsets = {
 
 -- Which GTA models count as a planter (for ox_target detection)
 Config.PlanterModels = {
-    [`bkr_prop_weed_bucket`] = true,
     [`prop_flowerpot_01a`] = true,
     [`prop_flowerpot_01b`] = true,
+    [`prop_plant_int_01a`] = true,
 }
 
 -- ============================================================================
@@ -42,19 +42,18 @@ Config.DrugTypes = {
         seedItem = 'weed_seed',
         harvestItem = 'weed_raw',
         processedItem = 'weed_baggy',
-        -- Bikers DLC weed props: naturally different sizes for real growth look
+        -- Growth stages: naturally different sized GTA props
         stageModels = {
-            'bkr_prop_weed_01_small_01a', -- Stage 0: Tiny seedling in soil
-            'bkr_prop_weed_01_small_01b', -- Stage 1: Small sprout
-            'bkr_prop_weed_med_01a',      -- Stage 2: Medium bushy plant
-            'bkr_prop_weed_med_01b',      -- Stage 3: Larger, more leaves
-            'bkr_prop_weed_lrg_01a',      -- Stage 4: Big plant, budding
-            'bkr_prop_weed_lrg_01b',      -- Stage 5: Full size, harvest ready
+            'prop_plant_01a',             -- Stage 0: Tiny seedling
+            'prop_plant_01b',             -- Stage 1: Small sprout
+            'prop_weed_01',               -- Stage 2: Medium weed plant
+            'prop_weed_01',               -- Stage 3: Getting bushy
+            'prop_weed_02',               -- Stage 4: Big plant, budding
+            'prop_weed_02',               -- Stage 5: Full size, harvest ready
         },
-        -- No scaling needed - each model is naturally different size
-        propModel = 'bkr_prop_weed_lrg_01a',
-        grownPropModel = 'bkr_prop_weed_lrg_01b',
-        seedlingPropModel = 'bkr_prop_weed_01_small_01a',
+        propModel = 'prop_weed_02',
+        grownPropModel = 'prop_weed_02',
+        seedlingPropModel = 'prop_plant_01a',
         growthStages = 5,
         growthTimePerStage = 120,                  -- Seconds per growth stage (2 min each = 10 min total)
         waterNeeded = true,

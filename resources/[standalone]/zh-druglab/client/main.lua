@@ -9,8 +9,8 @@ local ox_inv = exports.ox_inventory
 -- Local state
 local myPlants = {}          -- Plants owned by this player (synced from server)
 local nearbyPlants = {}      -- All plants near the player (for robbery)
-local spawnedProps = {}       -- prop handle -> plantId mapping
-local plantTargets = {}      -- Track ox_target IDs for cleanup
+spawnedProps = {}              -- prop handle -> plantId mapping (global for planter.lua access)
+plantTargets = {}             -- Track ox_target IDs for cleanup (global for planter.lua access)
 local processingProp = nil   -- Current processing table prop
 local carriedPlant = nil     -- Entity being carried in hands
 local carriedPlantData = nil -- Data of the carried plant
