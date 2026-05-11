@@ -29,22 +29,12 @@ RegisterNetEvent('zh-druglab:server:plantSeed', function(drugType, plantPos)
         return
     end
 
-    -- Check for plant_pot to combine with seed
-    local hasPot = exports.ox_inventory:Search(src, 'count', 'plant_pot')
-    if not hasPot or hasPot < 1 then
-        TriggerClientEvent('ox_lib:notify', src, { title = 'Drug Lab', description = 'You need a Planter Box / Pot to combine with the seed!', type = 'error' })
-        return
-    end
-
     -- Remove seed from inventory
     local removed = exports.ox_inventory:RemoveItem(src, drugConfig.seedItem, 1)
     if not removed then
         TriggerClientEvent('ox_lib:notify', src, { title = 'Drug Lab', description = 'You don\'t have a seed', type = 'error' })
         return
     end
-
-    -- Remove the pot
-    exports.ox_inventory:RemoveItem(src, 'plant_pot', 1)
 
 
     -- Create plant

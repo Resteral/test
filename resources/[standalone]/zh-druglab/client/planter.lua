@@ -52,7 +52,7 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
     )
 
     -- Load the model properly
-    local modelName = Config.PlanterBox.model or 'prop_pot_plant_01a'
+    local modelName = Config.PlanterBox.model or 'prop_weed_01'
     local model = GetHashKey(modelName)
 
     RequestModel(model)
