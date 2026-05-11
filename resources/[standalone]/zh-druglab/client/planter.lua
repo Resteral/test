@@ -3,7 +3,7 @@
 -- Place planter boxes in the world, plant seeds inside them via ox_target
 -- ============================================================================
 
-local myPlanterBoxes = {}     -- entity handle -> { coords, netId }
+local myPlanterBoxes = {}     -- entity handle -> { coords }
 local planterTargets = {}     -- entity handle -> target ID
 
 -- ============================================================================
@@ -22,17 +22,46 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
 
     -- Place in front of player
     local forward = GetEntityForwardVector(ped)
-    local placePos = coords + forward * (Config.PlanterBox.placeDistance or 2.0)
+    local placePos = vector3(
+        coords.x + forward.x * (Config.PlanterBox.placeDistance or 2.0),
+        coords.y + forward.y * (Config.PlanterBox.placeDistance or 2.0),
+        coords.z
+    )
 
-    -- Spawn the planter box model
+    -- Load the model properly
     local modelName = Config.PlanterBox.model or 'prop_plant_pot_01'
     local model = GetHashKey(modelName)
-    lib.requestModel(model)
 
-    local box = CreateObject(model, placePos.x, placePos.y, placePos.z - 1.0, false, true, false)
+    RequestModel(model)
+    local timeout = 0
+    while not HasModelLoaded(model) and timeout < 50 do
+        Wait(100)
+        timeout = timeout + 1
+    end
+
+    if not HasModelLoaded(model) then
+        Notify('Failed to load planter model!', 'error')
+        return
+    end
+
+    -- Create the object
+    local box = CreateObject(model, placePos.x, placePos.y, placePos.z - 0.5, true, true, false)
+
+    if not box or box == 0 then
+        Notify('Failed to place planter box!', 'error')
+        SetModelAsNoLongerNeeded(model)
+        return
+    end
+
+    -- Place it on the ground properly
     PlaceObjectOnGroundProperly(box)
     FreezeEntityPosition(box, true)
     SetEntityHeading(box, heading)
+    SetEntityAsMissionEntity(box, true, true)
+    SetModelAsNoLongerNeeded(model)
+
+    -- Remove the item from inventory (server confirms)
+    TriggerServerEvent('zh-druglab:server:planterPlaced')
 
     myPlanterBoxes[box] = {
         coords = GetEntityCoords(box),
@@ -41,10 +70,10 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
     -- Add ox_target interactions to this planter box
     local targetId = exports.ox_target:addLocalEntity(box, {
         {
-            name = 'zh_planter_plant',
+            name = 'zh_planter_plant_' .. box,
             label = 'Plant Seed',
             icon = 'fas fa-seedling',
-            distance = 2.0,
+            distance = 2.5,
             onSelect = function()
                 -- Show a menu to pick which seed to plant
                 local options = {}
@@ -77,10 +106,10 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
             end,
         },
         {
-            name = 'zh_planter_pickup',
+            name = 'zh_planter_pickup_' .. box,
             label = 'Pick Up Planter',
             icon = 'fas fa-hand-holding',
-            distance = 2.0,
+            distance = 2.5,
             onSelect = function()
                 -- Remove the planter box
                 if planterTargets[box] then
@@ -91,6 +120,8 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
                     DeleteEntity(box)
                 end
                 myPlanterBoxes[box] = nil
+                -- Give item back
+                TriggerServerEvent('zh-druglab:server:planterPickedUp')
                 Notify('Planter box picked up', 'inform')
             end,
         },
@@ -98,7 +129,7 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
 
     planterTargets[box] = targetId
 
-    Notify('Planter box placed! Interact with it to plant seeds.', 'success')
+    Notify('Planter box placed! Look at it and interact to plant seeds.', 'success')
 end)
 
 -- ============================================================================

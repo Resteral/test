@@ -50,7 +50,7 @@ RegisterNetEvent('zh-druglab:client:useSeed', function(drugType)
 
         -- Also check config-defined planter models
         if Config.PlanterModels and not closestPlanter then
-            for entity in ipairs(entities) do
+            for _, entity in ipairs(entities) do
                 if DoesEntityExist(entity) then
                     local model = GetEntityModel(entity)
                     if Config.PlanterModels[model] then

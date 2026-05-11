@@ -61,6 +61,8 @@ CreateThread(function()
     -- Register plant_box as usable
     exports.ox_inventory:registerUsableItem('plant_box', function(playerData)
         local src = playerData.source
+        -- Remove item immediately so it's consumed
+        exports.ox_inventory:RemoveItem(src, 'plant_box', 1)
         TriggerClientEvent('zh-druglab:client:placePlanterBox', src)
     end)
 
@@ -272,6 +274,24 @@ CreateThread(function()
             ::continue::
         end
     end
+end)
+
+-- ============================================================================
+-- PLANTER BOX EVENTS
+-- ============================================================================
+
+-- Called when client confirms planter was placed (item already removed above)
+RegisterNetEvent('zh-druglab:server:planterPlaced', function()
+    local src = source
+    if Config.Debug then
+        print('[ZH-DrugLab] Player ' .. src .. ' placed a planter box')
+    end
+end)
+
+-- Called when player picks up a planter box
+RegisterNetEvent('zh-druglab:server:planterPickedUp', function()
+    local src = source
+    exports.ox_inventory:AddItem(src, 'plant_box', 1)
 end)
 
 -- ============================================================================
