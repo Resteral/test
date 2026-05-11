@@ -48,7 +48,7 @@ RegisterNetEvent('zh-druglab:client:useSeed', function(drugType)
 
         -- Fallback: search by model hash
         if not closestPlanter then
-            local planterModel = Config.PlanterBox.model or 'prop_weed_01'
+            local planterModel = Config.PlanterBox.model or 'bkr_prop_weed_bucket'
             local planterHash = GetHashKey(planterModel)
 
             local entities = GetGamePool('CObject')

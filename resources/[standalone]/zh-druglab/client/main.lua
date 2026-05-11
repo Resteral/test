@@ -88,6 +88,30 @@ end
 -- PLANT PROP MANAGEMENT
 -- ============================================================================
 
+---Try to load a model, with fallback
+---@param modelName string
+---@param fallback? string
+---@return number hash The loaded model hash
+function LoadModel(modelName, fallback)
+    local model = GetHashKey(modelName)
+    RequestModel(model)
+    local timeout = 0
+    while not HasModelLoaded(model) and timeout < 50 do
+        Wait(100)
+        timeout = timeout + 1
+    end
+    if not HasModelLoaded(model) and fallback then
+        model = GetHashKey(fallback)
+        RequestModel(model)
+        timeout = 0
+        while not HasModelLoaded(model) and timeout < 50 do
+            Wait(100)
+            timeout = timeout + 1
+        end
+    end
+    return model
+end
+
 ---Spawn a plant prop in the world and add ox_target to it
 ---@param plant table Plant data from server
 function SpawnPlantProp(plant)
@@ -95,104 +119,112 @@ function SpawnPlantProp(plant)
     local drugConfig = Config.DrugTypes[plant.drugType]
     if not drugConfig then return end
 
-    -- Remove any planter box at the same position (plant replaces it)
-    if PlantedBoxes then
-        for i = #PlantedBoxes, 1, -1 do
-            local box = PlantedBoxes[i]
-            if DoesEntityExist(box) then
-                local boxCoords = GetEntityCoords(box)
-                local dist = #(plant.position - boxCoords)
-                if dist < 1.5 then
-                    -- Remove ox_target from the planter box
-                    if planterTargets then
-                        local ptMod = package.loaded['zh-druglab.client.planter']
-                        -- Access planter targets from planter.lua
-                    end
-                    exports.ox_target:removeLocalEntity(box)
-                    DeleteEntity(box)
-                    table.remove(PlantedBoxes, i)
-                end
-            else
-                table.remove(PlantedBoxes, i)
-            end
-        end
-    end
-
-    -- Pick model based on growth stage
+    -- Pick model based on growth stage (each stage is a different-sized model)
     local modelName
-    local modelScale = 1.0
-
     if drugConfig.stageModels and #drugConfig.stageModels > 0 then
         local stageIdx = math.min(plant.currentStage + 1, #drugConfig.stageModels)
         modelName = drugConfig.stageModels[stageIdx]
-        if drugConfig.stageScales then
-            modelScale = drugConfig.stageScales[stageIdx] or 1.0
-        end
     else
         local stagePercent = plant.currentStage / drugConfig.growthStages
         if stagePercent < 0.5 then
-            modelName = drugConfig.seedlingPropModel or 'prop_weed_01'
+            modelName = drugConfig.seedlingPropModel or 'bkr_prop_weed_01_small_01a'
         else
-            modelName = drugConfig.grownPropModel or 'prop_weed_01'
+            modelName = drugConfig.grownPropModel or 'bkr_prop_weed_lrg_01a'
         end
     end
 
-    local model = GetHashKey(modelName)
-    lib.requestModel(model)
+    -- Load model with fallback to prop_weed_01
+    local model = LoadModel(modelName, 'prop_weed_01')
+    if not HasModelLoaded(model) then return end
 
     local pos = plant.position
     local prop = CreateObject(model, pos.x, pos.y, pos.z - 1.0, false, true, false)
     PlaceObjectOnGroundProperly(prop)
     FreezeEntityPosition(prop, true)
     SetEntityAsMissionEntity(prop, true, true)
+    SetModelAsNoLongerNeeded(model)
 
-    -- Apply scale for growth stage
-    if modelScale ~= 1.0 then
-        SetEntityScale(prop, modelScale, modelScale, modelScale)
-    end
+    -- Fade in effect for growth transitions
+    SetEntityAlpha(prop, 0, false)
+    CreateThread(function()
+        for alpha = 0, 255, 15 do
+            if not DoesEntityExist(prop) then return end
+            SetEntityAlpha(prop, alpha, false)
+            Wait(30)
+        end
+        if DoesEntityExist(prop) then
+            ResetEntityAlpha(prop)
+        end
+    end)
 
-    -- Tint the plant if it needs water (yellowish/dying look)
+    -- Dying visual: lower alpha if needs water
     if plant.needsWater then
-        SetEntityColor(prop, 180, 160, 40)
+        SetEntityAlpha(prop, 180, false)
     end
 
     spawnedProps[plant.id] = prop
 
-    -- Build target options based on plant ownership and stage
-    local targetOptions = {}
-
-    targetOptions[#targetOptions + 1] = {
-        name = 'zh_check_' .. plant.id,
-        label = 'Check Plant',
-        icon = 'fas fa-search',
-        distance = 3.0,
-        onSelect = function()
-            TriggerEvent('zh-druglab:client:checkPlant', plant.id)
-        end,
+    -- Build target options
+    local targetOptions = {
+        {
+            name = 'zh_check_' .. plant.id,
+            label = 'Check Plant',
+            icon = 'fas fa-search',
+            distance = 3.0,
+            onSelect = function()
+                TriggerEvent('zh-druglab:client:checkPlant', plant.id)
+            end,
+        },
+        {
+            name = 'zh_water_' .. plant.id,
+            label = 'Water Plant',
+            icon = 'fas fa-tint',
+            distance = 2.0,
+            onSelect = function()
+                TriggerEvent('zh-druglab:client:waterPlant', plant.id)
+            end,
+        },
+        {
+            name = 'zh_fertilize_' .. plant.id,
+            label = 'Fertilize',
+            icon = 'fas fa-flask',
+            distance = 2.0,
+            onSelect = function()
+                TriggerEvent('zh-druglab:client:fertilizePlant', plant.id)
+            end,
+        },
+        {
+            name = 'zh_carry_' .. plant.id,
+            label = 'Pick Up Plant',
+            icon = 'fas fa-hand-holding',
+            distance = 2.0,
+            onSelect = function()
+                TriggerEvent('zh-druglab:client:carryPlant', plant.id)
+            end,
+        },
+        {
+            name = 'zh_destroy_' .. plant.id,
+            label = 'Destroy Plant',
+            icon = 'fas fa-trash',
+            distance = 2.0,
+            onSelect = function()
+                TriggerEvent('zh-druglab:client:destroyPlant', plant.id)
+            end,
+        },
+        {
+            name = 'zh_rob_plant_' .. plant.id,
+            label = 'Steal Plant',
+            icon = 'fas fa-hand-fist',
+            distance = 2.0,
+            onSelect = function()
+                TriggerEvent('zh-druglab:client:stealPlant', plant.id)
+            end,
+        },
     }
 
-    targetOptions[#targetOptions + 1] = {
-        name = 'zh_water_' .. plant.id,
-        label = 'Water Plant',
-        icon = 'fas fa-tint',
-        distance = 2.0,
-        onSelect = function()
-            TriggerEvent('zh-druglab:client:waterPlant', plant.id)
-        end,
-    }
-
-    targetOptions[#targetOptions + 1] = {
-        name = 'zh_fertilize_' .. plant.id,
-        label = 'Fertilize',
-        icon = 'fas fa-flask',
-        distance = 2.0,
-        onSelect = function()
-            TriggerEvent('zh-druglab:client:fertilizePlant', plant.id)
-        end,
-    }
-
+    -- Add harvest only when fully grown
     if plant.currentStage >= drugConfig.growthStages then
-        targetOptions[#targetOptions + 1] = {
+        table.insert(targetOptions, 2, {
             name = 'zh_harvest_' .. plant.id,
             label = 'Harvest',
             icon = 'fas fa-cut',
@@ -200,38 +232,8 @@ function SpawnPlantProp(plant)
             onSelect = function()
                 TriggerEvent('zh-druglab:client:harvestPlant', plant.id)
             end,
-        }
+        })
     end
-
-    targetOptions[#targetOptions + 1] = {
-        name = 'zh_carry_' .. plant.id,
-        label = 'Pick Up Plant',
-        icon = 'fas fa-hand-holding',
-        distance = 2.0,
-        onSelect = function()
-            TriggerEvent('zh-druglab:client:carryPlant', plant.id)
-        end,
-    }
-
-    targetOptions[#targetOptions + 1] = {
-        name = 'zh_destroy_' .. plant.id,
-        label = 'Destroy Plant',
-        icon = 'fas fa-trash',
-        distance = 2.0,
-        onSelect = function()
-            TriggerEvent('zh-druglab:client:destroyPlant', plant.id)
-        end,
-    }
-
-    targetOptions[#targetOptions + 1] = {
-        name = 'zh_rob_plant_' .. plant.id,
-        label = 'Steal Plant',
-        icon = 'fas fa-hand-fist',
-        distance = 2.0,
-        onSelect = function()
-            TriggerEvent('zh-druglab:client:stealPlant', plant.id)
-        end,
-    }
 
     local targetId = exports.ox_target:addLocalEntity(prop, targetOptions)
     plantTargets[plant.id] = targetId

@@ -1,36 +1,53 @@
 -- ============================================================================
 -- ZH-DRUGLAB: Client Planter Box System
--- Place planter boxes in the world, plant seeds inside them via ox_target
+-- Place soil mounds, plant up to 3 seeds in each
 -- ============================================================================
 
-local myPlanterBoxes = {}     -- entity handle -> { coords }
+local myPlanterBoxes = {}     -- entity handle -> { coords, plantCount }
 local planterTargets = {}     -- entity handle -> target ID
 
 -- Global list so growing.lua can find placed planters
 PlantedBoxes = PlantedBoxes or {}
 
--- Export so other files can check for nearby planters
-function GetNearbyPlanter(maxDist)
-    local ped = cache.ped
-    local pedCoords = GetEntityCoords(ped)
-    local closest = nil
-    local closestDist = maxDist or 3.0
-
-    for _, entity in ipairs(PlantedBoxes) do
-        if DoesEntityExist(entity) then
-            local dist = #(pedCoords - GetEntityCoords(entity))
-            if dist < closestDist then
-                closestDist = dist
-                closest = entity
+-- Count how many plants exist near a position
+function CountPlantsNear(pos, radius)
+    local count = 0
+    -- Check spawned props from main.lua
+    if spawnedProps then
+        for _, prop in pairs(spawnedProps) do
+            if DoesEntityExist(prop) then
+                local dist = #(pos - GetEntityCoords(prop))
+                if dist < (radius or 1.5) then
+                    count = count + 1
+                end
             end
         end
     end
+    return count
+end
 
-    return closest, closestDist
+-- Get next available plant offset for a mound
+function GetNextPlantOffset(moundPos)
+    local maxPlants = Config.PlanterBox.maxPlantsPerBox or 3
+    local offsets = Config.PlantOffsets or {
+        vector3(-0.35, 0.0, 0.0),
+        vector3(0.18, 0.30, 0.0),
+        vector3(0.18, -0.30, 0.0),
+    }
+
+    local usedCount = CountPlantsNear(moundPos, 1.5)
+    if usedCount >= maxPlants then
+        return nil -- Full
+    end
+
+    -- Use the next available offset
+    local idx = usedCount + 1
+    if idx > #offsets then idx = #offsets end
+    return offsets[idx]
 end
 
 -- ============================================================================
--- PLACE PLANTER BOX (triggered by using plant_box item)
+-- PLACE SOIL MOUND (triggered by using plant_box item)
 -- ============================================================================
 
 RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
@@ -51,63 +68,63 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
         coords.z
     )
 
-    -- Load the model properly
-    local modelName = Config.PlanterBox.model or 'prop_weed_01'
-    local model = GetHashKey(modelName)
-
-    RequestModel(model)
-    local timeout = 0
-    while not HasModelLoaded(model) and timeout < 50 do
-        Wait(100)
-        timeout = timeout + 1
-    end
+    -- Try main model, then fallback
+    local modelName = Config.PlanterBox.model or 'bkr_prop_weed_bucket'
+    local fallback = Config.PlanterBox.fallbackModel or 'prop_flowerpot_01a'
+    local model = LoadModel(modelName, fallback)
 
     if not HasModelLoaded(model) then
-        Notify('Failed to load planter model!', 'error')
+        Notify('Failed to load soil model!', 'error')
         return
     end
 
-    -- Create the object
+    -- Create the soil mound
     local box = CreateObject(model, placePos.x, placePos.y, placePos.z - 0.5, true, true, false)
 
     if not box or box == 0 then
-        Notify('Failed to place planter box!', 'error')
+        Notify('Failed to place soil!', 'error')
         SetModelAsNoLongerNeeded(model)
         return
     end
 
-    -- Place it on the ground properly
     PlaceObjectOnGroundProperly(box)
     FreezeEntityPosition(box, true)
     SetEntityHeading(box, heading)
     SetEntityAsMissionEntity(box, true, true)
     SetModelAsNoLongerNeeded(model)
 
-    -- ox_inventory removes the item via consume=1 in items.lua
-
+    local boxCoords = GetEntityCoords(box)
     myPlanterBoxes[box] = {
-        coords = GetEntityCoords(box),
+        coords = boxCoords,
+        plantCount = 0,
     }
 
-    -- Add to global list so seeds can find this planter
     PlantedBoxes[#PlantedBoxes + 1] = box
 
-    -- Add ox_target interactions to this planter box
+    -- Add ox_target interactions
+    local maxPlants = Config.PlanterBox.maxPlantsPerBox or 3
     local targetId = exports.ox_target:addLocalEntity(box, {
         {
             name = 'zh_planter_plant_' .. box,
-            label = 'Plant Seed',
+            label = 'Plant Seed (0/' .. maxPlants .. ')',
             icon = 'fas fa-seedling',
             distance = 2.5,
             onSelect = function()
-                -- Show a menu to pick which seed to plant
+                -- Check how many plants are already in this mound
+                local currentCount = CountPlantsNear(boxCoords, 1.5)
+                if currentCount >= maxPlants then
+                    Notify('This soil mound is full! (' .. maxPlants .. '/' .. maxPlants .. ')', 'error')
+                    return
+                end
+
+                -- Show seed selection menu
                 local options = {}
                 for drugType, drugConfig in pairs(Config.DrugTypes) do
                     if drugConfig.seedItem then
                         local seedCount = exports.ox_inventory:Search('count', drugConfig.seedItem)
                         options[#options + 1] = {
                             title = drugConfig.label .. ' Seed',
-                            description = string.format('You have: %d seeds', seedCount or 0),
+                            description = string.format('Seeds: %d | Slots: %d/%d', seedCount or 0, currentCount, maxPlants),
                             icon = 'seedling',
                             disabled = (seedCount or 0) < 1,
                             onSelect = function()
@@ -118,13 +135,13 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
                 end
 
                 if #options == 0 then
-                    Notify('You don\'t have any seeds to plant!', 'error')
+                    Notify('You don\'t have any seeds!', 'error')
                     return
                 end
 
                 lib.registerContext({
                     id = 'zh_planter_menu',
-                    title = 'Plant Seed in Planter',
+                    title = 'Plant Seed (' .. currentCount .. '/' .. maxPlants .. ')',
                     options = options,
                 })
                 lib.showContext('zh_planter_menu')
@@ -132,11 +149,17 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
         },
         {
             name = 'zh_planter_pickup_' .. box,
-            label = 'Pick Up Planter',
+            label = 'Pick Up Soil Mound',
             icon = 'fas fa-hand-holding',
             distance = 2.5,
             onSelect = function()
-                -- Remove the planter box
+                -- Check if plants are still growing
+                local plantCount = CountPlantsNear(boxCoords, 1.5)
+                if plantCount > 0 then
+                    Notify('Remove the plants first! (' .. plantCount .. ' growing)', 'error')
+                    return
+                end
+
                 if planterTargets[box] then
                     exports.ox_target:removeLocalEntity(box, planterTargets[box])
                     planterTargets[box] = nil
@@ -145,28 +168,24 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
                     DeleteEntity(box)
                 end
                 myPlanterBoxes[box] = nil
-                -- Remove from global list
                 for i, e in ipairs(PlantedBoxes) do
                     if e == box then
                         table.remove(PlantedBoxes, i)
                         break
                     end
                 end
-                -- Give item back
                 TriggerServerEvent('zh-druglab:server:planterPickedUp')
-                Notify('Planter box picked up', 'inform')
+                Notify('Soil mound picked up.', 'inform')
             end,
         },
     })
 
     planterTargets[box] = targetId
-
-    Notify('Planter box placed! Look at it and interact to plant seeds.', 'success')
+    Notify('Soil mound placed! Look at it to plant seeds (up to ' .. maxPlants .. ').', 'success')
 end)
 
 -- ============================================================================
--- PLANT SEED AT PLANTER BOX
--- Same as useSeed but the plant position is the planter box location
+-- PLANT SEED AT PLANTER (with offset for multi-plant support)
 -- ============================================================================
 
 RegisterNetEvent('zh-druglab:client:useSeedAtPlanter', function(drugType, planterEntity)
@@ -182,34 +201,47 @@ RegisterNetEvent('zh-druglab:client:useSeedAtPlanter', function(drugType, plante
         return
     end
 
-    -- Get the planter box position as the plant position
-    local plantPos
-    if planterEntity and DoesEntityExist(planterEntity) then
-        plantPos = GetEntityCoords(planterEntity)
-    else
-        Notify('Planter box not found!', 'error')
+    if not planterEntity or not DoesEntityExist(planterEntity) then
+        Notify('Soil mound not found!', 'error')
         return
     end
 
-    -- Planting animation + progress bar
+    local moundPos = GetEntityCoords(planterEntity)
+    local maxPlants = Config.PlanterBox.maxPlantsPerBox or 3
+
+    -- Check capacity
+    local currentCount = CountPlantsNear(moundPos, 1.5)
+    if currentCount >= maxPlants then
+        Notify('This soil is full! (' .. maxPlants .. '/' .. maxPlants .. ')', 'error')
+        return
+    end
+
+    -- Get offset position for the new plant
+    local offset = GetNextPlantOffset(moundPos)
+    if not offset then
+        Notify('No room left in this soil!', 'error')
+        return
+    end
+
+    local plantPos = vector3(moundPos.x + offset.x, moundPos.y + offset.y, moundPos.z + offset.z)
+
+    -- Planting animation
     local success = DoProgressBar('Planting ' .. drugConfig.label .. ' seed...', Config.Anims.planting.duration, Config.Anims.planting)
     if not success then
         Notify('Planting cancelled', 'error')
         return
     end
 
-    -- Growing minigame: planting
+    -- Growing minigame
     if Config.GrowMinigame and Config.GrowMinigame.enabled then
         local gameResult = StartGrowMinigame('planting')
         if not gameResult then
-            Notify('Failed to plant properly — seed wasted!', 'error')
+            Notify('Failed to plant properly!', 'error')
             return
         end
     end
 
     PlayConfigSound(Config.Sounds.plantSeed)
-
-    -- Send to server with the planter box position
     TriggerServerEvent('zh-druglab:server:plantSeed', drugType, plantPos)
 end)
 

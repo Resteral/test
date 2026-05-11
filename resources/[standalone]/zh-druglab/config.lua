@@ -11,16 +11,26 @@ Config.NotificationSystem = 'ox' -- 'ox' or 'qbx'
 -- PLANTER BOX
 -- ============================================================================
 Config.PlanterBox = {
-    model = 'prop_weed_01',              -- The world model for the planter box (GTA weed plant prop)
+    model = 'bkr_prop_weed_bucket',      -- Bikers DLC bucket with soil (dirt mound)
+    fallbackModel = 'prop_flowerpot_01a', -- Fallback if bikers model fails
     placeDistance = 2.0,                 -- How far in front to place
     maxBoxesPerPlayer = 10,              -- Max planter boxes one player can have
+    maxPlantsPerBox = 3,                 -- 3 seeds per soil mound
     requirePlanter = true,               -- Seeds can only be planted in planter boxes
+}
+
+-- Plant position offsets within a mound (3 slots spread around the center)
+Config.PlantOffsets = {
+    vector3(-0.35, 0.0, 0.0),   -- Left slot
+    vector3(0.18, 0.30, 0.0),   -- Right-forward slot
+    vector3(0.18, -0.30, 0.0),  -- Right-back slot
 }
 
 -- Which GTA models count as a planter (for ox_target detection)
 Config.PlanterModels = {
-    [`prop_weed_01`] = true,
-    [`prop_weed_02`] = true,
+    [`bkr_prop_weed_bucket`] = true,
+    [`prop_flowerpot_01a`] = true,
+    [`prop_flowerpot_01b`] = true,
 }
 
 -- ============================================================================
@@ -32,27 +42,19 @@ Config.DrugTypes = {
         seedItem = 'weed_seed',
         harvestItem = 'weed_raw',
         processedItem = 'weed_baggy',
-        -- Growth stages: tiny sprout → bushy → tall → budding → full cola
+        -- Bikers DLC weed props: naturally different sizes for real growth look
         stageModels = {
-            'prop_weed_01',              -- Stage 0: Tiny sprout (scaled small)
-            'prop_weed_01',              -- Stage 1: Small plant
-            'prop_weed_01',              -- Stage 2: Getting bushy
-            'prop_weed_02',              -- Stage 3: Tall with leaves
-            'prop_weed_02',              -- Stage 4: Budding (scaled up)
-            'prop_weed_01',              -- Stage 5: Full bud ready for harvest
+            'bkr_prop_weed_01_small_01a', -- Stage 0: Tiny seedling in soil
+            'bkr_prop_weed_01_small_01b', -- Stage 1: Small sprout
+            'bkr_prop_weed_med_01a',      -- Stage 2: Medium bushy plant
+            'bkr_prop_weed_med_01b',      -- Stage 3: Larger, more leaves
+            'bkr_prop_weed_lrg_01a',      -- Stage 4: Big plant, budding
+            'bkr_prop_weed_lrg_01b',      -- Stage 5: Full size, harvest ready
         },
-        stageScales = {
-            0.3,    -- Stage 0: tiny sprout
-            0.5,    -- Stage 1: small seedling
-            0.7,    -- Stage 2: medium bush
-            0.85,   -- Stage 3: tall plant
-            1.0,    -- Stage 4: full size budding
-            1.1,    -- Stage 5: heavy with buds
-        },
-        -- Legacy fallback
-        propModel = 'prop_weed_01',
-        grownPropModel = 'prop_weed_01',
-        seedlingPropModel = 'prop_weed_01',
+        -- No scaling needed - each model is naturally different size
+        propModel = 'bkr_prop_weed_lrg_01a',
+        grownPropModel = 'bkr_prop_weed_lrg_01b',
+        seedlingPropModel = 'bkr_prop_weed_01_small_01a',
         growthStages = 5,
         growthTimePerStage = 120,                  -- Seconds per growth stage (2 min each = 10 min total)
         waterNeeded = true,
@@ -72,22 +74,13 @@ Config.DrugTypes = {
         harvestItem = 'coca_leaf',
         processedItem = 'coke_baggy',
         stageModels = {
-            'prop_plant_fern_01a',       -- Stage 0: Tiny sprout (scaled small)
-            'prop_plant_fern_01a',       -- Stage 1: Small bush
-            'prop_plant_fern_01b',       -- Stage 2: Medium bush
+            'prop_plant_01a',            -- Stage 0: Tiny sprout
+            'prop_plant_01b',            -- Stage 1: Small bush
+            'prop_plant_fern_01a',       -- Stage 2: Medium fern
             'prop_plant_fern_01a',       -- Stage 3: Leafy bush
             'prop_plant_fern_01b',       -- Stage 4: Full coca bush
-            'prop_plant_fern_01a',       -- Stage 5: Dense with leaves
+            'prop_plant_fern_01b',       -- Stage 5: Dense with leaves
             'prop_plant_fern_01b',       -- Stage 6: Ready to harvest
-        },
-        stageScales = {
-            0.4,    -- Stage 0
-            0.5,    -- Stage 1
-            0.65,   -- Stage 2
-            0.8,    -- Stage 3
-            0.9,    -- Stage 4
-            1.0,    -- Stage 5
-            1.1,    -- Stage 6
         },
         propModel = 'prop_plant_fern_01b',
         grownPropModel = 'prop_plant_fern_01b',
