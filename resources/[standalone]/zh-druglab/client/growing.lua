@@ -357,3 +357,18 @@ RegisterNetEvent('zh-druglab:client:plantRobbed', function(plantId)
     Notify('⚠️ Someone is stealing one of your plants!', 'error')
     SendNUIMessage({ action = 'robberyAlert', labName = 'Your grow spot' })
 end)
+
+-- ============================================================================
+-- OX_INVENTORY USABLE ITEM EXPORTS
+-- ============================================================================
+exports('useWeedSeed', function(data, slot)
+    TriggerEvent('zh-druglab:client:useSeed', 'weed')
+end)
+
+exports('useCocaSeed', function(data, slot)
+    TriggerEvent('zh-druglab:client:useSeed', 'coke')
+end)
+
+exports('useLabEquipment', function(data, slot)
+    TriggerEvent('zh-druglab:client:setupProcessingTable')
+end)

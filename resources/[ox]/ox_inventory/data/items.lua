@@ -641,6 +641,9 @@ return {
     ['weed_seed'] = {
         label = 'Marijuana Seed',
         weight = 10,
+        client = {
+            export = 'zh-druglab.useWeedSeed'
+        }
     },
 
     ['weed_raw'] = {
@@ -656,6 +659,9 @@ return {
     ['coca_seed'] = {
         label = 'Coca Seed',
         weight = 10,
+        client = {
+            export = 'zh-druglab.useCocaSeed'
+        }
     },
 
     ['coca_leaf'] = {
@@ -693,6 +699,14 @@ return {
         weight = 5,
     },
 
+    ['lab_equipment'] = {
+        label = 'Lab Equipment',
+        weight = 200,
+        client = {
+            export = 'zh-druglab.useLabEquipment'
+        }
+    },
+
     ['fertilizer'] = {
         label = 'Plant Fertilizer',
         weight = 80,
@@ -708,5 +722,6 @@ return {
         weight = 3000,
         consume = 1,
     },
+
 }
 

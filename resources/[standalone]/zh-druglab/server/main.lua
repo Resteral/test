@@ -53,8 +53,8 @@ CreateThread(function()
     RegisterSeedItems()
 
     -- Register lab_equipment as usable
-    exports.ox_inventory:registerUsableItem('lab_equipment', function(playerData)
-        local src = playerData.source
+    exports.qbx_core:CreateUseableItem('lab_equipment', function(source, item)
+        local src = source
         TriggerClientEvent('zh-druglab:client:setupProcessingTable', src)
     end)
 
@@ -63,6 +63,7 @@ CreateThread(function()
         local src = playerData.source
         TriggerClientEvent('zh-druglab:client:placePlanterBox', src)
     end)
+
 
     print('[ZH-DrugLab] ^2Server initialized (free-grow mode)^0')
 end)
@@ -75,14 +76,16 @@ function RegisterSeedItems()
     for drugType, drugConfig in pairs(Config.DrugTypes) do
         if drugConfig.seedItem then
             local dt = drugType -- capture for closure
-            exports.ox_inventory:registerUsableItem(drugConfig.seedItem, function(playerData)
-                local src = playerData.source
+            exports.qbx_core:CreateUseableItem(drugConfig.seedItem, function(source, item)
+                local src = source
                 -- Tell client to start the planting animation
                 TriggerClientEvent('zh-druglab:client:useSeed', src, dt)
             end)
         end
     end
 end
+
+
 
 -- ============================================================================
 -- LOAD PLANTS FROM DATABASE
