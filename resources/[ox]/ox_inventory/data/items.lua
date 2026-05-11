@@ -721,6 +721,9 @@ return {
         label = 'Planter Box',
         weight = 3000,
         stack = true,
+        client = {
+            export = 'zh-druglab.usePlantBox'
+        }
     },
 
 }

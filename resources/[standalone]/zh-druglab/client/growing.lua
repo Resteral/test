@@ -372,3 +372,7 @@ end)
 exports('useLabEquipment', function(data, slot)
     TriggerEvent('zh-druglab:client:setupProcessingTable')
 end)
+
+exports('usePlantBox', function(data, slot)
+    TriggerEvent('zh-druglab:client:placePlanterBox')
+end)
