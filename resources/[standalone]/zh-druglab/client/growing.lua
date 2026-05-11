@@ -1,6 +1,6 @@
 -- ============================================================================
 -- ZH-DRUGLAB: Client Growing System (Free Placement)
--- Use a seed item anywhere → plant grows at your feet
+-- Use a seed item in a planter box → plant grows inside it
 -- ============================================================================
 
 -- ============================================================================
@@ -26,25 +26,75 @@ RegisterNetEvent('zh-druglab:client:useSeed', function(drugType)
         return
     end
 
-    -- Planting animation + progress bar
-    local success = DoProgressBar('Planting ' .. drugConfig.label .. ' seed...', Config.Anims.planting.duration, Config.Anims.planting)
-    if not success then
-        Notify('Planting cancelled', 'error')
+    -- If planter boxes are required, find the nearest planter
+    if Config.PlanterBox and Config.PlanterBox.requirePlanter then
+        local pedCoords = GetEntityCoords(ped)
+        local planterModel = Config.PlanterBox.model or 'prop_plant_pot_01'
+        local planterHash = GetHashKey(planterModel)
+
+        -- Search for nearby planter boxes
+        local closestPlanter = nil
+        local closestDist = 3.0 -- max distance to interact
+
+        local entities = GetGamePool('CObject')
+        for _, entity in ipairs(entities) do
+            if DoesEntityExist(entity) and GetEntityModel(entity) == planterHash then
+                local planterCoords = GetEntityCoords(entity)
+                local dist = #(pedCoords - planterCoords)
+                if dist < closestDist then
+                    closestDist = dist
+                    closestPlanter = entity
+                end
+            end
+        end
+
+        -- Also check config-defined planter models
+        if Config.PlanterModels and not closestPlanter then
+            for entity in ipairs(entities) do
+                if DoesEntityExist(entity) then
+                    local model = GetEntityModel(entity)
+                    if Config.PlanterModels[model] then
+                        local planterCoords = GetEntityCoords(entity)
+                        local dist = #(pedCoords - planterCoords)
+                        if dist < closestDist then
+                            closestDist = dist
+                            closestPlanter = entity
+                        end
+                    end
+                end
+            end
+        end
+
+        if not closestPlanter then
+            Notify('You need to be near a planter box to plant seeds! Buy one from a store.', 'error')
+            return
+        end
+
+        -- Found a planter — plant at its position
+        local plantPos = GetEntityCoords(closestPlanter)
+
+        -- Planting animation + progress bar
+        local success = DoProgressBar('Planting ' .. drugConfig.label .. ' seed...', Config.Anims.planting.duration, Config.Anims.planting)
+        if not success then
+            Notify('Planting cancelled', 'error')
+            return
+        end
+
+        -- Growing minigame: planting
+        if Config.GrowMinigame and Config.GrowMinigame.enabled then
+            local gameResult = StartGrowMinigame('planting')
+            if not gameResult then
+                Notify('Failed to plant properly — seed wasted!', 'error')
+                return
+            end
+        end
+
+        PlayConfigSound(Config.Sounds.plantSeed)
+        TriggerServerEvent('zh-druglab:server:plantSeed', drugType, plantPos)
         return
     end
 
-    -- Growing minigame: planting
-    if Config.GrowMinigame and Config.GrowMinigame.enabled then
-        local gameResult = StartGrowMinigame('planting')
-        if not gameResult then
-            Notify('Failed to plant properly — seed wasted!', 'error')
-            return
-        end
-    end
-
-    PlayConfigSound(Config.Sounds.plantSeed)
-
-    -- Get position at player's feet with small random offset
+    -- Legacy mode: no planter required, plant at feet
     local coords = GetEntityCoords(ped)
     local offset = vector3(
         math.random(-15, 15) / 10.0,

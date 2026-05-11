@@ -261,4 +261,29 @@ fs.mkdirSync(outDir, { recursive: true });
     save(px, 'lab_equipment');
 }
 
+// plant_box
+{
+    const px = pixels();
+    // Planter box body (wooden)
+    fillRoundRect(px, 12, 30, 72, 46, 4, [139, 90, 43, 255]);
+    // Soil inside
+    fillRoundRect(px, 16, 34, 64, 20, 2, [101, 67, 33, 255]);
+    // Dark soil top
+    fillRect(px, 16, 34, 64, 6, [80, 50, 25, 255]);
+    // Wood grain lines
+    for (let y = 56; y < 74; y += 5) fillRect(px, 14, y, 68, 1, [120, 75, 35, 255]);
+    // Rim at top
+    fillRoundRect(px, 10, 26, 76, 8, 3, [160, 105, 55, 255]);
+    // Corner posts
+    fillRoundRect(px, 10, 26, 8, 52, 2, [160, 105, 55, 255]);
+    fillRoundRect(px, 78, 26, 8, 52, 2, [160, 105, 55, 255]);
+    // Small green sprout
+    fillEllipse(px, 48, 32, 3, 8, [76, 175, 80, 200]);
+    fillEllipse(px, 45, 30, 5, 3, [76, 175, 80, 180]);
+    fillEllipse(px, 51, 29, 5, 3, [76, 175, 80, 180]);
+    // Shine on rim
+    fillRect(px, 14, 28, 30, 2, [255, 255, 255, 25]);
+    save(px, 'plant_box');
+}
+
 console.log('\nAll item images generated successfully!');

@@ -702,5 +702,10 @@ return {
         label = 'Water Bottle',
         weight = 500,
     },
+
+    ['plant_box'] = {
+        label = 'Planter Box',
+        weight = 3000,
+    },
 }
 

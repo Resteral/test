@@ -8,6 +8,23 @@ Config.UseOxTarget = true -- Uses ox_target for interactions
 Config.NotificationSystem = 'ox' -- 'ox' or 'qbx'
 
 -- ============================================================================
+-- PLANTER BOX
+-- ============================================================================
+Config.PlanterBox = {
+    model = 'prop_plant_pot_01',        -- The world model for the planter box
+    placeDistance = 2.0,                 -- How far in front to place
+    maxBoxesPerPlayer = 10,              -- Max planter boxes one player can have
+    requirePlanter = true,               -- Seeds can only be planted in planter boxes
+}
+
+-- Which GTA models count as a planter (for ox_target detection)
+Config.PlanterModels = {
+    [`prop_plant_pot_01`] = true,
+    [`prop_plant_pot_02`] = true,
+    [`prop_plant_pot_03`] = true,
+}
+
+-- ============================================================================
 -- DRUG TYPES & GROWING CONFIGURATION
 -- ============================================================================
 Config.DrugTypes = {

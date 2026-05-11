@@ -58,6 +58,12 @@ CreateThread(function()
         TriggerClientEvent('zh-druglab:client:setupProcessingTable', src)
     end)
 
+    -- Register plant_box as usable
+    exports.ox_inventory:registerUsableItem('plant_box', function(playerData)
+        local src = playerData.source
+        TriggerClientEvent('zh-druglab:client:placePlanterBox', src)
+    end)
+
     print('[ZH-DrugLab] ^2Server initialized (free-grow mode)^0')
 end)
 
