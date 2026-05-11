@@ -130,7 +130,10 @@ function SavePlant(plant)
             needs_water = ?,
             fertilized = ?,
             last_stage_time = ?,
-            last_watered = ?
+            last_watered = ?,
+            position_x = ?,
+            position_y = ?,
+            position_z = ?
         WHERE id = ?
     ]], {
         plant.currentStage,
@@ -139,6 +142,9 @@ function SavePlant(plant)
         plant.fertilized and 1 or 0,
         plant.lastStageTime,
         plant.lastWatered,
+        plant.position.x,
+        plant.position.y,
+        plant.position.z,
         plant.id,
     })
 end

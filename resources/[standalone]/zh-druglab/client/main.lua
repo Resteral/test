@@ -12,6 +12,8 @@ local nearbyPlants = {}      -- All plants near the player (for robbery)
 local spawnedProps = {}       -- prop handle -> plantId mapping
 local plantTargets = {}      -- Track ox_target IDs for cleanup
 local processingProp = nil   -- Current processing table prop
+local carriedPlant = nil     -- Entity being carried in hands
+local carriedPlantData = nil -- Data of the carried plant
 
 -- ============================================================================
 -- UTILITY FUNCTIONS
@@ -93,7 +95,30 @@ function SpawnPlantProp(plant)
     local drugConfig = Config.DrugTypes[plant.drugType]
     if not drugConfig then return end
 
-    -- Pick model based on growth stage (use stageModels if available)
+    -- Remove any planter box at the same position (plant replaces it)
+    if PlantedBoxes then
+        for i = #PlantedBoxes, 1, -1 do
+            local box = PlantedBoxes[i]
+            if DoesEntityExist(box) then
+                local boxCoords = GetEntityCoords(box)
+                local dist = #(plant.position - boxCoords)
+                if dist < 1.5 then
+                    -- Remove ox_target from the planter box
+                    if planterTargets then
+                        local ptMod = package.loaded['zh-druglab.client.planter']
+                        -- Access planter targets from planter.lua
+                    end
+                    exports.ox_target:removeLocalEntity(box)
+                    DeleteEntity(box)
+                    table.remove(PlantedBoxes, i)
+                end
+            else
+                table.remove(PlantedBoxes, i)
+            end
+        end
+    end
+
+    -- Pick model based on growth stage
     local modelName
     local modelScale = 1.0
 
@@ -104,10 +129,9 @@ function SpawnPlantProp(plant)
             modelScale = drugConfig.stageScales[stageIdx] or 1.0
         end
     else
-        -- Legacy fallback
         local stagePercent = plant.currentStage / drugConfig.growthStages
         if stagePercent < 0.5 then
-            modelName = drugConfig.seedlingPropModel or 'prop_plant_01a'
+            modelName = drugConfig.seedlingPropModel or 'prop_weed_01'
         else
             modelName = drugConfig.grownPropModel or 'prop_weed_01'
         end
@@ -120,72 +144,96 @@ function SpawnPlantProp(plant)
     local prop = CreateObject(model, pos.x, pos.y, pos.z - 1.0, false, true, false)
     PlaceObjectOnGroundProperly(prop)
     FreezeEntityPosition(prop, true)
+    SetEntityAsMissionEntity(prop, true, true)
 
     -- Apply scale for growth stage
     if modelScale ~= 1.0 then
         SetEntityScale(prop, modelScale, modelScale, modelScale)
     end
 
+    -- Tint the plant if it needs water (yellowish/dying look)
+    if plant.needsWater then
+        SetEntityColor(prop, 180, 160, 40)
+    end
+
     spawnedProps[plant.id] = prop
 
-    -- Add ox_target to the plant prop
-    local targetId = exports.ox_target:addLocalEntity(prop, {
-        {
-            name = 'zh_water_' .. plant.id,
-            label = '💧 Water Plant',
-            icon = 'fas fa-tint',
-            distance = 2.0,
-            onSelect = function()
-                TriggerEvent('zh-druglab:client:waterPlant', plant.id)
-            end,
-        },
-        {
-            name = 'zh_fertilize_' .. plant.id,
-            label = '🧪 Fertilize',
-            icon = 'fas fa-flask',
-            distance = 2.0,
-            onSelect = function()
-                TriggerEvent('zh-druglab:client:fertilizePlant', plant.id)
-            end,
-        },
-        {
+    -- Build target options based on plant ownership and stage
+    local targetOptions = {}
+
+    targetOptions[#targetOptions + 1] = {
+        name = 'zh_check_' .. plant.id,
+        label = 'Check Plant',
+        icon = 'fas fa-search',
+        distance = 3.0,
+        onSelect = function()
+            TriggerEvent('zh-druglab:client:checkPlant', plant.id)
+        end,
+    }
+
+    targetOptions[#targetOptions + 1] = {
+        name = 'zh_water_' .. plant.id,
+        label = 'Water Plant',
+        icon = 'fas fa-tint',
+        distance = 2.0,
+        onSelect = function()
+            TriggerEvent('zh-druglab:client:waterPlant', plant.id)
+        end,
+    }
+
+    targetOptions[#targetOptions + 1] = {
+        name = 'zh_fertilize_' .. plant.id,
+        label = 'Fertilize',
+        icon = 'fas fa-flask',
+        distance = 2.0,
+        onSelect = function()
+            TriggerEvent('zh-druglab:client:fertilizePlant', plant.id)
+        end,
+    }
+
+    if plant.currentStage >= drugConfig.growthStages then
+        targetOptions[#targetOptions + 1] = {
             name = 'zh_harvest_' .. plant.id,
-            label = '✂️ Harvest',
+            label = 'Harvest',
             icon = 'fas fa-cut',
             distance = 2.0,
             onSelect = function()
                 TriggerEvent('zh-druglab:client:harvestPlant', plant.id)
             end,
-        },
-        {
-            name = 'zh_check_' .. plant.id,
-            label = '🔍 Check Plant',
-            icon = 'fas fa-search',
-            distance = 3.0,
-            onSelect = function()
-                TriggerEvent('zh-druglab:client:checkPlant', plant.id)
-            end,
-        },
-        {
-            name = 'zh_destroy_' .. plant.id,
-            label = '🗑️ Destroy Plant',
-            icon = 'fas fa-trash',
-            distance = 2.0,
-            onSelect = function()
-                TriggerEvent('zh-druglab:client:destroyPlant', plant.id)
-            end,
-        },
-        {
-            name = 'zh_rob_plant_' .. plant.id,
-            label = '💀 Steal Plant',
-            icon = 'fas fa-hand-fist',
-            distance = 2.0,
-            onSelect = function()
-                TriggerEvent('zh-druglab:client:stealPlant', plant.id)
-            end,
-        },
-    })
+        }
+    end
 
+    targetOptions[#targetOptions + 1] = {
+        name = 'zh_carry_' .. plant.id,
+        label = 'Pick Up Plant',
+        icon = 'fas fa-hand-holding',
+        distance = 2.0,
+        onSelect = function()
+            TriggerEvent('zh-druglab:client:carryPlant', plant.id)
+        end,
+    }
+
+    targetOptions[#targetOptions + 1] = {
+        name = 'zh_destroy_' .. plant.id,
+        label = 'Destroy Plant',
+        icon = 'fas fa-trash',
+        distance = 2.0,
+        onSelect = function()
+            TriggerEvent('zh-druglab:client:destroyPlant', plant.id)
+        end,
+    }
+
+    targetOptions[#targetOptions + 1] = {
+        name = 'zh_rob_plant_' .. plant.id,
+        label = 'Steal Plant',
+        icon = 'fas fa-hand-fist',
+        distance = 2.0,
+        onSelect = function()
+            TriggerEvent('zh-druglab:client:stealPlant', plant.id)
+        end,
+    }
+
+    local targetId = exports.ox_target:addLocalEntity(prop, targetOptions)
     plantTargets[plant.id] = targetId
 end
 
@@ -223,9 +271,11 @@ RegisterNetEvent('zh-druglab:client:syncPlants', function(plants)
     -- Clean up old props
     CleanupAllProps()
 
-    -- Spawn new ones
+    -- Store plant data locally for 3D labels
+    nearbyPlants = {}
     if plants then
         for _, plant in pairs(plants) do
+            nearbyPlants[plant.id] = plant
             SpawnPlantProp(plant)
         end
     end
@@ -233,18 +283,218 @@ end)
 
 -- A single plant was added
 RegisterNetEvent('zh-druglab:client:plantAdded', function(plant)
+    nearbyPlants[plant.id] = plant
     SpawnPlantProp(plant)
 end)
 
 -- A single plant was removed
 RegisterNetEvent('zh-druglab:client:plantRemoved', function(plantId)
+    nearbyPlants[plantId] = nil
     RemovePlantProp(plantId)
 end)
 
 -- Plant updated (growth stage changed, etc)
 RegisterNetEvent('zh-druglab:client:plantUpdated', function(plant)
+    nearbyPlants[plant.id] = plant
     RemovePlantProp(plant.id)
     SpawnPlantProp(plant)
+end)
+
+-- ============================================================================
+-- PLANT STATUS LABELS (3D text above plants)
+-- ============================================================================
+
+CreateThread(function()
+    while not LocalPlayer.state.isLoggedIn do
+        Wait(500)
+    end
+    Wait(3000)
+
+    while true do
+        local pedCoords = GetEntityCoords(cache.ped)
+        for plantId, prop in pairs(spawnedProps) do
+            if DoesEntityExist(prop) then
+                local propCoords = GetEntityCoords(prop)
+                local dist = #(pedCoords - propCoords)
+                if dist < 8.0 then
+                    -- Find the plant data for this prop
+                    local plantData = nil
+                    -- Check nearbyPlants or myPlants
+                    for _, p in pairs(nearbyPlants) do
+                        if p.id == plantId then plantData = p break end
+                    end
+                    if not plantData then
+                        for _, p in pairs(myPlants) do
+                            if p.id == plantId then plantData = p break end
+                        end
+                    end
+
+                    if plantData then
+                        local drugConfig = Config.DrugTypes[plantData.drugType]
+                        if drugConfig then
+                            local stagePct = math.floor((plantData.currentStage / drugConfig.growthStages) * 100)
+                            local label = drugConfig.label .. ' ' .. stagePct .. '%'
+
+                            -- Color based on status
+                            if plantData.needsWater then
+                                label = '~r~NEEDS WATER~s~ ' .. label
+                            elseif plantData.currentStage >= drugConfig.growthStages then
+                                label = '~g~READY~s~ ' .. label
+                            end
+
+                            -- Quality indicator
+                            local qualityColor = '~w~'
+                            if plantData.quality >= 75 then qualityColor = '~g~'
+                            elseif plantData.quality >= 50 then qualityColor = '~y~'
+                            else qualityColor = '~r~' end
+                            label = label .. '\n' .. qualityColor .. 'Q:' .. plantData.quality .. '~s~'
+
+                            local abovePos = vector3(propCoords.x, propCoords.y, propCoords.z + 1.2)
+                            SetDrawOrigin(abovePos.x, abovePos.y, abovePos.z)
+                            SetTextScale(0.35, 0.35)
+                            SetTextFont(4)
+                            SetTextCentre(true)
+                            SetTextOutline()
+                            BeginTextCommandDisplayText('STRING')
+                            AddTextComponentSubstringPlayerName(label)
+                            EndTextCommandDisplayText(0.0, 0.0)
+                            ClearDrawOrigin()
+                        end
+                    end
+                end
+            end
+        end
+        Wait(500)
+    end
+end)
+
+-- ============================================================================
+-- CARRY PLANT SYSTEM (pick up and hold in hands)
+-- ============================================================================
+
+RegisterNetEvent('zh-druglab:client:carryPlant', function(plantId)
+    if carriedPlant then
+        Notify('You are already carrying something!', 'error')
+        return
+    end
+
+    local prop = spawnedProps[plantId]
+    if not prop or not DoesEntityExist(prop) then
+        Notify('Plant not found!', 'error')
+        return
+    end
+
+    -- Get the plant model info
+    local model = GetEntityModel(prop)
+    local propCoords = GetEntityCoords(prop)
+
+    -- Store what we're carrying
+    carriedPlantData = { plantId = plantId, model = model }
+
+    -- Remove from world and target
+    RemovePlantProp(plantId)
+
+    -- Create new prop attached to player's hand
+    local ped = cache.ped
+    carriedPlant = CreateObject(model, 0, 0, 0, true, true, true)
+    SetEntityAsMissionEntity(carriedPlant, true, true)
+
+    -- Attach to right hand bone
+    local boneIndex = GetPedBoneIndex(ped, 57005) -- right hand
+    AttachEntityToEntity(carriedPlant, ped, boneIndex, 0.15, 0.0, 0.1, -90.0, 0.0, 0.0, true, true, false, true, 1, true)
+
+    -- Play carrying animation
+    lib.requestAnimDict('anim@amb@clubhouse@tutorial@bkr_tut_ig3@')
+    TaskPlayAnim(ped, 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', 'machinic_loop_mechandplayer', 6.0, -6.0, -1, 49, 0, false, false, false)
+
+    Notify('You picked up the plant. Press [G] to place it down.', 'inform')
+
+    -- Thread to monitor and handle placing down
+    CreateThread(function()
+        local currentPlant = carriedPlant
+        local currentData = carriedPlantData
+
+        -- Wait for G press or movement cancel
+        while carriedPlant == currentPlant do
+            Wait(0)
+            if IsControlJustPressed(0, 58) then -- G key = INPUT_VEH_SELECT_WEAPON / Interaction
+                -- Place down in front of player
+                local ped2 = cache.ped
+                local fwd = GetEntityForwardVector(ped2)
+                local pCoords = GetEntityCoords(ped2)
+                local newPos = vector3(pCoords.x + fwd.x * 1.5, pCoords.y + fwd.y * 1.5, pCoords.z)
+
+                -- Detach and place
+                DetachEntity(currentPlant, false, false)
+                SetEntityCoords(currentPlant, newPos.x, newPos.y, newPos.z - 0.5)
+                PlaceObjectOnGroundProperly(currentPlant)
+                FreezeEntityPosition(currentPlant, true)
+
+                -- Stop anim
+                StopAnimTask(ped2, 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', 'machinic_loop_mechandplayer', 1.0)
+                ClearPedTasks(ped2)
+
+                -- Tell server to update the plant position
+                TriggerServerEvent('zh-druglab:server:movePlant', currentData.plantId, newPos)
+
+                -- Add target back
+                local newTargetId = exports.ox_target:addLocalEntity(currentPlant, {
+                    {
+                        name = 'zh_check_' .. currentData.plantId,
+                        label = 'Check Plant',
+                        icon = 'fas fa-search',
+                        distance = 3.0,
+                        onSelect = function()
+                            TriggerEvent('zh-druglab:client:checkPlant', currentData.plantId)
+                        end,
+                    },
+                    {
+                        name = 'zh_water_' .. currentData.plantId,
+                        label = 'Water Plant',
+                        icon = 'fas fa-tint',
+                        distance = 2.0,
+                        onSelect = function()
+                            TriggerEvent('zh-druglab:client:waterPlant', currentData.plantId)
+                        end,
+                    },
+                    {
+                        name = 'zh_fertilize_' .. currentData.plantId,
+                        label = 'Fertilize',
+                        icon = 'fas fa-flask',
+                        distance = 2.0,
+                        onSelect = function()
+                            TriggerEvent('zh-druglab:client:fertilizePlant', currentData.plantId)
+                        end,
+                    },
+                    {
+                        name = 'zh_carry_' .. currentData.plantId,
+                        label = 'Pick Up Plant',
+                        icon = 'fas fa-hand-holding',
+                        distance = 2.0,
+                        onSelect = function()
+                            TriggerEvent('zh-druglab:client:carryPlant', currentData.plantId)
+                        end,
+                    },
+                    {
+                        name = 'zh_destroy_' .. currentData.plantId,
+                        label = 'Destroy Plant',
+                        icon = 'fas fa-trash',
+                        distance = 2.0,
+                        onSelect = function()
+                            TriggerEvent('zh-druglab:client:destroyPlant', currentData.plantId)
+                        end,
+                    },
+                })
+                plantTargets[currentData.plantId] = newTargetId
+                spawnedProps[currentData.plantId] = currentPlant
+
+                carriedPlant = nil
+                carriedPlantData = nil
+                Notify('Plant placed down.', 'success')
+                break
+            end
+        end
+    end)
 end)
 
 -- ============================================================================

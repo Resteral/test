@@ -297,3 +297,29 @@ RegisterNetEvent('zh-druglab:server:stealPlant', function(plantId, damaged)
     LogAction('steal', citizenId, string.format('Stole plant %d from %s: %dx %s', plantId, plant.owner, amount, drugConfig.harvestItem))
     print(string.format('[ZH-DrugLab] %s stole plant %d from %s', citizenId, plantId, plant.owner))
 end)
+
+-- ============================================================================
+-- MOVE PLANT (carried and placed down)
+-- ============================================================================
+
+RegisterNetEvent('zh-druglab:server:movePlant', function(plantId, newPos)
+    local src = source
+    local allPlants = exports['zh-druglab']:GetAllPlants()
+    local plant = allPlants[plantId]
+    if not plant then return end
+
+    plant.position = newPos
+    SavePlant(plant)
+
+    -- Notify all clients to update
+    TriggerClientEvent('zh-druglab:client:plantUpdated', -1, {
+        id = plant.id,
+        owner = plant.owner,
+        drugType = plant.drugType,
+        position = newPos,
+        currentStage = plant.currentStage,
+        quality = plant.quality,
+        needsWater = plant.needsWater,
+        fertilized = plant.fertilized,
+    })
+end)
