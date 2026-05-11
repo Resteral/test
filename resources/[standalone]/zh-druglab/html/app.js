@@ -41,6 +41,11 @@ window.addEventListener('message', (event) => {
             startGrowGame(data.barSpeed, data.greenZoneSize, data.rounds);
             break;
 
+        // Harvest minigame
+        case 'startHarvestGame':
+            startHarvestGame(data.budCount, data.timeLimit);
+            break;
+
         // Effects
         case 'showLootScreen':
             showLootScreen(data.loot);
@@ -89,6 +94,7 @@ function hideAll() {
     document.getElementById('wire-cut-overlay').classList.add('hidden');
     document.getElementById('temp-control-overlay').classList.add('hidden');
     document.getElementById('grow-game-overlay').classList.add('hidden');
+    document.getElementById('harvest-game-overlay').classList.add('hidden');
     document.getElementById('loot-overlay').classList.add('hidden');
     document.getElementById('robbery-alert').classList.add('hidden');
     document.getElementById('effect-overlay').classList.add('hidden');
@@ -862,6 +868,209 @@ function startGrowGame(barSpeed, greenZoneSize, rounds) {
     };
 
     document.addEventListener('keydown', keyHandler);
+}
+
+// ============================================================================
+// HARVEST MINIGAME: Pick the Buds
+// Glowing buds appear on a plant drawing — click them before time runs out
+// ============================================================================
+
+let harvestState = null;
+
+function startHarvestGame(budCount, timeLimit) {
+    const overlay = document.getElementById('harvest-game-overlay');
+    overlay.classList.remove('hidden');
+
+    budCount = budCount || 5;
+    timeLimit = timeLimit || 12;
+
+    const canvas = document.getElementById('harvest-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = 350, H = 350;
+
+    // Generate random bud positions around a plant shape
+    const buds = [];
+    for (let i = 0; i < budCount; i++) {
+        const angle = (Math.PI * 2 * i / budCount) - Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+        const dist = 60 + Math.random() * 50;
+        buds.push({
+            x: W / 2 + Math.cos(angle) * dist,
+            y: H / 2 - 30 + Math.sin(angle) * dist * 0.7,
+            radius: 14 + Math.random() * 6,
+            picked: false,
+            glow: Math.random() * Math.PI * 2,
+        });
+    }
+
+    harvestState = {
+        buds: buds,
+        picked: 0,
+        target: budCount,
+        timeLeft: timeLimit,
+        active: true,
+    };
+
+    document.getElementById('harvest-picked').textContent = '0';
+    document.getElementById('harvest-target').textContent = budCount;
+
+    const timerFill = document.getElementById('harvest-timer-fill');
+    const timerText = document.getElementById('harvest-timer-text');
+    timerFill.style.width = '100%';
+    timerFill.classList.remove('danger');
+
+    // Timer
+    const timerInterval = setInterval(() => {
+        if (!harvestState || !harvestState.active) {
+            clearInterval(timerInterval);
+            return;
+        }
+        harvestState.timeLeft -= 0.1;
+        const pct = (harvestState.timeLeft / timeLimit) * 100;
+        timerFill.style.width = pct + '%';
+        timerText.textContent = Math.ceil(harvestState.timeLeft) + 's';
+        if (pct < 25) timerFill.classList.add('danger');
+        if (harvestState.timeLeft <= 0) {
+            clearInterval(timerInterval);
+            endHarvestGame(false);
+        }
+    }, 100);
+
+    // Draw loop
+    let animFrame;
+    const draw = () => {
+        if (!harvestState || !harvestState.active) return;
+        ctx.clearRect(0, 0, W, H);
+
+        // Draw stem
+        ctx.strokeStyle = '#2d6b30';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, H - 30);
+        ctx.quadraticCurveTo(W / 2 - 20, H / 2 + 30, W / 2, H / 2 - 60);
+        ctx.quadraticCurveTo(W / 2 + 15, H / 2 - 100, W / 2, H / 2 - 120);
+        ctx.stroke();
+
+        // Draw leaves
+        const leafPositions = [
+            { x: W / 2 - 30, y: H / 2 + 10, angle: -0.5 },
+            { x: W / 2 + 25, y: H / 2 - 10, angle: 0.4 },
+            { x: W / 2 - 20, y: H / 2 - 50, angle: -0.3 },
+            { x: W / 2 + 18, y: H / 2 - 70, angle: 0.6 },
+            { x: W / 2 - 10, y: H / 2 - 90, angle: -0.7 },
+            { x: W / 2 + 10, y: H / 2 - 100, angle: 0.2 },
+        ];
+
+        leafPositions.forEach(l => {
+            ctx.save();
+            ctx.translate(l.x, l.y);
+            ctx.rotate(l.angle);
+            ctx.fillStyle = '#3a8a3d';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 22, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#2d6b30';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-20, 0);
+            ctx.lineTo(20, 0);
+            ctx.stroke();
+            ctx.restore();
+        });
+
+        // Draw buds
+        const now = performance.now() / 1000;
+        harvestState.buds.forEach((bud, i) => {
+            if (bud.picked) {
+                // Picked bud - faded
+                ctx.globalAlpha = 0.2;
+                ctx.fillStyle = '#4CAF50';
+                ctx.beginPath();
+                ctx.arc(bud.x, bud.y, bud.radius * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                return;
+            }
+
+            // Glow pulse
+            const glowSize = Math.sin(now * 3 + bud.glow) * 4 + 4;
+            const gradient = ctx.createRadialGradient(bud.x, bud.y, 0, bud.x, bud.y, bud.radius + glowSize);
+            gradient.addColorStop(0, 'rgba(76, 175, 80, 0.9)');
+            gradient.addColorStop(0.6, 'rgba(76, 175, 80, 0.4)');
+            gradient.addColorStop(1, 'rgba(76, 175, 80, 0)');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(bud.x, bud.y, bud.radius + glowSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bud body
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.arc(bud.x, bud.y, bud.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bud highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+            ctx.beginPath();
+            ctx.arc(bud.x - 3, bud.y - 3, bud.radius * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Number
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((i + 1).toString(), bud.x, bud.y);
+        });
+
+        animFrame = requestAnimationFrame(draw);
+    };
+    draw();
+
+    // Click handler
+    const clickHandler = (e) => {
+        if (!harvestState || !harvestState.active) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        harvestState.buds.forEach((bud) => {
+            if (bud.picked) return;
+            const dx = mx - bud.x;
+            const dy = my - bud.y;
+            if (dx * dx + dy * dy <= (bud.radius + 5) * (bud.radius + 5)) {
+                bud.picked = true;
+                harvestState.picked++;
+                document.getElementById('harvest-picked').textContent = harvestState.picked;
+
+                if (harvestState.picked >= harvestState.target) {
+                    harvestState.active = false;
+                    cancelAnimationFrame(animFrame);
+                    clearInterval(timerInterval);
+                    canvas.removeEventListener('click', clickHandler);
+                    endHarvestGame(true);
+                }
+            }
+        });
+    };
+
+    canvas.addEventListener('click', clickHandler);
+}
+
+function endHarvestGame(success) {
+    if (!harvestState) return;
+    harvestState.active = false;
+    harvestState = null;
+
+    setTimeout(() => {
+        document.getElementById('harvest-game-overlay').classList.add('hidden');
+        fetch('https://zh-druglab/harvestGameResult', {
+            method: 'POST',
+            body: JSON.stringify({ success: success }),
+        });
+    }, success ? 800 : 500);
 }
 
 // ============================================================================

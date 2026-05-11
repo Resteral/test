@@ -188,6 +188,34 @@
         </div>
     </div>
 
+    <!-- HARVEST MINIGAME: Pick the Buds -->
+    <div id="harvest-game-overlay" class="minigame-overlay hidden">
+        <div class="harvest-container">
+            <div class="harvest-frame">
+                <div class="harvest-title">
+                    <span>✂️</span> HARVEST TIME
+                </div>
+                <div class="harvest-body">
+                    <div class="harvest-plant">
+                        <canvas id="harvest-canvas" width="350" height="350"></canvas>
+                    </div>
+                    <div class="harvest-score">
+                        Picked: <span id="harvest-picked">0</span> / <span id="harvest-target">5</span>
+                    </div>
+                    <div class="harvest-timer">
+                        <div class="timer-bar">
+                            <div id="harvest-timer-fill" class="timer-fill"></div>
+                        </div>
+                        <span id="harvest-timer-text" class="timer-text">12s</span>
+                    </div>
+                    <div class="harvest-instructions">
+                        Click the glowing buds to pick them!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ROBBERY ALERT -->
     <div id="robbery-alert" class="robbery-alert hidden">
         <div class="alert-content">

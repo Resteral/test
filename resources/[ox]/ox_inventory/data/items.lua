@@ -706,6 +706,7 @@ return {
     ['plant_box'] = {
         label = 'Planter Box',
         weight = 3000,
+        consume = 1,
     },
 }
 

@@ -43,3 +43,39 @@ RegisterNUICallback('growGameResult', function(data, cb)
 end)
 
 exports('StartGrowMinigame', StartGrowMinigame)
+
+-- ============================================================================
+-- HARVEST MINIGAME: Pick the Buds
+-- Glowing buds appear on a plant — click them to harvest before time runs out
+-- ============================================================================
+
+local harvestGamePromise = nil
+
+---Start the harvest minigame
+---@param budCount number How many buds to pick (default 5)
+---@param timeLimit number Seconds to pick them all (default 12)
+---@return boolean success
+function StartHarvestMinigame(budCount, timeLimit)
+    harvestGamePromise = promise.new()
+
+    SendNUIMessage({
+        action = 'startHarvestGame',
+        budCount = budCount or 5,
+        timeLimit = timeLimit or 12,
+    })
+    SetNuiFocus(true, true)
+
+    local result = Citizen.Await(harvestGamePromise)
+    harvestGamePromise = nil
+    return result
+end
+
+RegisterNUICallback('harvestGameResult', function(data, cb)
+    SetNuiFocus(false, false)
+    if harvestGamePromise then
+        harvestGamePromise:resolve(data.success)
+    end
+    cb('ok')
+end)
+
+exports('StartHarvestMinigame', StartHarvestMinigame)

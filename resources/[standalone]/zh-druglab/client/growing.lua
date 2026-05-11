@@ -170,9 +170,9 @@ RegisterNetEvent('zh-druglab:client:harvestPlant', function(plantId)
         return
     end
 
-    -- Growing minigame: harvesting (quality depends on it)
+    -- Harvest minigame: pick the buds! (quality depends on it)
     if Config.GrowMinigame and Config.GrowMinigame.enabled then
-        local gameResult = StartGrowMinigame('harvesting')
+        local gameResult = StartHarvestMinigame(5, 12)
         if not gameResult then
             Notify('You damaged some of the crop during harvest!', 'error')
             -- Still harvest but with reduced quality

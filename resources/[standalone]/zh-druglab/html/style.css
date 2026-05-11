@@ -981,3 +981,64 @@ kbd {
     color: #888;
     text-align: center;
 }
+
+/* ============================================================================
+   HARVEST MINIGAME: Pick the Buds
+   ============================================================================ */
+
+.harvest-container {
+    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.harvest-frame {
+    background: linear-gradient(145deg, #1a2e1a, #1a1a2e);
+    border: 2px solid rgba(76, 175, 80, 0.5);
+    border-radius: 20px;
+    padding: 24px 32px;
+    box-shadow:
+        0 0 40px rgba(76, 175, 80, 0.15),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    min-width: 420px;
+}
+
+.harvest-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #4CAF50;
+    text-align: center;
+    margin-bottom: 18px;
+    text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+    letter-spacing: 3px;
+}
+
+.harvest-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.harvest-plant canvas {
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(76, 175, 80, 0.2);
+    cursor: crosshair;
+}
+
+.harvest-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1em;
+    color: #4CAF50;
+    letter-spacing: 2px;
+}
+
+.harvest-timer {
+    width: 100%;
+}
+
+.harvest-instructions {
+    font-size: 0.85em;
+    color: #888;
+    text-align: center;
+}
