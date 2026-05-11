@@ -6,6 +6,29 @@
 local myPlanterBoxes = {}     -- entity handle -> { coords }
 local planterTargets = {}     -- entity handle -> target ID
 
+-- Global list so growing.lua can find placed planters
+PlantedBoxes = PlantedBoxes or {}
+
+-- Export so other files can check for nearby planters
+function GetNearbyPlanter(maxDist)
+    local ped = cache.ped
+    local pedCoords = GetEntityCoords(ped)
+    local closest = nil
+    local closestDist = maxDist or 3.0
+
+    for _, entity in ipairs(PlantedBoxes) do
+        if DoesEntityExist(entity) then
+            local dist = #(pedCoords - GetEntityCoords(entity))
+            if dist < closestDist then
+                closestDist = dist
+                closest = entity
+            end
+        end
+    end
+
+    return closest, closestDist
+end
+
 -- ============================================================================
 -- PLACE PLANTER BOX (triggered by using plant_box item)
 -- ============================================================================
@@ -29,7 +52,7 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
     )
 
     -- Load the model properly
-    local modelName = Config.PlanterBox.model or 'prop_plant_pot_01'
+    local modelName = Config.PlanterBox.model or 'prop_pot_plant_01a'
     local model = GetHashKey(modelName)
 
     RequestModel(model)
@@ -60,12 +83,14 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
     SetEntityAsMissionEntity(box, true, true)
     SetModelAsNoLongerNeeded(model)
 
-    -- Remove the item from inventory (server confirms)
-    TriggerServerEvent('zh-druglab:server:planterPlaced')
+    -- ox_inventory removes the item via consume=1 in items.lua
 
     myPlanterBoxes[box] = {
         coords = GetEntityCoords(box),
     }
+
+    -- Add to global list so seeds can find this planter
+    PlantedBoxes[#PlantedBoxes + 1] = box
 
     -- Add ox_target interactions to this planter box
     local targetId = exports.ox_target:addLocalEntity(box, {
@@ -120,6 +145,13 @@ RegisterNetEvent('zh-druglab:client:placePlanterBox', function()
                     DeleteEntity(box)
                 end
                 myPlanterBoxes[box] = nil
+                -- Remove from global list
+                for i, e in ipairs(PlantedBoxes) do
+                    if e == box then
+                        table.remove(PlantedBoxes, i)
+                        break
+                    end
+                end
                 -- Give item back
                 TriggerServerEvent('zh-druglab:server:planterPickedUp')
                 Notify('Planter box picked up', 'inform')
@@ -197,4 +229,5 @@ AddEventHandler('onResourceStop', function(resource)
     end
     myPlanterBoxes = {}
     planterTargets = {}
+    PlantedBoxes = {}
 end)

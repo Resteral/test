@@ -29,27 +29,44 @@ RegisterNetEvent('zh-druglab:client:useSeed', function(drugType)
     -- If planter boxes are required, find the nearest planter
     if Config.PlanterBox and Config.PlanterBox.requirePlanter then
         local pedCoords = GetEntityCoords(ped)
-        local planterModel = Config.PlanterBox.model or 'prop_plant_pot_01'
-        local planterHash = GetHashKey(planterModel)
 
-        -- Search for nearby planter boxes
+        -- First try the direct entity list from planter.lua
         local closestPlanter = nil
-        local closestDist = 3.0 -- max distance to interact
+        local closestDist = 3.0
 
-        local entities = GetGamePool('CObject')
-        for _, entity in ipairs(entities) do
-            if DoesEntityExist(entity) and GetEntityModel(entity) == planterHash then
-                local planterCoords = GetEntityCoords(entity)
-                local dist = #(pedCoords - planterCoords)
-                if dist < closestDist then
-                    closestDist = dist
-                    closestPlanter = entity
+        if PlantedBoxes and #PlantedBoxes > 0 then
+            for _, entity in ipairs(PlantedBoxes) do
+                if DoesEntityExist(entity) then
+                    local dist = #(pedCoords - GetEntityCoords(entity))
+                    if dist < closestDist then
+                        closestDist = dist
+                        closestPlanter = entity
+                    end
+                end
+            end
+        end
+
+        -- Fallback: search by model hash
+        if not closestPlanter then
+            local planterModel = Config.PlanterBox.model or 'prop_pot_plant_01a'
+            local planterHash = GetHashKey(planterModel)
+
+            local entities = GetGamePool('CObject')
+            for _, entity in ipairs(entities) do
+                if DoesEntityExist(entity) and GetEntityModel(entity) == planterHash then
+                    local planterCoords = GetEntityCoords(entity)
+                    local dist = #(pedCoords - planterCoords)
+                    if dist < closestDist then
+                        closestDist = dist
+                        closestPlanter = entity
+                    end
                 end
             end
         end
 
         -- Also check config-defined planter models
-        if Config.PlanterModels and not closestPlanter then
+        if not closestPlanter and Config.PlanterModels then
+            local entities = GetGamePool('CObject')
             for _, entity in ipairs(entities) do
                 if DoesEntityExist(entity) then
                     local model = GetEntityModel(entity)

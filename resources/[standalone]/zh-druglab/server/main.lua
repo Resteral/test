@@ -58,13 +58,7 @@ CreateThread(function()
         TriggerClientEvent('zh-druglab:client:setupProcessingTable', src)
     end)
 
-    -- Register plant_box as usable
-    exports.ox_inventory:registerUsableItem('plant_box', function(playerData)
-        local src = playerData.source
-        -- Remove item immediately so it's consumed
-        exports.ox_inventory:RemoveItem(src, 'plant_box', 1)
-        TriggerClientEvent('zh-druglab:client:placePlanterBox', src)
-    end)
+    -- plant_box is handled via client export (items.lua client.export + consume=1)
 
 
     print('[ZH-DrugLab] ^2Server initialized (free-grow mode)^0')
