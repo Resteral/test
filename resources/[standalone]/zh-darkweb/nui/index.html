@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Courier New', monospace; background: transparent; color: #ff0000; }
+        .darkweb-app { width: 900px; height: 650px; background: #050000; border: 1px solid #ff0000; padding: 40px; box-shadow: 0 0 50px rgba(255, 0, 0, 0.2); display: none; flex-direction: column; }
+        .header { font-size: 20px; text-transform: uppercase; letter-spacing: 5px; margin-bottom: 30px; border-bottom: 1px solid #ff0000; padding-bottom: 10px; display: flex; justify-content: space-between; }
+        .market-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; overflow-y: auto; flex: 1; }
+        .item-card { border: 1px solid rgba(255, 0, 0, 0.3); padding: 15px; background: rgba(255, 0, 0, 0.02); text-align: center; }
+        .item-card:hover { border-color: #ff0000; background: rgba(255, 0, 0, 0.05); }
+        .item-name { font-weight: 800; margin-bottom: 10px; }
+        .item-price { color: #ffffff; margin-bottom: 15px; font-size: 14px; }
+        .btn { width: 100%; padding: 10px; background: #ff0000; color: black; border: none; font-weight: 900; cursor: pointer; }
+        .btn:hover { background: #cc0000; }
+        .balance { color: #ffffff; }
+    </style>
+</head>
+<body>
+    <div class="darkweb-app" id="darkweb-container">
+        <div class="header">
+            <span>// ONION_ROUTER_NODE_7X</span>
+            <span class="balance">BTC: 0.0042</span>
+        </div>
+        <div class="market-grid">
+            <div class="item-card">
+                <div class="item-name">CARD_EXPLOIT_V1</div>
+                <div class="item-price">0.0012 BTC</div>
+                <button class="btn" onclick="buy('exploit_v1')">Download</button>
+            </div>
+            <div class="item-card">
+                <div class="item-name">PHONE_INTERCEPTOR</div>
+                <div class="item-price">0.0035 BTC</div>
+                <button class="btn" onclick="buy('interceptor')">Download</button>
+            </div>
+            <div class="item-card">
+                <div class="item-name">REMOTE_SRV_EXPLOIT</div>
+                <div class="item-price">0.0050 BTC</div>
+                <button class="btn" onclick="buy('remote_exploit')">Inject</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.addEventListener('message', (event) => {
+            if (event.data.action === 'show') {
+                document.getElementById('darkweb-container').style.display = 'flex';
+            } else if (event.data.action === 'hide') {
+                document.getElementById('darkweb-container').style.display = 'none';
+            }
+        });
+
+        function buy(id) {
+            fetch('https://zh-darkweb/buy', {
+                method: 'POST',
+                body: JSON.stringify({ item: id })
+            });
+        }
+
+        document.onkeyup = function(data) {
+            if (data.which == 27) { fetch('https://zh-darkweb/close', { method: 'POST' }); }
+        };
+    </script>
+</body>
+</html>

@@ -143,5 +143,33 @@ Config.Peds = {
                 end
             }
         }
+    },
+    {
+        model = `s_m_y_construct_01`,
+        coords = vec4(1185.1, -3301.2, 5.9, 0.0), -- Elysian Island Docks
+        scenario = 'WORLD_HUMAN_CLIPBOARD',
+        options = {
+            {
+                label = 'Manage Industrial Hub',
+                icon = 'fas fa-warehouse',
+                onSelect = function()
+                    TriggerEvent('zh-warehouses:client:openMenu')
+                end
+            }
+        }
+    },
+    {
+        model = `s_m_m_docwork_01`,
+        coords = vec4(-75.1, -819.3, 32.6, 160.0), -- Vinewood Library
+        scenario = 'WORLD_HUMAN_CLIPBOARD',
+        options = {
+            {
+                label = 'Consult Librarian',
+                icon = 'fas fa-book-open',
+                onSelect = function() {
+                    TriggerEvent('zh-quests:client:openMerchant')
+                }
+            }
+        }
     }
 }

@@ -13,7 +13,7 @@ local PRESETS = {
 }
 
 -- When item is used, open preset selector
-exports.qbx_core:CreateUseableItem('voice_changer', function()
+exports('voice_changer', function(data, slot)
     hasVoiceChanger = true
     OpenVoiceChangerMenu()
 end)

@@ -16,6 +16,12 @@ function updateVitals(vitals) {
     document.getElementById('stat-armor').style.width = vitals.armor + '%';
     document.getElementById('stat-hunger').style.width = vitals.hunger + '%';
     document.getElementById('stat-thirst').style.width = vitals.thirst + '%';
+
+    // Advanced Stats
+    document.getElementById('stat-strength').innerText = (vitals.strength || 10.0).toFixed(1);
+    document.getElementById('stat-stamina').innerText = (vitals.stamina || 25.0).toFixed(1);
+    document.getElementById('stat-luck').innerText = (vitals.luck || 5.0).toFixed(1);
+    document.getElementById('stat-metabolism').innerText = vitals.boostActive ? 'BOOSTED' : 'NORMAL';
 }
 
 let selectedItem = null;
@@ -73,6 +79,8 @@ function createSlot(slotNum, item, containerId) {
     div.setAttribute('data-slot', slotNum);
     
     if (item) {
+        const tier = getItemTier(item);
+        div.classList.add(tier);
         div.innerHTML = `
             <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img">
             <div class="item-count">${item.count}</div>
@@ -90,6 +98,8 @@ function updateSpecificSlot(slotNum, item, type = 'waist') {
     if (!slot) return;
     
     if (item) {
+        const tier = getItemTier(item);
+        slot.classList.add(tier);
         slot.innerHTML = `
             <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img">
             <div class="item-count">${item.count}</div>
@@ -100,11 +110,25 @@ function updateSpecificSlot(slotNum, item, type = 'waist') {
     }
 }
 
+function getItemTier(item) {
+    if (!item) return '';
+    const name = item.name;
+    // Elite Tier
+    if (name.includes('black_site') || name.includes('executive') || name.includes('pure_gold') || name.includes('elixir')) return 'tier-elite';
+    // Rare Tier (Ransom Signature)
+    if (name.includes('tactical') || name.includes('military') || name.includes('kevlar') || name.includes('black_money')) return 'tier-rare';
+    // Uncommon Tier
+    if (name.includes('mining') || name.includes('mystic') || name.includes('bitcoin') || name.includes('dirty_money')) return 'tier-uncommon';
+    // Common
+    return 'tier-common';
+}
+
 function selectItem(item) {
     selectedItem = item;
     const info = document.getElementById('item-info');
+    const tier = getItemTier(item);
     info.innerHTML = `
-        <h3 style="color: var(--accent); margin-bottom: 10px;">${item.label.toUpperCase()}</h3>
+        <h3 class="${tier}" style="padding: 10px; border-radius: 5px; margin-bottom: 10px;">${item.label.toUpperCase()}</h3>
         <p style="font-size: 11px; opacity: 0.7; margin-bottom: 20px;">${item.description || 'No description available.'}</p>
         <div style="font-size: 12px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 15px;">
             WEIGHT: ${(item.weight / 1000).toFixed(2)}KG

@@ -44,9 +44,9 @@ const folderData = {
     ops: {
         name: 'OPERATIONS',
         apps: [
-            { id: 'nexus', name: 'Nexus Hub', icon: 'microchip' },
-            { id: 'quests', name: 'Contracts', icon: 'terminal' },
-            { id: 'syndicate', name: 'Empire', icon: 'shield-halved' },
+            { id: 'nexus', name: 'Ransom Hub', icon: 'microchip' },
+            { id: 'quests', name: 'Ransom Log', icon: 'book' },
+            { id: 'syndicate', name: 'Ransom Ops', icon: 'shield-halved' },
             { id: 'leaderboard', name: 'Ranks', icon: 'trophy' },
             { id: 'blackmarket', name: 'Ghost', icon: 'ghost' }
         ]
@@ -837,7 +837,6 @@ function renderMessages() {
         </div>
     `;
 }
-}
 
 function openApp(appId) {
     currentApp = appId;
@@ -856,9 +855,38 @@ function openApp(appId) {
         renderBirdy();
     } else if (appId === 'nexus') {
         renderNexusHub();
+    } else if (appId === 'quests') {
+        renderQuestlog();
+    } else if (appId === 'leaderboard') {
+        renderLeaderboard();
     } else if (appId === 'syndicate') {
         $.post('https://zh-phone-elite/getSyndicateData');
     }
+}
+
+function renderQuestlog() {
+    const container = document.getElementById('app-birdy');
+    container.innerHTML = `
+        <div class="birdy-container">
+            <div class="birdy-header">
+                <span>RANSOM_OBJECTIVES</span>
+            </div>
+            <div class="birdy-feed">
+                <div class="birdy-tweet">
+                    <div class="tweet-user">INDUSTRIAL_INITIATION</div>
+                    <div class="tweet-content">Task: Extract 10x Gold Ore from the Quarry.<br>Reward: 500 XP, $5,000</div>
+                </div>
+                <div class="birdy-tweet">
+                    <div class="tweet-user">CYBER_WARFARE_BASICS</div>
+                    <div class="tweet-content">Task: Successfully siphon 1x Bitcoin Miner.<br>Reward: 1000 XP, Hacking USB</div>
+                </div>
+                <div class="birdy-tweet">
+                    <div class="tweet-user">SYNDICATE_ENFORCER</div>
+                    <div class="tweet-content">Task: Complete 1x Convenience Store Robbery.<br>Reward: 750 XP, Tier 1 Gloves</div>
+                </div>
+            </div>
+        </div>
+    `;
 }
 
 function renderNexusHub() {
@@ -869,6 +897,10 @@ function renderNexusHub() {
                 <span>NEXUS MASTER HUB</span>
             </div>
             <div class="birdy-feed">
+                <div class="birdy-tweet" onclick="ExecuteNexus('guide')">
+                    <div class="tweet-user"><i class="fas fa-book"></i> GUIDEBOOK</div>
+                    <div class="tweet-content">Full Operational Intelligence & City Manuals.</div>
+                </div>
                 <div class="birdy-tweet" onclick="ExecuteNexus('spawnnpc')">
                     <div class="tweet-user"><i class="fas fa-users"></i> PED_MANAGER</div>
                     <div class="tweet-content">Spawn and save persistent NPCs city-wide.</div>
@@ -888,6 +920,14 @@ function renderNexusHub() {
                 <div class="birdy-tweet" onclick="ExecuteNexus('market')">
                     <div class="tweet-user"><i class="fas fa-city"></i> PROPERTY_MARKET</div>
                     <div class="tweet-content">View and navigate to all available houses and businesses.</div>
+                </div>
+                <div class="birdy-tweet" onclick="ExecuteNexus('coords')">
+                    <div class="tweet-user"><i class="fas fa-location-crosshairs"></i> SPATIAL_ANALYSIS</div>
+                    <div class="tweet-content">Extract current coordinates and heading for development.</div>
+                </div>
+                <div class="birdy-tweet" onclick="ExecuteNexus('props')">
+                    <div class="tweet-user"><i class="fas fa-box"></i> PROP_CONSTRUCTION</div>
+                    <div class="tweet-content">Spawn and position permanent physical props.</div>
                 </div>
             </div>
         </div>
@@ -915,7 +955,10 @@ function renderPropertyMarket() {
 }
 
 function ExecuteNexus(action) {
-    if (action === 'spawnnpc') {
+    if (action === 'guide') {
+        $.post('https://zh-phone-elite/closePhone');
+        setTimeout(() => { TriggerEvent('zh-nexus:client:openGuide'); }, 500);
+    } else if (action === 'spawnnpc') {
         $.post('https://zh-phone-elite/closePhone');
         setTimeout(() => { ExecuteCommand('buildnpc'); }, 500);
     } else if (action === 'market') {
@@ -926,6 +969,12 @@ function ExecuteNexus(action) {
     } else if (action === 'add_biz') {
         $.post('https://zh-phone-elite/closePhone');
         setTimeout(() => { ExecuteCommand('createbiz'); }, 500);
+    } else if (action === 'coords') {
+        $.post('https://zh-phone-elite/closePhone');
+        setTimeout(() => { ExecuteCommand('coords'); }, 500);
+    } else if (action === 'props') {
+        $.post('https://zh-phone-elite/closePhone');
+        setTimeout(() => { ExecuteCommand('spawnprop'); }, 500);
     } else {
         fetch('https://zh-phone-elite/nexusAction', {
             method: 'POST',

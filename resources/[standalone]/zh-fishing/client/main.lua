@@ -274,7 +274,7 @@ end
 -- Useable rod items
 for _, rod in ipairs(Config.Rods) do
     local rodData = rod
-    exports.qbx_core:CreateUseableItem(rod.item, function()
+    exports(rod.item, function(data, slot)
         if IsFishing then
             StopFishing()
             return

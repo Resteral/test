@@ -25,7 +25,7 @@ function ScavengeDumpster(entity)
 end
 
 -- Metal Detecting
-exports.qbx_core:CreateUseableItem('metal_detector', function()
+exports('metal_detector', function(data, slot)
     local ped = PlayerPedId()
     if IsPedInAnyVehicle(ped) then return end
     

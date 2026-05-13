@@ -1,7 +1,7 @@
 -- ZH Boosting: Tactical Signal Jammer (GPS & Radio)
 local isJamming = false
 
-exports.qbx_core:CreateUseableItem('gps_jammer', function()
+exports('gps_jammer', function(data, slot)
     local ped = PlayerPedId()
     local veh = GetVehiclePedIsIn(ped, false)
     

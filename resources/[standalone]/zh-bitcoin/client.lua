@@ -24,6 +24,12 @@ end)
 RegisterNetEvent('zh-bitcoin:client:startHack', function()
     if isHacked then return end
     
+    local interior = GetInteriorFromEntity(cache.ped)
+    if interior == 0 then
+        lib.notify({title = 'Hardware Alert', description = 'Signal interference detected. Mining rigs require a secure, shielded interior (Warehouse/House).', type = 'error'})
+        return
+    end
+
     if lib.progressBar({
         duration = 300000, -- 5 Minutes
         label = "Injecting siphon firmware into miner...",

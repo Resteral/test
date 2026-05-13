@@ -191,12 +191,23 @@ return {
     },
 
     ['black_money'] = {
-        label = 'Dirty Money',
+        label = 'Blood Money',
         client = { 
             undroppable = true,
             prop = 'prop_anim_cash_pile_01',
             image = 'black_money.png'
-        }
+        },
+        description = 'Currency harvested from dead players. Usable in select stores. Requires 15m Wash for full clean.'
+    },
+
+    ['dirty_money'] = {
+        label = 'Dirty Money',
+        client = { 
+            undroppable = true,
+            prop = 'prop_cash_pile_01',
+            image = 'cash.png'
+        },
+        description = 'Robbed business proceeds. Unusable in stores. Requires 2m Street Wash.'
     },
 
     ['id_card'] = {
@@ -815,11 +826,16 @@ return {
     },
 
     ['weapon_trigger'] = {
+        label = 'Trigger Mechanism',
         weight = 100,
         stack = true,
         client = { image = 'weapon_trigger.png' },
         description = 'Essential components for firing mechanism.'
     },
+
+    ['thermite'] = {
+        label = 'Industrial Thermite',
+        weight = 500,
         stack = true,
         description = 'A highly reactive chemical mixture for melting through locks and hinges.'
     },
@@ -1917,9 +1933,363 @@ return {
     ['weapon_tint_platinum'] = {
         label = 'Platinum Weapon Finish',
         weight = 500,
+        weight = 2000,
+        client = { prop = 'w_pi_pistol_mag1' }
+    },
+
+    ['fishing_rod_basic'] = {
+        label = 'Beginner Fishing Rod',
+        weight = 1000,
+        client = { prop = 'prop_fishing_rod_01' }
+    },
+
+    ['fishing_rod_carbon'] = {
+        label = 'Carbon-Fiber Rod',
+        weight = 1200,
+        client = { prop = 'prop_fishing_rod_01' }
+    },
+
+    ['fish_mackerel'] = {
+        label = 'Pacific Mackerel',
+        weight = 500,
+        client = { prop = 'prop_fish_01' }
+    },
+
+    ['fish_salmon'] = {
+        label = 'King Salmon',
+        weight = 2000,
+        client = { prop = 'prop_fish_02' }
+    },
+
+    ['fishing_treasure'] = {
+        label = 'Sunken Treasure Box',
+        weight = 5000,
+        client = { prop = 'prop_box_tea01a' },
+        description = 'A rusted, barnacle-covered box. Might contain something valuable.'
+    },
+
+    ['smg_frame'] = {
+        label = 'Reinforced SMG Receiver',
+        weight = 4000,
+        client = { prop = 'w_sb_smg_mag1' }
+    },
+
+    ['thermite'] = {
+        label = 'Thermite Charge',
+        weight = 1500,
+        client = { prop = 'prop_ld_canister_01' }
+    },
+
+    ['lighter_fluid'] = {
+        label = 'Lighter Fluid',
+        weight = 500,
+        client = { prop = 'prop_bottle_01' }
+    },
+
+    ['glass_bottle'] = {
+        label = 'Empty Bottle',
+        weight = 200,
+        client = { prop = 'prop_wine_bot_01' }
+    },
+
+    ['towel'] = {
+        label = 'Clean Towel',
+        weight = 100,
+        client = { prop = 'prop_towel_01' }
+    },
+
+    ['rolling_paper'] = {
+        label = 'Rolling Papers',
+        weight = 50,
+        stack = true,
+        client = { prop = 'prop_cigar_pack_01' }
+    },
+
+    ['joint'] = {
+        label = 'Hand-Rolled Joint',
+        weight = 10,
+        stack = false,
+        client = { prop = 'p_cs_joint_02' }
+    },
+
+    ['blunt'] = {
+        label = 'Heavy Blunt',
+        weight = 20,
+        stack = false,
+        client = { prop = 'prop_cigar_02' }
+    },
+
+    ['lighter'] = {
+        label = 'Industrial Lighter',
+        weight = 100,
+        client = { prop = 'prop_lighter_01' }
+    },
+
+    ['cocaine_bench'] = {
+        label = 'Cocaine Processing Table',
+        weight = 60000,
+        client = { prop = 'prop_coke_cut_01' }
+    },
+
+    ['meth_lab'] = {
+        label = 'Methamphetamine Lab',
+        weight = 75000,
+        client = { prop = 'prop_meth_setup_01' }
+    },
+
+    ['counterfeit_press'] = {
+        label = 'Industrial Money Press',
+        weight = 80000,
+        client = { prop = 'prop_print_press_01' }
+    },
+
+    ['jewelry_safe'] = {
+        label = 'High-Security Safe',
+        weight = 55000,
+        client = { prop = 'p_v_43_safe_s' }
+    },
+
+    ['server_rack'] = {
+        label = 'Industrial Server Rack',
+        weight = 75000,
+        client = { prop = 'prop_host_rack_01' }
+    },
+
+    ['luxury_art'] = {
+        label = 'Valuable Artwork',
+        weight = 15000,
+        client = { prop = 'prop_oil_canvas_01' }
+    },
+
+    ['siphon_tube'] = {
+        label = 'Tactical Siphon Tube',
+        weight = 200,
+        stack = true,
+        description = 'A high-grade rubber tube for manual fuel transfer.',
+        client = { image = 'siphon_tube.png' }
+    },
+
+    ['empty_can'] = {
+        label = 'Industrial Empty Canister',
+        weight = 1500,
+        stack = false,
+        description = 'A 25L heavy-duty empty Jerry can.',
+        client = { image = 'can_empty.png' }
+    },
+
+    ['pickaxe'] = {
+        label = 'Industrial Pickaxe',
+        weight = 5000,
+        stack = false,
+        description = 'Heavy-duty steel tool for resource extraction. [VAL: $750]',
+        client = { image = 'pickaxe.png' }
+    },
+
+    ['gold_ore'] = {
+        label = 'Raw Gold Ore',
+        weight = 1000,
+        stack = true,
+        description = 'Unrefined gold extracted from natural rock.',
+        client = { image = 'gold_ore.png' }
+    },
+
+    ['diamond_ore'] = {
+        label = 'Raw Diamond Ore',
+        weight = 200,
+        stack = true,
+        description = 'Extremely rare raw diamond crystal.',
+        client = { image = 'diamond_ore.png' }
+    },
+
+    ['gold_chain'] = {
+        label = 'Oasis Gold Chain',
+        weight = 500,
+        stack = false,
+        description = 'A solid 24k gold handcrafted chain. [VAL: $50,000]',
+        client = { image = 'gold_chain.png' }
+    },
+
+    ['diamond_chain'] = {
+        label = 'Syndicate Diamond Chain',
+        weight = 500,
+        stack = false,
+        description = 'An iced-out diamond chain for elite members. [VAL: $150,000]',
+        client = { image = 'diamond_chain.png' }
+    },
+
+    ['weapon_tint_gold'] = {
+        label = '24k Gold Weapon Finish',
+        weight = 500,
+        stack = true,
+        description = 'A luxurious gold-plating kit for firearms.',
+        client = { image = 'tint_gold.png' }
+    },
+
+    ['weapon_tint_platinum'] = {
+        label = 'Platinum Weapon Finish',
+        weight = 500,
         stack = true,
         description = 'A sleek, tactical platinum coating.',
         client = { image = 'tint_platinum.png' }
     },
-}
 
+    ['backpack'] = {
+        label = 'Nexus Tactical Backpack',
+        weight = 500,
+        stack = false,
+        description = 'A rugged backpack for long-range operations. +15KG Capacity. [VAL: $2,500]',
+        client = { image = 'backpack.png' }
+    },
+
+    ['dufflebag'] = {
+        label = 'Industrial Dufflebag',
+        weight = 1000,
+        stack = false,
+        description = 'High-capacity storage for narcotics and heist loot. [VAL: $5,000]',
+        client = { image = 'dufflebag.png' }
+    },
+
+    ['briefcase'] = {
+        label = 'Executive Briefcase',
+        weight = 800,
+        stack = false,
+        description = 'A secure case for sensitive documents. [VAL: $1,200]',
+        client = { image = 'briefcase.png' }
+    },
+
+    ['gym_membership'] = {
+        label = 'Oasis Gym Pass',
+        weight = 10,
+        stack = false,
+        description = 'Unlimited access to city-wide fitness centers. [VAL: $250]',
+        client = { image = 'gym_pass.png' }
+    },
+
+    ['unidentified_item'] = {
+        label = 'Unidentified Tactical Relic',
+        weight = 2000,
+        stack = false,
+        description = 'An object of unknown origin. Requires professional appraisal. [VAL: ???]',
+        client = { image = 'unidentified.png' }
+    },
+
+    ['phone_interceptor'] = {
+        label = 'GSM Packet Sniffer',
+        weight = 500,
+        stack = false,
+        description = 'Tactical hardware for intercepting cellular frequencies.',
+        client = { image = 'interceptor.png' }
+    },
+
+    ['keyfob_cloner'] = {
+        label = 'Rolling-Code Signal Cloner',
+        weight = 800,
+        stack = false,
+        description = 'Advanced bypass for modern vehicle security systems.',
+        client = { image = 'cloner.png' }
+    },
+
+    ['guide_industrial'] = {
+        label = 'Industrial Operations Manual',
+        weight = 500,
+        stack = false,
+        description = 'Full details on Mining, Refinement, and Warehouse Management.',
+        client = { image = 'book_orange.png' }
+    },
+
+    ['guide_cyber'] = {
+        label = 'Cyber Warfare Protocol',
+        weight = 500,
+        stack = false,
+        description = 'Advanced techniques for Hacking, Siphoning, and Interception.',
+        client = { image = 'book_blue.png' }
+    },
+
+    ['guide_tactical'] = {
+        label = 'Tactical Heist Almanac',
+        weight = 500,
+        stack = false,
+        description = 'A complete guide to Store Robberies, Heists, and Asset Seizure.',
+        client = { image = 'book_red.png' }
+    },
+
+    ['drug_lab_bench'] = {
+        label = 'Portable Laboratory Bench',
+        weight = 15000,
+        stack = false,
+        description = 'Industrial-grade equipment for high-purity narcotics synthesis. Requires secure interior.',
+        client = { image = 'bench.png' }
+    },
+
+    ['black_site_keycard'] = {
+        label = 'Black-Site Tactical Keycard',
+        weight = 100,
+        stack = false,
+        description = 'Biometric security bypass for deep-underground laboratories.',
+        client = { image = 'keycard.png' }
+    },
+
+    ['kevlar_plate'] = {
+        label = 'Titanium Kevlar Plate',
+        weight = 2000,
+        stack = true,
+        description = 'High-tier ballistic insert. Provides +25% Physical Protection.',
+        client = { image = 'plate.png' }
+    },
+
+    ['tactical_helmet'] = {
+        label = 'Ballistic Breach Helmet',
+        weight = 3000,
+        stack = false,
+        description = 'Reinforced tactical headgear. Reduces headshot lethality.',
+        client = { image = 'helmet.png' }
+    },
+
+    ['smuggling_manifest'] = {
+        label = 'Aerial Smuggling Manifest',
+        weight = 100,
+        stack = false,
+        description = 'Coordinates for high-value drop zones and landing strips.',
+        client = { image = 'paper.png' }
+    },
+
+    ['farm_milk'] = {
+        label = 'Organic Heavy Milk',
+        weight = 500,
+        stack = true,
+        description = 'Raw ingredient from livestock. Base for alchemical elixirs.',
+        client = { image = 'milk.png' }
+    },
+
+    ['farm_egg'] = {
+        label = 'Protein-Rich Egg',
+        weight = 100,
+        stack = true,
+        description = 'Harvested from homestead poultry.',
+        client = { image = 'egg.png' }
+    },
+
+    ['farm_herb'] = {
+        label = 'Grapeseed Mystic Herb',
+        weight = 50,
+        stack = true,
+        description = 'A rare flora used in high-tier alchemy.',
+        client = { image = 'herb.png' }
+    },
+
+    ['elixir_stamina'] = {
+        label = 'Elixir of Endless Drive',
+        weight = 200,
+        stack = true,
+        description = 'Provides +50% Stamina regeneration for 10 minutes.',
+        client = { image = 'elixir_blue.png' }
+    },
+
+    ['elixir_fortune'] = {
+        label = 'Elixir of Liquid Fortune',
+        weight = 200,
+        stack = true,
+        description = 'Provides +10% Luck (Fortune) for 15 minutes.',
+        client = { image = 'elixir_gold.png' }
+    },
+}

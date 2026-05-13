@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Inter', sans-serif; background: transparent; color: white; }
+        .guide-app { width: 1000px; height: 750px; background: rgba(5, 5, 5, 0.98); border: 2px solid #ff8c00; padding: 50px; box-shadow: 0 0 100px rgba(255, 140, 0, 0.2); backdrop-filter: blur(30px); display: none; flex-direction: column; }
+        .header { font-size: 32px; font-weight: 900; letter-spacing: 5px; margin-bottom: 40px; border-bottom: 2px solid #ff8c00; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; font-style: italic; }
+        .accent { color: #ff8c00; text-shadow: 0 0 15px rgba(255, 140, 0, 0.8); }
+        .guide-content { display: grid; grid-template-columns: 250px 1fr; gap: 40px; flex: 1; overflow: hidden; }
+        .nav-list { display: flex; flex-direction: column; gap: 15px; border-right: 1px solid rgba(255, 140, 0, 0.2); }
+        .nav-item { padding: 15px; background: rgba(255, 140, 0, 0.05); cursor: pointer; font-weight: 800; letter-spacing: 1px; transition: 0.3s; text-transform: uppercase; }
+        .nav-item:hover, .nav-item.active { background: #ff8c00; color: black; }
+        .view-panel { overflow-y: auto; padding-right: 20px; line-height: 1.6; font-size: 15px; }
+        .view-panel h2 { color: #ff8c00; text-transform: uppercase; border-bottom: 1px solid rgba(255, 140, 0, 0.3); padding-bottom: 10px; }
+        .view-panel p { margin-bottom: 20px; color: rgba(255, 255, 255, 0.8); }
+    </style>
+</head>
+<body>
+    <div class="guide-app" id="guide-container">
+        <div class="header">
+            <span>RANSOM <span class="accent">GUIDEBOOK</span></span>
+            <span style="font-size: 14px; opacity: 0.5;">// OPERATIONAL_INTELLIGENCE_v4.2</span>
+        </div>
+        <div class="guide-content">
+            <div class="nav-list">
+                <div class="nav-item active" onclick="showSection('industrial')">Industrial</div>
+                <div class="nav-item" onclick="showSection('cyber')">Cyber Warfare</div>
+                <div class="nav-item" onclick="showSection('tactical')">Tactical Ops</div>
+                <div class="nav-item" onclick="showSection('mystic')">Mystic Arts</div>
+                <div class="nav-item" onclick="showSection('elite')">Elite Assets</div>
+            </div>
+            <div class="view-panel" id="section-content">
+                <!-- Content injected here -->
+            </div>
+        </div>
+    </div>
+    <script>
+        const sections = {
+            industrial: `
+                <h2>Industrial & Homesteading</h2>
+                <p><b>Mining:</b> Extract Gold, Iron, and Steel from the Davis Quarry. Use for Weapon Manufacturing.</p>
+                <p><b>Farming:</b> Harvest Milk and Eggs from Cows and Chickens. Base for Alchemy.</p>
+                <p><b>Warehouses:</b> Bulk storage at Elysian Island. Deploy automated workers and security details.</p>
+            `,
+            cyber: `
+                <h2>Cyber Warfare & Bitcoin</h2>
+                <p><b>Bitcoin Mining:</b> Utilize Hacking Laptops to siphon Bitcoin from remote nodes. Requires secure interior.</p>
+                <p><b>Card Hacking:</b> Decrypt intercepted financial cards for liquid cash drains.</p>
+                <p><b>Darkweb:</b> Access the Onion Network for specialized digital exploits and signal cloners.</p>
+            `,
+            tactical: `
+                <h2>Tactical Ops & Laundering</h2>
+                <p><b>Heists:</b> Rob Banks and Convenience Stores. Yields Dirty Money (2m Wash).</p>
+                <p><b>Robbery:</b> Eliminate and harvest players for Blood Money (15m Wash).</p>
+                <p><b>Laundry:</b> Convert illicit gains into clean cash through industrial washing cycles.</p>
+            `,
+            mystic: `
+                <h2>Mystic Arts & Alchemy</h2>
+                <p><b>Alchemy:</b> Brew potent Elixirs for Stamina, Fortune, and Strength buffs.</p>
+                <p><b>Witchcraft:</b> (Female Exclusive) Perform Shadow-Rites at ritual circles for supernatural advantages.</p>
+            `,
+            elite: `
+                <h2>Elite Assets & Housing</h2>
+                <p><b>Executive Housing:</b> Luxury Penthouses with Helipads and Private Garages.</p>
+                <p><b>Military Fleet:</b> Acquire Insurgents, Technicals, and Attack Choppers via Syndicate Procurement.</p>
+                <p><b>Safehouses:</b> Low-profile sanctuaries for Heat dissipation and asset storage.</p>
+            `
+        };
+
+        function showSection(id) {
+            document.getElementById('section-content').innerHTML = sections[id];
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data.action === 'show') {
+                document.getElementById('guide-container').style.display = 'flex';
+                showSection('industrial');
+            } else if (event.data.action === 'hide') {
+                document.getElementById('guide-container').style.display = 'none';
+            }
+        });
+
+        document.onkeyup = function(data) {
+            if (data.which == 27) { fetch('https://zh-global-guide/close', { method: 'POST' }); }
+        };
+    </script>
+</body>
+</html>

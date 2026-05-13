@@ -10,8 +10,13 @@
 <body>
     <div id="inventory-app">
         <div class="inventory-container">
-            <!-- Left: Clothing/Gear & Status -->
-            <div class="side-panel gear-panel">
+            <!-- Left: Stats & Info -->
+            <div class="side-panel left">
+                <div class="profile-section">
+                    <div class="avatar" id="player-avatar"></div>
+                    <div class="player-name" id="player-name">RANSOM OPERATIVE</div>
+                    <div class="player-id" id="player-id">#0000</div>
+                </div>
                 <div class="panel-header">EQUIPMENT</div>
                 <div class="gear-slot" data-type="mask"><i class="fas fa-mask"></i><span>Mask</span></div>
                 <div class="gear-slot" data-type="hat"><i class="fas fa-hat-cowboy"></i><span>Headwear</span></div>
@@ -25,6 +30,14 @@
                     <div class="stat-bar armor"><div class="fill" id="stat-armor"></div><i class="fas fa-shield-alt"></i></div>
                     <div class="stat-bar hunger"><div class="fill" id="stat-hunger"></div><i class="fas fa-utensils"></i></div>
                     <div class="stat-bar thirst"><div class="fill" id="stat-thirst"></div><i class="fas fa-tint"></i></div>
+                </div>
+
+                <div class="advanced-stats" style="margin-top: 30px;">
+                    <div class="panel-header">PHYSIOLOGY</div>
+                    <div class="intel-stat"><span>STRENGTH (FORCE)</span><span id="stat-strength">10.0</span></div>
+                    <div class="intel-stat"><span>STAMINA (DRIVE)</span><span id="stat-stamina">25.0</span></div>
+                    <div class="intel-stat"><span>LUCK (FORTUNE)</span><span id="stat-luck">5.0</span></div>
+                    <div class="intel-stat"><span>METABOLISM</span><span id="stat-metabolism">NORMAL</span></div>
                 </div>
             </div>
 

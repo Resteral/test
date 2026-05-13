@@ -40,9 +40,9 @@ function WashHands()
 end
 
 -- Item Use: Placement Logic
-exports.qbx_core:CreateUseableItem('housing_stove', function() StartPlacement(`prop_cooker_03`, 'housing_stove') end)
-exports.qbx_core:CreateUseableItem('housing_sink', function() StartPlacement(`prop_sink_06`, 'housing_sink') end)
-exports.qbx_core:CreateUseableItem('housing_bench', function() StartPlacement(`gr_prop_gr_bench_02a`, 'housing_bench') end)
+exports('housing_stove', function(data, slot) StartPlacement(`prop_cooker_03`, 'housing_stove') end)
+exports('housing_sink', function(data, slot) StartPlacement(`prop_sink_06`, 'housing_sink') end)
+exports('housing_bench', function(data, slot) StartPlacement(`gr_prop_gr_bench_02a`, 'housing_bench') end)
 
 function StartPlacement(model, itemName)
     local ped = cache.ped

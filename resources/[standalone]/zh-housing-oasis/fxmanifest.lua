@@ -6,11 +6,7 @@ author 'Antigravity'
 
 client_scripts {
     '@ox_lib/init.lua',
-    'client/main.lua'
-}
-
-client_scripts {
-    '@ox_lib/init.lua',
+    'client/main.lua',
     'client/furniture.lua'
 }
 
