@@ -13,7 +13,14 @@ RegisterCommand('fixcursor', function()
     lib.notify({ title = 'UI Reset', description = 'NUI focus has been cleared.', type = 'inform' })
 end)
 
-RegisterKeyMapping('fixcursor', 'Emergency UI Reset', 'keyboard', 'F10')
+RegisterKeyMapping('nexus_hub', 'Open Nexus Hub', 'keyboard', 'F1')
+
+RegisterCommand('nexus_hub', function()
+    if not isPhoneOpen then
+        TogglePhone()
+        SendNUIMessage({ action = 'openApp', appId = 'nexus' })
+    end
+end)
 
 function TogglePhone()
     isPhoneOpen = not isPhoneOpen

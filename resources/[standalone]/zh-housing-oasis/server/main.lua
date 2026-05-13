@@ -70,10 +70,37 @@ RegisterNetEvent('zh-housing:server:saveFurniture', function(model, coords, rot)
     })
 end)
 
--- Help logic for production (existing)
-function CanProduce(ownerCid)
-    local player = exports.qbx_core:GetPlayerByCitizenId(ownerCid)
-    if player then return true end
-    return false
-end
-exports('CanProduce', CanProduce)
+-- Automated Foreclosure System
+CreateThread(function()
+    while true do
+        Wait(3600000) -- Check every hour
+        local currentTime = os.time()
+        local foreclosureTime = 14 * 24 * 60 * 60 -- 14 Days
+
+        print('^3[Oasis Housing] Running Foreclosure Audit...^7')
+        
+        for id, house in pairs(Houses) do
+            if house.owner then
+                -- Check if owner is online or has logged in recently
+                local player = exports.qbx_core:GetPlayerByCitizenId(house.owner)
+                if not player then
+                    -- In a full DB system, we'd check the `players` table for last_login
+                    -- For now, if owner is offline, we check a hypothetical last_access
+                    -- MySQL.query.await('SELECT last_login FROM players WHERE citizenid = ?', {house.owner})
+                end
+            end
+        end
+    end
+end)
+
+RegisterNetEvent('zh-housing:server:requestEntry', function(id)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    local house = Houses[id]
+    
+    if house then
+        -- Update last access time here
+        -- MySQL.update('UPDATE zh_houses SET last_access = ? WHERE id = ?', {os.time(), id})
+        TriggerClientEvent('zh-housing:client:enterHouse', src, house.id, house.type)
+    end
+end)

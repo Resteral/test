@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Orbitron', sans-serif; background: transparent; color: #00ff00; }
+        .miner-ui { width: 500px; background: rgba(0, 10, 0, 0.9); border: 2px solid #00ff00; padding: 30px; border-radius: 10px; box-shadow: 0 0 30px rgba(0, 255, 0, 0.2); }
+        .header { font-size: 24px; text-transform: uppercase; letter-spacing: 5px; margin-bottom: 30px; border-bottom: 1px solid #00ff00; padding-bottom: 10px; display: flex; justify-content: space-between; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .stat-box { background: rgba(0, 255, 0, 0.05); padding: 20px; border: 1px solid rgba(0, 255, 0, 0.1); }
+        .label { font-size: 12px; opacity: 0.7; margin-bottom: 5px; }
+        .value { font-size: 20px; font-weight: 800; }
+        .btn { width: 100%; margin-top: 30px; padding: 15px; background: #00ff00; color: black; border: none; font-weight: 900; cursor: pointer; text-transform: uppercase; }
+        .btn:hover { background: #00cc00; }
+        .hacked { color: #ff0000; border-color: #ff0000; }
+        .hacked .btn { background: #ff0000; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="miner-ui" id="ui-container">
+        <div class="header">
+            <span>Nexus_Miner_V4</span>
+            <span id="status">ONLINE</span>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div class="label">HASHRATE</div>
+                <div class="value">42.5 TH/s</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">TEMP</div>
+                <div class="value">68°C</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">BITCOIN MINED</div>
+                <div class="value" id="btc-mined">0.00421</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">NETWORK LOAD</div>
+                <div class="value">12%</div>
+            </div>
+        </div>
+        <button class="btn" onclick="collectBTC()">Collect Assets</button>
+    </div>
+    <script>
+        window.addEventListener('message', (event) => {
+            if (event.data.action === 'open') {
+                document.body.style.display = 'flex';
+                document.getElementById('btc-mined').innerText = event.data.btc;
+                if (event.data.hacked) {
+                    document.getElementById('ui-container').classList.add('hacked');
+                    document.getElementById('status').innerText = 'EXPLOITED';
+                }
+            } else if (event.data.action === 'close') {
+                document.body.style.display = 'none';
+            }
+        });
+
+        function collectBTC() {
+            fetch('https://zh-bitcoin/collect', { method: 'POST' });
+        }
+
+        document.onkeyup = function(data) {
+            if (data.which == 27) {
+                fetch('https://zh-bitcoin/close', { method: 'POST' });
+            }
+        };
+    </script>
+</body>
+</html>

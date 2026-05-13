@@ -115,5 +115,33 @@ Config.Peds = {
                 job = 'police'
             }
         }
+    },
+    {
+        model = `u_m_y_mani`,
+        coords = vec4(-624.9, -232.8, 38.0, 310.0), -- Vangelico Jewelry
+        scenario = 'WORLD_HUMAN_BUM_STANDING',
+        options = {
+            {
+                label = 'Craft Custom Chain',
+                icon = 'fas fa-gem',
+                onSelect = function()
+                    TriggerEvent('zh-jewelry:client:craftChain')
+                end
+            }
+        }
+    },
+    {
+        model = `ig_old_man2`,
+        coords = vec4(425.1, -806.3, 29.5, 90.0), -- Clothing Store
+        scenario = 'WORLD_HUMAN_CLIPBOARD',
+        options = {
+            {
+                label = 'Consult Stylist',
+                icon = 'fas fa-shirt',
+                onSelect = function()
+                    TriggerEvent('zh-clothing:client:openShop')
+                end
+            }
+        }
     }
 }

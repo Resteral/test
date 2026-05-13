@@ -1849,5 +1849,77 @@ return {
         weight = 15000,
         client = { prop = 'prop_oil_canvas_01' }
     },
+
+    ['siphon_tube'] = {
+        label = 'Tactical Siphon Tube',
+        weight = 200,
+        stack = true,
+        description = 'A high-grade rubber tube for manual fuel transfer.',
+        client = { image = 'siphon_tube.png' }
+    },
+
+    ['empty_can'] = {
+        label = 'Industrial Empty Canister',
+        weight = 1500,
+        stack = false,
+        description = 'A 25L heavy-duty empty Jerry can.',
+        client = { image = 'can_empty.png' }
+    },
+
+    ['pickaxe'] = {
+        label = 'Industrial Pickaxe',
+        weight = 5000,
+        stack = false,
+        description = 'Heavy-duty steel tool for resource extraction.',
+        client = { image = 'pickaxe.png' }
+    },
+
+    ['gold_ore'] = {
+        label = 'Raw Gold Ore',
+        weight = 1000,
+        stack = true,
+        description = 'Unrefined gold extracted from natural rock.',
+        client = { image = 'gold_ore.png' }
+    },
+
+    ['diamond_ore'] = {
+        label = 'Raw Diamond Ore',
+        weight = 200,
+        stack = true,
+        description = 'Extremely rare raw diamond crystal.',
+        client = { image = 'diamond_ore.png' }
+    },
+
+    ['gold_chain'] = {
+        label = 'Oasis Gold Chain',
+        weight = 500,
+        stack = false,
+        description = 'A solid 24k gold handcrafted chain.',
+        client = { image = 'gold_chain.png' }
+    },
+
+    ['diamond_chain'] = {
+        label = 'Syndicate Diamond Chain',
+        weight = 500,
+        stack = false,
+        description = 'An iced-out diamond chain for high-status syndicate members.',
+        client = { image = 'diamond_chain.png' }
+    },
+
+    ['weapon_tint_gold'] = {
+        label = '24k Gold Weapon Finish',
+        weight = 500,
+        stack = true,
+        description = 'A luxurious gold-plating kit for firearms.',
+        client = { image = 'tint_gold.png' }
+    },
+
+    ['weapon_tint_platinum'] = {
+        label = 'Platinum Weapon Finish',
+        weight = 500,
+        stack = true,
+        description = 'A sleek, tactical platinum coating.',
+        client = { image = 'tint_platinum.png' }
+    },
 }
 

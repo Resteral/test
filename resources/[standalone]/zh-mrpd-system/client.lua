@@ -46,7 +46,53 @@ exports.ox_target:addSphereZone({
             onSelect = function()
                 TriggerEvent('illenium-appearance:client:openOutfitMenu')
             end,
+-- Weapon Bench (Tactical Room)
+local benchCoords = vec3(461.5, -986.5, 30.7)
+exports.ox_target:addSphereZone({
+    coords = benchCoords,
+    radius = 1.2,
+    options = {
+        {
+            label = "Modify Service Weapon",
+            icon = "fas fa-screwdriver-wrench",
+            onSelect = function()
+                OpenWeaponBench()
+            end,
             job = 'police'
         }
     }
 })
+
+function OpenWeaponBench()
+    local playerWeapon = exports.ox_inventory:GetCurrentWeapon()
+    if not playerWeapon then
+        lib.notify({title = 'No Weapon', description = 'You must be holding a weapon to modify it.', type = 'error'})
+        return
+    end
+
+    local components = {
+        {
+            title = 'Tactical Flashlight',
+            description = 'High-lumen flashlight for low-light ops.',
+            icon = 'lightbulb',
+            onSelect = function()
+                TriggerServerEvent('zh-mrpd:server:addAttachment', playerWeapon.slot, 'COMPONENT_AT_PI_FLSH')
+            end
+        },
+        {
+            title = 'Suppressor',
+            description = 'Tactical noise reduction.',
+            icon = 'volume-mute',
+            onSelect = function()
+                TriggerServerEvent('zh-mrpd:server:addAttachment', playerWeapon.slot, 'COMPONENT_AT_PI_SUPP')
+            end
+        }
+    }
+
+    lib.registerContext({
+        id = 'leo_weapon_bench',
+        title = 'LEO Weapon Bench',
+        options = components
+    })
+    lib.showContext('leo_weapon_bench')
+end

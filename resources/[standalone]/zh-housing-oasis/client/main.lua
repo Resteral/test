@@ -62,9 +62,22 @@ function GetInteriorCoords(type)
     return interiors[type] or interiors['modern']
 end
 
--- Initialize House Targets
+-- Initialize House Targets & Blips
 RegisterNetEvent('zh-housing:client:syncHouses', function(houses)
     for id, data in pairs(houses) do
+        -- Add Blip
+        if not data.owner then
+            local blip = AddBlipForCoord(data.entrance.x, data.entrance.y, data.entrance.z)
+            SetBlipSprite(blip, 350) -- House icon
+            SetBlipDisplay(blip, 4)
+            SetBlipScale(blip, 0.6)
+            SetBlipColour(blip, 2) -- Green for sale
+            SetBlipAsShortRange(blip, true)
+            BeginTextCommandSetBlipName("STRING")
+            AddTextComponentString("FOR SALE: " .. data.label)
+            EndTextCommandSetBlipName(blip)
+        end
+
         exports.ox_target:addSphereZone({
             coords = vec3(data.entrance.x, data.entrance.y, data.entrance.z),
             radius = 1.5,
@@ -149,6 +162,17 @@ exports.ox_target:addModel(`v_res_tre_serverrack`, {
         icon = "fas fa-microchip",
         onSelect = function()
             TriggerEvent('zh-bitcoin:client:openMenu')
+        end,
+        canInteract = function()
+            return currentHouse ~= nil
+        end
+    },
+    {
+        label = "Siphon Bitcoin Assets",
+        icon = "fas fa-user-secret",
+        item = "hacking_laptop",
+        onSelect = function()
+            TriggerEvent('zh-bitcoin:client:startHack')
         end,
         canInteract = function()
             return currentHouse ~= nil

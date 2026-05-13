@@ -74,3 +74,51 @@ RegisterNetEvent('zh-turfs:client:updateUI', function()
         end)
     end
 end)
+
+-- Business Builder Tool
+RegisterCommand('createbiz', function()
+    local ped = cache.ped
+    local coords = GetEntityCoords(ped)
+    
+    local input = lib.inputDialog('Establish New Business', {
+        {type = 'input', label = 'Business Name', placeholder = 'e.g. Benny\'s Customs', required = true},
+        {type = 'number', label = 'Purchase Price', icon = 'dollar-sign', required = true},
+        {type = 'select', label = 'Revenue Type', options = {
+            {value = 'mechanical', label = 'Mechanical (Repairs)'},
+            {value = 'retail', label = 'Retail (Item Sales)'},
+            {value = 'service', label = 'Service (Passive)'}
+        }, required = true}
+    })
+
+    if not input then return end
+
+    TriggerServerEvent('zh-turfs:server:registerBusiness', {
+        label = input[1],
+        price = input[2],
+        type = input[3],
+        coords = coords
+    })
+    lib.notify({title = 'Business Established', description = 'Commercial listing is now active.', type = 'success'})
+end)
+
+-- Business Blips Sync
+RegisterNetEvent('zh-turfs:client:syncBusinesses', function(businesses)
+    for _, biz in pairs(businesses) do
+        local blip = AddBlipForCoord(biz.coords.x, biz.coords.y, biz.coords.z)
+        SetBlipSprite(blip, 106) -- Business icon
+        SetBlipScale(blip, 0.7)
+        
+        if biz.owner then
+            SetBlipColour(blip, 3) -- Blue (Owned)
+            BeginTextCommandSetBlipName("STRING")
+            AddTextComponentString("BUSINESS: " .. biz.label)
+            EndTextCommandSetBlipName(blip)
+        else
+            SetBlipColour(blip, 2) -- Green (For Sale)
+            BeginTextCommandSetBlipName("STRING")
+            AddTextComponentString("FOR SALE: " .. biz.label)
+            EndTextCommandSetBlipName(blip)
+        end
+        SetBlipAsShortRange(blip, true)
+    end
+end)

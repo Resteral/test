@@ -44,7 +44,8 @@ const folderData = {
     ops: {
         name: 'OPERATIONS',
         apps: [
-            { id: 'quests', name: 'Nexus', icon: 'terminal' },
+            { id: 'nexus', name: 'Nexus Hub', icon: 'microchip' },
+            { id: 'quests', name: 'Contracts', icon: 'terminal' },
             { id: 'syndicate', name: 'Empire', icon: 'shield-halved' },
             { id: 'leaderboard', name: 'Ranks', icon: 'trophy' },
             { id: 'blackmarket', name: 'Ghost', icon: 'ghost' }
@@ -853,8 +854,83 @@ function openApp(appId) {
 
     if (appId === 'birdy') {
         renderBirdy();
+    } else if (appId === 'nexus') {
+        renderNexusHub();
     } else if (appId === 'syndicate') {
         $.post('https://zh-phone-elite/getSyndicateData');
+    }
+}
+
+function renderNexusHub() {
+    const container = document.getElementById('app-birdy'); // Using same viewport for now
+    container.innerHTML = `
+        <div class="birdy-container">
+            <div class="birdy-header">
+                <span>NEXUS MASTER HUB</span>
+            </div>
+            <div class="birdy-feed">
+                <div class="birdy-tweet" onclick="ExecuteNexus('spawnnpc')">
+                    <div class="tweet-user"><i class="fas fa-users"></i> PED_MANAGER</div>
+                    <div class="tweet-content">Spawn and save persistent NPCs city-wide.</div>
+                </div>
+                <div class="birdy-tweet" onclick="ExecuteNexus('clothing')">
+                    <div class="tweet-user"><i class="fas fa-shirt"></i> CLOTHING_EDITOR</div>
+                    <div class="tweet-content">Manage shop stock and chain accessories.</div>
+                </div>
+                <div class="birdy-tweet" onclick="ExecuteNexus('pos')">
+                    <div class="tweet-user"><i class="fas fa-cash-register"></i> POS_SYSTEMS</div>
+                    <div class="tweet-content">Monitor and configure business checkout terminals.</div>
+                </div>
+                <div class="birdy-tweet" onclick="ExecuteNexus('casino')">
+                    <div class="tweet-user"><i class="fas fa-clover"></i> CASINO_CONTROL</div>
+                    <div class="tweet-content">Toggle gambling tables and payout rates.</div>
+                </div>
+                <div class="birdy-tweet" onclick="ExecuteNexus('market')">
+                    <div class="tweet-user"><i class="fas fa-city"></i> PROPERTY_MARKET</div>
+                    <div class="tweet-content">View and navigate to all available houses and businesses.</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderPropertyMarket() {
+    const container = document.getElementById('app-birdy');
+    container.innerHTML = `
+        <div class="birdy-container">
+            <div class="birdy-header">
+                <span>OASIS MARKET TRACKER</span>
+            </div>
+            <div class="market-list" id="market-feed">
+                <!-- Data will be injected here -->
+                <div class="no-item" style="padding: 20px;">Scanning for active listings...</div>
+            </div>
+            <div class="action-footer" style="padding: 10px;">
+                <button class="btn" onclick="ExecuteNexus('add_house')">ADD_HOUSE</button>
+                <button class="btn" onclick="ExecuteNexus('add_biz')">ADD_BUSINESS</button>
+            </div>
+        </div>
+    `;
+    $.post('https://zh-phone-elite/getPropertyData');
+}
+
+function ExecuteNexus(action) {
+    if (action === 'spawnnpc') {
+        $.post('https://zh-phone-elite/closePhone');
+        setTimeout(() => { ExecuteCommand('buildnpc'); }, 500);
+    } else if (action === 'market') {
+        renderPropertyMarket();
+    } else if (action === 'add_house') {
+        $.post('https://zh-phone-elite/closePhone');
+        setTimeout(() => { ExecuteCommand('createlisting'); }, 500);
+    } else if (action === 'add_biz') {
+        $.post('https://zh-phone-elite/closePhone');
+        setTimeout(() => { ExecuteCommand('createbiz'); }, 500);
+    } else {
+        fetch('https://zh-phone-elite/nexusAction', {
+            method: 'POST',
+            body: JSON.stringify({ action: action })
+        });
     }
 }
 
