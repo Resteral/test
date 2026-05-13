@@ -8,6 +8,7 @@ local businessData = {} -- businessId -> { accumulated, level }
 
 -- Database Init
 CreateThread(function()
+    while not MySQL do Wait(100) end
     MySQL.query([[
         CREATE TABLE IF NOT EXISTS `zh_turf_businesses` (
             `id` VARCHAR(50) NOT NULL,

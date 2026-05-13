@@ -2,6 +2,7 @@ local Houses = {}
 
 -- Load Houses on Start
 CreateThread(function()
+    while not MySQL do Wait(100) end
     local results = MySQL.query.await('SELECT * FROM zh_houses')
     if results then
         for i=1, #results do

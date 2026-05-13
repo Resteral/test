@@ -3,6 +3,7 @@ local invites = {} -- targetCid -> { groupId, senderName, groupName }
 
 -- Load groups from DB
 CreateThread(function()
+    while not MySQL do Wait(100) end
     MySQL.query([[
         CREATE TABLE IF NOT EXISTS `zh_turf_groups` (
             `id` INT NOT NULL AUTO_INCREMENT,
