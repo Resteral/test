@@ -186,52 +186,99 @@ input#chat-input {
     to { opacity: 1; transform: scale(1); }
 }
 
-/* Browser Styling */
-.browser-wrapper {
+/* App Transitions */
+.app-screen {
+    display: none;
+    height: 100%;
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.app-screen.active {
+    display: block;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Birdy (Twitter) Styling */
+.birdy-container {
     display: flex;
     flex-direction: column;
     height: 100%;
 }
 
-.browser-url-bar {
+.birdy-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    background: rgba(0, 0, 0, 0.4);
-    padding: 10px 15px;
-    border-radius: 15px;
-    margin-bottom: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.browser-url-bar input {
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 13px;
-    flex: 1;
-    outline: none;
-    font-family: 'Outfit', sans-serif;
-}
-
-.browser-url-bar button {
-    background: transparent;
-    border: none;
-    color: var(--accent);
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.browser-body {
+.birdy-feed {
     flex: 1;
     overflow-y: auto;
-    padding-bottom: 20px;
+    padding: 15px 0;
 }
 
-.browser-body::-webkit-scrollbar {
-    width: 4px;
+.birdy-tweet {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 15px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.2s;
 }
 
-.browser-body::-webkit-scrollbar-thumb {
+.birdy-tweet:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.tweet-user {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tweet-content {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+.birdy-post-btn {
+    position: absolute;
+    bottom: 30px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
     background: var(--accent);
-    border-radius: 10px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+    cursor: pointer;
+}
+
+/* Tracking Fix & Improvements */
+.tracking-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--accent);
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+    100% { opacity: 1; transform: scale(1); }
 }

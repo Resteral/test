@@ -54,6 +54,7 @@ const folderData = {
         name: 'SOCIAL_HUB',
         apps: [
             { id: 'phone', name: 'Comms', icon: 'phone' },
+            { id: 'birdy', name: 'Birdy', icon: 'crow' },
             { id: 'messages', name: 'Signal', icon: 'message' },
             { id: 'contacts', name: 'Intel', icon: 'address-book' }
         ]
@@ -834,4 +835,70 @@ function renderMessages() {
             </div>
         </div>
     `;
+}
+}
+
+function openApp(appId) {
+    currentApp = appId;
+    const screens = document.querySelectorAll('.app-screen');
+    screens.forEach(s => s.classList.remove('active'));
+    
+    const target = document.getElementById(`app-${appId}`);
+    if (target) {
+        target.classList.add('active');
+        document.getElementById('home-screen').style.display = 'none';
+    } else {
+        document.getElementById('home-screen').style.display = 'block';
+    }
+
+    if (appId === 'birdy') {
+        renderBirdy();
+    } else if (appId === 'syndicate') {
+        $.post('https://zh-phone-elite/getSyndicateData');
+    }
+}
+
+function renderBirdy() {
+    const container = document.getElementById('app-birdy');
+    container.innerHTML = `
+        <div class="birdy-container">
+            <div class="birdy-header">
+                <span>BIRDY</span>
+                <i class="fas fa-search"></i>
+            </div>
+            <div id="birdy-feed" class="birdy-feed">
+                <!-- Feed loaded dynamically -->
+            </div>
+            <div class="birdy-post-btn" onclick="postBirdy()">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+    `;
+
+    $.post('https://zh-phone-elite/getBirdyTweets', JSON.stringify({}), function(tweets) {
+        const feed = document.getElementById('birdy-feed');
+        if (tweets && tweets.length > 0) {
+            feed.innerHTML = '';
+            tweets.forEach(t => {
+                const el = document.createElement('div');
+                el.className = 'birdy-tweet';
+                el.innerHTML = `
+                    <div class="tweet-user">${t.author} ${t.verified ? '<i class="fas fa-check-circle"></i>' : ''}</div>
+                    <div class="tweet-content">${t.message}</div>
+                `;
+                feed.appendChild(el);
+            });
+        } else {
+            feed.innerHTML = '<p style="text-align:center; margin-top:20px; font-size:12px; color:var(--text-dim);">No one is talking right now...</p>';
+        }
+    });
+}
+
+function postBirdy() {
+    const msg = prompt("What's happening?");
+    if (msg) {
+        $.post('https://zh-phone-elite/postBirdy', JSON.stringify({ message: msg }), function() {
+            renderBirdy();
+        });
+    }
 }

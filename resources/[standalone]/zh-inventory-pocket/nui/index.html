@@ -10,7 +10,7 @@
 <body>
     <div id="inventory-app">
         <div class="inventory-container">
-            <!-- Left: Clothing/Gear -->
+            <!-- Left: Clothing/Gear & Status -->
             <div class="side-panel gear-panel">
                 <div class="panel-header">EQUIPMENT</div>
                 <div class="gear-slot" data-type="mask"><i class="fas fa-mask"></i><span>Mask</span></div>
@@ -18,6 +18,14 @@
                 <div class="gear-slot" data-type="glasses"><i class="fas fa-glasses"></i><span>Optics</span></div>
                 <div class="gear-slot" data-type="watch"><i class="fas fa-clock"></i><span>Timepiece</span></div>
                 <div class="gear-slot" data-type="chain"><i class="fas fa-gem"></i><span>Accessory</span></div>
+
+                <div class="status-panel">
+                    <div class="panel-header" style="margin-top: 30px;">VITALS</div>
+                    <div class="stat-bar health"><div class="fill" id="stat-health"></div><i class="fas fa-heart"></i></div>
+                    <div class="stat-bar armor"><div class="fill" id="stat-armor"></div><i class="fas fa-shield-alt"></i></div>
+                    <div class="stat-bar hunger"><div class="fill" id="stat-hunger"></div><i class="fas fa-utensils"></i></div>
+                    <div class="stat-bar thirst"><div class="fill" id="stat-thirst"></div><i class="fas fa-tint"></i></div>
+                </div>
             </div>
 
             <!-- Center: Tactical Loadout -->
@@ -67,6 +75,14 @@
                 <div id="item-info">
                     <div class="no-item">No item selected.</div>
                 </div>
+                
+                <div id="weapon-intel" style="display: none; margin-top: 20px;">
+                    <div class="panel-header">WEAPON_STATS</div>
+                    <div class="intel-stat"><span>DMG_BOOST</span><span id="intel-dmg">+0%</span></div>
+                    <div class="intel-stat"><span>STABILITY</span><span id="intel-stability">A+</span></div>
+                    <div class="intel-stat"><span>QUALITY</span><span id="intel-quality">100%</span></div>
+                </div>
+
                 <div class="action-buttons">
                     <button class="btn btn-use">USE</button>
                     <button class="btn btn-give">GIVE</button>

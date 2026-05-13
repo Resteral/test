@@ -1,12 +1,22 @@
 window.addEventListener('message', function(event) {
     const data = event.data;
-    if (data.action === "openInventory") {
+
+    if (data.action === 'openInventory') {
         document.getElementById('inventory-app').style.display = 'flex';
         renderInventory(data.items, data.maxSlots, data.weight, data.maxWeight);
-    } else if (data.action === "close") {
+        updateVitals(data.vitals);
+    } else if (data.action === 'close') {
         document.getElementById('inventory-app').style.display = 'none';
     }
 });
+
+function updateVitals(vitals) {
+    if (!vitals) return;
+    document.getElementById('stat-health').style.width = vitals.health + '%';
+    document.getElementById('stat-armor').style.width = vitals.armor + '%';
+    document.getElementById('stat-hunger').style.width = vitals.hunger + '%';
+    document.getElementById('stat-thirst').style.width = vitals.thirst + '%';
+}
 
 let selectedItem = null;
 

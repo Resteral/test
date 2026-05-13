@@ -107,3 +107,85 @@ function ShowPropertyDetails(data)
     })
     lib.showContext('property_details')
 end
+
+-- INTERNAL HOUSE INTERACTIONS (Laundering, Bitcoin, Drugs)
+
+-- Money Laundering (Washing Machine)
+exports.ox_target:addModel(`prop_washing_m_01`, {
+    {
+        label = "Clean Dirty Cash",
+        icon = "fas fa-soap",
+        onSelect = function()
+            LaunderMoney()
+        end,
+        canInteract = function()
+            return currentHouse ~= nil
+        end
+    }
+})
+
+function LaunderMoney()
+    local count = exports.ox_inventory:Search('count', 'blood_money')
+    if count <= 0 then
+        lib.notify({title = 'Nothing to wash', description = 'You have no marked bills.', type = 'error'})
+        return
+    end
+
+    if lib.progressBar({
+        duration = 30000,
+        label = "Scrubbing serial numbers...",
+        useWhileDead = false,
+        canCancel = true,
+        anim = { dict = 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', clip = 'machinery_loop_worker' }
+    }) then
+        TriggerServerEvent('zh-housing:server:launderMoney', count)
+    end
+end
+
+-- Bitcoin Mining (Server Rack)
+exports.ox_target:addModel(`v_res_tre_serverrack`, {
+    {
+        label = "Manage Mining Operation",
+        icon = "fas fa-microchip",
+        onSelect = function()
+            TriggerEvent('zh-bitcoin:client:openMenu')
+        end,
+        canInteract = function()
+            return currentHouse ~= nil
+        end
+    },
+    {
+        label = "SEIZE DIGITAL ASSETS",
+        icon = "fas fa-shield-halved",
+        onSelect = function(data)
+            RaidAssets(data.entity, 'bitcoin')
+        end,
+        job = 'police'
+    }
+})
+
+-- Drug Stash Raiding
+exports.ox_target:addModel(`prop_drug_package_02`, {
+    {
+        label = "SEIZE ILLICIT SUBSTANCES",
+        icon = "fas fa-shield-halved",
+        onSelect = function(data)
+            RaidAssets(data.entity, 'drugs')
+        end,
+        job = 'police'
+    }
+})
+
+function RaidAssets(entity, type)
+    if lib.progressBar({
+        duration = 10000,
+        label = "Seizing assets for evidence...",
+        useWhileDead = false,
+        canCancel = true,
+        anim = { dict = 'mp_arresting', clip = 'a_uncuff' }
+    }) then
+        DeleteEntity(entity)
+        TriggerServerEvent('zh-housing:server:raidAsset', type)
+        lib.notify({title = 'Assets Seized', description = 'Evidence has been secured.', type = 'success'})
+    end
+end

@@ -139,12 +139,22 @@ function ExecuteHack(progId, prog, usbItem)
             TriggerServerEvent('zh-hacker:server:plantGPSTracker', VehToNet(nearVeh))
         end)
 
-    elseif progId == 'ATM_OVERRIDE' then
-        DoUSBAction(usbItem, progId, prog, function()
-            TriggerServerEvent('zh-hacker:server:atmOverride')
-        end)
+-- ATM Target Integration
+local atmModels = { `prop_atm_01`, `prop_atm_02`, `prop_atm_03`, `prop_ind_atm_01` }
+exports.ox_target:addModel(atmModels, {
+    {
+        label = "Execute ATM Override",
+        icon = "fas fa-microchip",
+        onSelect = function()
+            OpenExecuteMenu(getPlayerUSB())
+        end,
+        canInteract = function()
+            return getPlayerUSB() ~= nil
+        end
+    }
+})
 
-    elseif progId == 'ALARM_KILL' then
+function ExecuteHack(progId, prog, usbItem)
         local nearVeh = GetClosestVehicle(GetEntityCoords(ped), 5.0, 0, 71)
         if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby.", "error") return end
         DoUSBAction(usbItem, progId, prog, function()

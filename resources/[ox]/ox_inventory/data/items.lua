@@ -815,7 +815,6 @@ return {
     },
 
     ['weapon_trigger'] = {
-        label = 'Match Trigger Assembly',
         weight = 100,
         stack = true,
         client = { image = 'weapon_trigger.png' },
@@ -1545,6 +1544,51 @@ return {
         weight = 100,
         stack = true,
         client = { prop = 'prop_component_01' }
+    },
+
+    ['gold_scrap'] = {
+        label = 'Raw Gold Scrap',
+        weight = 50,
+        stack = true,
+        client = { image = 'gold_scrap.png' }
+    },
+
+    ['crafting_gloves_t1'] = {
+        label = 'Oasis Work Gloves',
+        weight = 500,
+        stack = false,
+        description = 'Standard protection. +5% Crafting Quality.',
+        client = { image = 'gloves_t1.png' }
+    },
+
+    ['crafting_gloves_t2'] = {
+        label = 'Syndicate Precision Gloves',
+        weight = 400,
+        stack = false,
+        description = 'Elite Gear. +15% Crafting Quality & Speed.',
+        client = { image = 'gloves_t2.png' }
+    },
+
+    ['crafting_gloves_t3'] = {
+        label = 'Oasis Masterwork Gloves',
+        weight = 300,
+        stack = false,
+        description = 'Legendary Gear. +30% Crafting Quality. Higher chance for ELITE parts.',
+        client = { image = 'gloves_t3.png' }
+    },
+
+    ['weapon_barrel_elite'] = {
+        label = 'Match-Grade Heavy Barrel',
+        weight = 1200,
+        description = 'Precision rifling. +20% Damage Output.',
+        client = { image = 'barrel_elite.png' }
+    },
+
+    ['weapon_frame_elite'] = {
+        label = 'Titanium Tactical Frame',
+        weight = 2000,
+        description = 'Ultralight build. -30% Recoil. +10% Fire Rate.',
+        client = { image = 'frame_elite.png' }
     },
 
     ['metal_scrap'] = {

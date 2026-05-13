@@ -85,6 +85,28 @@ RegisterNUICallback('openHousing', function()
 end)
 
 RegisterNUICallback('setGPS', function(data)
-    SetNewWaypoint(data.x, data.y)
-    exports.qbx_core:Notify("Waypoint set: " .. (data.label or "Location"), "success")
+    local x, y = tonumber(data.x), tonumber(data.y)
+    if x and y then
+        SetNewWaypoint(x, y)
+        exports.qbx_core:Notify("Waypoint set: " .. (data.label or "Location"), "success")
+    else
+        exports.qbx_core:Notify("Invalid coordinates received.", "error")
+    end
+end)
+
+RegisterNetEvent('zh-phone:client:birdyNotification', function(author, message)
+    lib.notify({
+        title = 'BIRDY: ' .. author,
+        description = message,
+        icon = 'crow',
+        type = 'inform',
+        duration = 5000
+    })
+    PlaySoundFrontend(-1, "Event_Message_Inbound", "GTAO_FM_Events_Soundset", 1)
+end)
+
+RegisterNetEvent('zh-phone:client:refreshBirdy', function()
+    if isPhoneOpen and currentApp == 'birdy' then
+        SendNUIMessage({ action = 'refreshBirdy' })
+    end
 end)

@@ -60,3 +60,52 @@ lib.callback.register('zh-phone:server:getEmpireData', function(source)
     -- Forwarding request to turf resource
     return exports['zh-turf-elite']:GetEmpireData(src)
 end)
+-- Birdy (Twitter) System
+local tweets = {}
+local followers = {} -- followerCid -> { authorCid = true }
+
+lib.callback.register('zh-phone:server:getBirdyTweets', function(source)
+    return tweets
+end)
+
+RegisterNetEvent('zh-phone:server:postBirdy', function(data)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local tweet = {
+        author = player.PlayerData.charinfo.firstname .. ' ' .. player.PlayerData.charinfo.lastname,
+        cid = player.PlayerData.citizenid,
+        message = data.message,
+        verified = player.PlayerData.job.name == 'police' or player.PlayerData.job.name == 'ambulance',
+        time = os.time()
+    }
+
+    table.insert(tweets, 1, tweet)
+    if #tweets > 50 then table.remove(tweets) end -- Keep last 50
+
+    -- Notify Followers
+    local allPlayers = exports.qbx_core:GetQBPlayers()
+    for _, target in pairs(allPlayers) do
+        local targetCid = target.PlayerData.citizenid
+        if followers[targetCid] and followers[targetCid][tweet.cid] then
+            TriggerClientEvent('zh-phone:client:birdyNotification', target.PlayerData.source, tweet.author, tweet.message)
+        end
+    end
+
+    TriggerClientEvent('zh-phone:client:refreshBirdy', -1)
+end)
+
+RegisterNetEvent('zh-phone:server:followUser', function(authorCid)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local cid = player.PlayerData.citizenid
+    if not followers[cid] then followers[cid] = {} end
+    
+    followers[cid][authorCid] = not followers[cid][authorCid] -- Toggle
+    
+    local status = followers[cid][authorCid] and "Following" or "Unfollowed"
+    exports.qbx_core:Notify(src, status .. " user.", "success")
+end)
