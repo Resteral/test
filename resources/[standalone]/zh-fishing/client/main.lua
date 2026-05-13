@@ -316,3 +316,98 @@ end
 RegisterNetEvent('zh-fishing:client:openSellMenu', function()
     TriggerServerEvent('zh-fishing:server:getSellableInventory')
 end)
+
+-- ============================================================================
+-- NPC SPAWNING (Shops & Markets)
+-- ============================================================================
+local spawnedPeds = {}
+
+local function CreateFishingNPCs()
+    -- Create Sell Market NPCs
+    for i, location in ipairs(Config.SellLocations) do
+        local point = lib.points.new({
+            coords = location.coords,
+            distance = 30,
+        })
+
+        function point:onEnter()
+            lib.requestModel(location.model)
+            local ped = CreatePed(0, location.model, self.coords.x, self.coords.y, self.coords.z - 1.0, location.heading, false, false)
+            FreezeEntityPosition(ped, true)
+            SetEntityInvincible(ped, true)
+            SetBlockingOfNonTemporaryEvents(ped, true)
+            TaskStartScenarioInPlace(ped, "WORLD_HUMAN_STAND_MOBILE", 0, true)
+
+            exports.ox_target:addLocalEntity(ped, {
+                {
+                    name = 'fishing_sell_' .. i,
+                    icon = 'fas fa-fish',
+                    label = 'Sell All Fish',
+                    onSelect = function()
+                        TriggerServerEvent('zh-fishing:server:sellAllFish')
+                    end
+                }
+            })
+            spawnedPeds[ped] = true
+        end
+
+        function point:onExit()
+            for ped, _ in pairs(spawnedPeds) do
+                if DoesEntityExist(ped) and GetEntityCoords(ped) == location.coords then
+                    DeletePed(ped)
+                    spawnedPeds[ped] = nil
+                end
+            end
+        end
+    end
+
+    -- Create Bait & Tackle Shop NPCs
+    for i, shop in ipairs(Config.ShopLocations) do
+        local point = lib.points.new({
+            coords = shop.coords,
+            distance = 30,
+        })
+
+        function point:onEnter()
+            lib.requestModel(shop.model)
+            local ped = CreatePed(0, shop.model, self.coords.x, self.coords.y, self.coords.z - 1.0, shop.heading, false, false)
+            FreezeEntityPosition(ped, true)
+            SetEntityInvincible(ped, true)
+            SetBlockingOfNonTemporaryEvents(ped, true)
+            TaskStartScenarioInPlace(ped, "WORLD_HUMAN_STAND_IMPATIENT", 0, true)
+
+            exports.ox_target:addLocalEntity(ped, {
+                {
+                    name = 'fishing_shop_' .. i,
+                    icon = 'fas fa-shopping-basket',
+                    label = 'Browse Tackle Shop',
+                    onSelect = function()
+                        -- Assuming a shop event or ox_inventory shop
+                        exports.ox_inventory:openInventory('shop', { type = 'FishingShop', id = i })
+                    end
+                }
+            })
+            spawnedPeds[ped] = true
+        end
+
+        function point:onExit()
+            for ped, _ in pairs(spawnedPeds) do
+                if DoesEntityExist(ped) and GetEntityCoords(ped) == shop.coords then
+                    DeletePed(ped)
+                    spawnedPeds[ped] = nil
+                end
+            end
+        end
+    end
+end
+
+CreateThread(function()
+    CreateFishingNPCs()
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+    for ped, _ in pairs(spawnedPeds) do
+        if DoesEntityExist(ped) then DeletePed(ped) end
+    end
+end)

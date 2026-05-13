@@ -1,3 +1,5 @@
 cache/
 .env
 *.log
+server (1)/
+txData/
