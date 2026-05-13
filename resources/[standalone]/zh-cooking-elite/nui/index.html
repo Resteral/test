@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHEF_ELITE // CULINARY_INTERFACE</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="cooking-app" style="display: none;">
+        <div class="glass-container">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>CHEF_ELITE</span>
+                </div>
+                <div class="status">KITCHEN_READY</div>
+            </header>
+
+            <main>
+                <div class="recipe-list">
+                    <h3>MASTER_RECIPES</h3>
+                    <div id="recipes-container">
+                        <!-- Recipes injected here -->
+                    </div>
+                </div>
+
+                <div class="recipe-details">
+                    <div id="recipe-focus" style="display: none;">
+                        <h2 id="focus-name">TACTICAL_STEAK</h2>
+                        <p id="focus-desc">High-protein fuel for syndicate operations.</p>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item"><i class="fas fa-heart"></i> <span id="stat-health">+20 HP</span></div>
+                            <div class="stat-item"><i class="fas fa-shield-alt"></i> <span id="stat-armor">+25 AR</span></div>
+                        </div>
+
+                        <div class="ingredients">
+                            <h4>REQUIRED_COMPONENTS</h4>
+                            <ul id="ingredient-list">
+                                <!-- Ingredients injected here -->
+                            </ul>
+                        </div>
+
+                        <button id="start-cook-btn" onclick="startCooking()">INITIALIZE_PREPARATION</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Preparation Overlay -->
+        <div id="prep-overlay" style="display: none;">
+            <div class="minigame-container">
+                <h2 id="prep-action">SLICING_INGREDIENTS</h2>
+                <div class="progress-track">
+                    <div id="prep-progress" class="progress-bar"></div>
+                </div>
+                <div id="qte-indicator" class="qte-btn">SPACE</div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+:root {
+    --oasis-gold: #D4AF37;
+    --oasis-blue: #00CCFF;
+    --oasis-bg: rgba(0, 0, 0, 0);
+    --oasis-border: rgba(212, 175, 55, 0);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Outfit', sans-serif;
+    color: white;
+    background: transparent !important;
+    background-color: rgba(0, 0, 0, 0) !important;
+    pointer-events: none;
+}
+
+#hud-container {
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    pointer-events: none;
+    background: none !important;
+}
+
+.status-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: transparent !important;
+    padding: 10px;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--oasis-blue);
+    text-shadow: 0 0 10px var(--oasis-blue);
+}
+
+.bar-bg {
+    width: 160px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--oasis-blue);
+    box-shadow: 0 0 15px var(--oasis-blue);
+    transition: width 0.4s ease-out;
+}
+
+/* Status Specific Colors */
+#health .icon { color: #ff3e3e; text-shadow: 0 0 10px #ff3e3e; }
+#health .bar-fill { background: #ff3e3e; box-shadow: 0 0 15px #ff3e3e; }
+
+#armor .icon { color: #00e5ff; text-shadow: 0 0 10px #00e5ff; }
+#armor .bar-fill { background: #00e5ff; box-shadow: 0 0 15px #00e5ff; }
+
+#stamina .icon { color: #ffeb3b; text-shadow: 0 0 10px #ffeb3b; }
+#stamina .bar-fill { background: #ffeb3b; box-shadow: 0 0 15px #ffeb3b; }
+
+#stress .icon { color: #b2ff59; text-shadow: 0 0 10px #b2ff59; }
+#stress .bar-fill { background: #b2ff59; box-shadow: 0 0 15px #b2ff59; }
+
+#location-info {
+    margin-left: 5px;
+    pointer-events: none;
+}
+
+#postal-badge {
+    background: var(--oasis-gold);
+    color: black;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 8px;
+    box-shadow: 0 0 15px var(--oasis-gold);
+}
+
+#street-name {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: white;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+#zone-name {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--oasis-gold);
+}
+
+/* Theme Overrides */
+.theme-crimson { --oasis-gold: #ff1744; --oasis-blue: #ff1744; }
+.theme-emerald { --oasis-gold: #00e676; --oasis-blue: #00e676; }
+.theme-azure   { --oasis-gold: #2979ff; --oasis-blue: #2979ff; }
+.theme-standard { --oasis-gold: #D4AF37; --oasis-blue: #00CCFF; }

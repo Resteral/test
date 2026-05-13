@@ -183,14 +183,31 @@ return {
 
     ['money'] = {
         label = 'Money',
+        client = { 
+            undroppable = true,
+            prop = 'prop_cash_pile_01',
+            image = 'cash.png'
+        }
     },
 
     ['black_money'] = {
         label = 'Dirty Money',
+        client = { 
+            undroppable = true,
+            prop = 'prop_anim_cash_pile_01',
+            image = 'black_money.png'
+        }
     },
 
     ['id_card'] = {
         label = 'Identification Card',
+        client = { prop = 'p_ld_id_card_01' }
+    },
+
+    ['business_card'] = {
+        label = 'Business Card',
+        stack = true,
+        client = { prop = 'p_ld_id_card_01' }
     },
 
     ['driver_license'] = {
@@ -449,8 +466,18 @@ return {
         weight = 100,
     },
 
-    ['metalscrap'] = {
+    ['metal_scrap'] = {
         label = 'Metal Scrap',
+        weight = 100,
+    },
+
+    ['electronic_scrap'] = {
+        label = 'Electronic Scrap',
+        weight = 100,
+    },
+
+    ['plastic_scrap'] = {
+        label = 'Plastic Scrap',
         weight = 100,
     },
 
@@ -727,5 +754,1003 @@ return {
         }
     },
 
+    ['hacking_laptop'] = {
+        label = 'Hacking Laptop',
+        weight = 3000,
+        stack = false,
+        client = { 
+            prop = 'prop_laptop_01',
+            image = 'hacking_laptop.png'
+        },
+        description = 'An encrypted laptop used for bypassing security systems.'
+    },
+
+    ['thermite'] = {
+        label = 'Thermite Charge',
+        weight = 2000,
+        stack = true,
+        description = 'A highly reactive chemical mixture for melting through locks and hinges.'
+    },
+
+    ['drill_standard'] = {
+        label = 'Standard Steel Drill',
+        weight = 4000,
+        stack = false,
+        description = 'A reliable industrial drill for basic safe and vault doors.'
+    },
+
+    ['drill_diamond'] = {
+        label = 'Diamond-Tipped Drill',
+        weight = 5000,
+        stack = false,
+        description = 'An elite drill capable of penetrating reinforced titanium plating.'
+    },
+
+    ['laser_cutter'] = {
+        label = 'Plasma Laser Cutter',
+        weight = 3000,
+        stack = false,
+        description = 'State-of-the-art silent entry tool for high-security glass and electronics.'
+    },
+
+    ['signal_jammer'] = {
+        label = 'Signal Jammer',
+        weight = 800,
+        stack = true,
+        description = 'An electronic device that disrupts radio and alarm frequencies.'
+    },
+
+    ['luxury_wig'] = {
+        label = 'Premium Lace-Front Wig',
+        weight = 500,
+        description = 'A high-end, human-hair wig for elite identity changes.',
+        client = { image = 'wig.png' }
+    },
+
+    ['acrylic_nails'] = {
+        label = 'Elite Acrylic Nails',
+        weight = 100,
+        description = 'Professional grade acrylic nails for a flawless finish.',
+        client = { image = 'nails.png' }
+    },
+
+    ['makeup_kit'] = {
+        label = 'Pro Contour Palette',
+        weight = 300,
+        description = 'A high-fidelity makeup kit for tactical facial adjustment.',
+        client = { image = 'makeup.png' }
+    },
+
+    ['designer_perfume'] = {
+        label = 'Oasis Signature Scent',
+        weight = 200,
+        description = 'A luxurious fragrance that lingers in the air.',
+        client = { image = 'perfume.png' }
+    },
+
+    ['checkbook'] = {
+        label = 'Premium Leather Checkbook',
+        weight = 500,
+        description = 'A high-status financial tool for elite wire transfers and business deals.',
+        client = { image = 'checkbook.png' }
+    },
+
+    ['restaurant_license'] = {
+        label = 'Commercial Food License',
+        weight = 100,
+        description = 'A legal permit required to operate a commercial restaurant or bar.',
+        client = { image = 'license.png' }
+    },
+
+    ['food_crate_bulk'] = {
+        label = 'Bulk Ingredient Crate',
+        weight = 15000,
+        description = 'A heavy industrial crate filled with high-grade restaurant ingredients.',
+        client = { image = 'crate_food.png' }
+    },
+
+    ['kitchen_hardware'] = {
+        label = 'Industrial Kitchen Kit',
+        weight = 10000,
+        description = 'Professional-grade ovens, mixers, and prep stations for industrial kitchens.',
+        client = { image = 'kitchen.png' }
+    },
+
+    ['engine_oil'] = {
+        label = 'Synthetic Engine Oil',
+        weight = 500,
+        description = 'High-performance oil for maintaining engine health and longevity.',
+        client = { image = 'oil.png' }
+    },
+
+    ['brake_fluid'] = {
+        label = 'Dot-4 Brake Fluid',
+        weight = 300,
+        description = 'Essential fluid for maintaining braking response and safety.',
+        client = { image = 'brake_fluid.png' }
+    },
+
+    ['coolant_can'] = {
+        label = 'Engine Coolant',
+        weight = 1000,
+        description = 'Prevents engine overheating during high-performance driving.',
+        client = { image = 'coolant.png' }
+    },
+
+    ['common_kicks'] = {
+        label = 'Standard Street Kicks',
+        weight = 500,
+        description = 'Basic street shoes. No tactical advantage.',
+        client = { image = 'shoes_common.png' }
+    },
+
+    ['nexus_runners'] = {
+        label = 'Nexus Velocity Runners',
+        weight = 400,
+        description = 'High-performance running shoes. Boosts movement speed by 15%.',
+        client = { image = 'shoes_rare.png' }
+    },
+
+    ['cyber_v3_sneakers'] = {
+        label = 'Cyber V3 Hyper-Kicks',
+        weight = 300,
+        description = 'Experimental hyper-sneakers. Boosts movement speed by 30% and reduces stamina drain.',
+        client = { image = 'shoes_elite.png' }
+    },
+
+    ['cash_briefcase'] = {
+        label = 'Secure Money Briefcase',
+        weight = 5000,
+        stack = false,
+        close = true,
+        description = 'A heavy, locked briefcase filled with high-denomination bills.',
+        client = { 
+            prop = 'prop_security_case_01',
+            image = 'briefcase.png'
+        }
+    },
+
+    ['tactical_earpiece'] = {
+        label = 'Elite Tactical Earpiece',
+        weight = 50,
+        stack = false,
+        consume = 0,
+        description = 'A low-profile, encrypted communication earpiece for covert operations.',
+        client = {
+            image = 'earpiece.png',
+            anim = { dict = 'mp_cp_st_pun_01', clip = 'loop_phone' },
+            usetime = 1000
+        }
+    },
+
+    ['bluetooth_radio'] = {
+        label = 'Nexus Bluetooth Smart-Radio',
+        weight = 800,
+        stack = false,
+        consume = 0,
+        description = 'A high-end radio with smart-sync capabilities. Connects to your phone for tactical group texting.',
+        client = {
+            image = 'bluetooth_radio.png',
+            anim = { dict = 'cellphone@', clip = 'cellphone_text_read_base' },
+            usetime = 1000
+        }
+    },
+
+    ['ransom_base'] = {
+        label = 'Raw Ransom Compound',
+        weight = 500,
+        description = 'A volatile chemical base for the synthetic drug Ransom.',
+        client = { image = 'ransom_base.png' }
+    },
+
+    ['pure_ransom'] = {
+        label = 'Purified Ransom Liquid',
+        weight = 300,
+        description = 'The refined, concentrated form of Ransom.',
+        client = { image = 'ransom_pure.png' }
+    },
+
+    ['ransom_baggy'] = {
+        label = 'Ransom Dose (Baggy)',
+        weight = 50,
+        description = 'A lethal, high-value dose of Ransom. Extremely addictive.',
+        client = { 
+            image = 'ransom_baggy.png',
+            status = { stress = -50000, hunger = -10000 },
+            anim = { dict = 'mp_suicide', clip = 'pill' },
+            usetime = 2500
+        }
+    },
+
+    ['gps_tracker'] = {
+        label = 'Industrial GPS Tracker',
+        weight = 200,
+        description = 'A high-gain GPS tracker used for monitoring high-tier vehicle assets.',
+        client = { image = 'gps_tracker.png' }
+    },
+
+    ['gps_jammer'] = {
+        label = 'Tactical Signal Jammer',
+        weight = 800,
+        stack = true,
+        description = 'A wide-spectrum signal jammer. Simultaneously neutralizes vehicle GPS trackers and local radio frequencies for a tactical window.',
+        client = { 
+            image = 'gps_jammer.png',
+            usetime = 5000,
+            anim = { dict = 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', clip = 'machinery_loop_worker' }
+        }
+    },
+
+    ['radio_bug'] = {
+        label = 'Acoustic Radio Bug',
+        weight = 200,
+        stack = true,
+        description = 'A miniature eavesdropping device. Can be attached to individuals or vehicles to intercept their encrypted radio transmissions.',
+        client = { 
+            image = 'radio_bug.png',
+            usetime = 3000,
+            anim = { dict = 'mp_arresting', clip = 'a_uncuff' }
+        }
+    },
+
+    ['visa_card'] = {
+        label = 'Oasis Visa Card',
+        weight = 50,
+        stack = false,
+        description = 'A physical debit card linked to an Oasis personal bank account. Required for ATM withdrawals.',
+        client = { image = 'visa_card.png' }
+    },
+
+    ['mastercard'] = {
+        label = 'Syndicate Mastercard',
+        weight = 50,
+        stack = false,
+        description = 'A high-tier credit card linked to organization offshore accounts.',
+        client = { image = 'mastercard.png' }
+    },
+
+    ['card_skimmer'] = {
+        label = 'ATM Card Skimmer',
+        weight = 300,
+        stack = true,
+        description = 'A covert electronic device designed to intercept and record bank card data from ATM terminals.',
+        client = { 
+            image = 'skimmer.png',
+            usetime = 10000,
+            anim = { dict = 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', clip = 'machinery_loop_worker' }
+        }
+    },
+
+    ['phone'] = {
+        label = 'Elite Smartphone',
+        weight = 500,
+        stack = false,
+        description = 'A high-end smartphone for communication and underworld operations.',
+        client = { image = 'phone.png' }
+    },
+
+    ['speaker'] = {
+        label = 'Portable Speaker',
+        weight = 1500,
+        stack = true,
+        description = 'A high-fidelity portable speaker. Can be used to broadcast audio in the area.',
+        client = { image = 'speaker.png' }
+    },
+
+    ['car_battery'] = {
+        label = 'Industrial Car Battery',
+        weight = 5000,
+        stack = false,
+        description = 'A heavy-duty lead-acid battery for vehicle ignition systems.',
+        client = { image = 'battery.png' }
+    },
+
+    ['metal_detector'] = {
+        label = 'Industrial Metal Detector',
+        weight = 1200,
+        stack = false,
+        description = 'A handheld electronic sensor for detecting buried metallic objects. Essential for beach and desert scavenging.',
+        client = { 
+            image = 'detector.png',
+            usetime = 5000,
+            anim = { dict = 'mini@sprunk', clip = 'plyr_buy_drink_stubby' }
+        }
+    },
+
+    ['engine_oil'] = {
+        label = 'Synthetic Engine Oil',
+        weight = 1000,
+        stack = true,
+        description = 'High-performance synthetic oil for high-RPM organization vehicles.',
+        client = { image = 'oil.png' }
+    },
+
+    ['brake_pads'] = {
+        label = 'Ceramic Brake Pads',
+        weight = 2000,
+        stack = true,
+        description = 'Racing-grade ceramic pads to restore stopping power after sabotage.',
+        client = { image = 'brake_pads.png' }
+    },
+
+    ['lighter'] = {
+        label = 'Classic Zippo Lighter',
+        weight = 100,
+        stack = true,
+        description = 'A reliable windproof lighter. Useful for everything from cigarettes to arson.',
+        client = { image = 'lighter.png' }
+    },
+
+    ['oasis_burger'] = {
+        label = 'The Oasis Prime Burger',
+        weight = 500,
+        stack = true,
+        description = 'A premium, high-calorie burger from the city\'s finest kitchen. Restores significant hunger.',
+        client = { 
+            image = 'burger_prime.png',
+            status = { hunger = 50, health = 5 }
+        }
+    },
+
+    ['syndicate_pizza'] = {
+        label = 'Deep-Dish Syndicate Pizza',
+        weight = 800,
+        stack = true,
+        description = 'A heavy, meat-lovers deep dish. Restores maximum hunger.',
+        client = { 
+            image = 'pizza_elite.png',
+            status = { hunger = 100 }
+        }
+    },
+
+    ['nexus_energy'] = {
+        label = 'Nexus Blue Energy',
+        weight = 300,
+        stack = true,
+        description = 'A highly caffeinated beverage. Restores thirst and provides a temporary stamina boost.',
+        client = { 
+            image = 'energy_nexus.png',
+            status = { thirst = 40, stamina = 20 }
+        }
+    },
+
+    ['bleeder_burger'] = {
+        label = 'Burger Shot: The Bleeder',
+        weight = 400,
+        stack = true,
+        description = 'A classic Burger Shot favorite. Greasy, delicious, and slightly concerning.',
+        client = { 
+            image = 'bs_bleeder.png',
+            status = { hunger = 35 }
+        }
+    },
+
+    ['moneyshot_burger'] = {
+        label = 'Burger Shot: Money Shot',
+        weight = 600,
+        stack = true,
+        description = 'The ultimate luxury burger. Topped with everything available.',
+        client = { 
+            image = 'bs_moneyshot.png',
+            status = { hunger = 65, health = 10 }
+        }
+    },
+
+    ['torpedo_burger'] = {
+        label = 'Burger Shot: Torpedo',
+        weight = 500,
+        stack = true,
+        description = 'A long, submarine-style burger for those on the move.',
+        client = { 
+            image = 'bs_torpedo.png',
+            status = { hunger = 45 }
+        }
+    },
+
+    ['meatclog_burger'] = {
+        label = 'Burger Shot: Meat Clog',
+        weight = 800,
+        stack = true,
+        description = 'A heart-stopping amount of processed meat. Use with caution.',
+        client = { 
+            image = 'bs_meatclog.png',
+            status = { hunger = 90, health = -5 }
+        }
+    },
+
+    ['shot_fries'] = {
+        label = 'Burger Shot: Fries',
+        weight = 200,
+        stack = true,
+        description = 'Salty, golden-brown fries.',
+        client = { 
+            image = 'bs_fries.png',
+            status = { hunger = 15 }
+        }
+    },
+
+    ['creamer_milkshake'] = {
+        label = 'Burger Shot: Creamer',
+        weight = 300,
+        stack = true,
+        description = 'A thick, sugary milkshake. Restores thirst and energy.',
+        client = { 
+            image = 'bs_creamer.png',
+            status = { thirst = 30, stamina = 10 }
+        }
+    },
+
+    ['housing_stove'] = {
+        label = 'Industrial Home Stove',
+        weight = 15000,
+        stack = false,
+        description = 'A professional-grade gas stove for home installation. Enables advanced gourmet cooking.',
+        client = { 
+            image = 'stove.png',
+            model = `prop_cooker_03`
+        }
+    },
+
+    ['housing_sink'] = {
+        label = 'Modern Kitchen Sink',
+        weight = 8000,
+        stack = false,
+        description = 'A sleek stainless steel sink. Essential for hygiene and hydration.',
+        client = { 
+            image = 'sink.png',
+            model = `prop_sink_06`
+        }
+    },
+
+    ['housing_bench'] = {
+        label = 'Workshop Workbench',
+        weight = 12000,
+        stack = false,
+        description = 'A heavy-duty workbench for home repairs and small-scale crafting.',
+        client = { 
+            image = 'bench.png',
+            model = `gr_prop_gr_bench_02a`
+        }
+    },
+
+    ['cutting_board'] = {
+        label = 'Pro Cutting Board',
+        weight = 2000,
+        stack = false,
+        description = 'A heavy wooden cutting board. Essential for ingredient preparation.',
+        client = { 
+            image = 'cutting_board.png',
+            model = `prop_cutting_board_01`
+        }
+    },
+
+    ['recipe_book_elite'] = {
+        label = 'The Syndicate Cookbook',
+        weight = 500,
+        stack = false,
+        description = 'A collection of high-tier recipes. Reading this provides knowledge on tactical meal preparation.',
+        client = { image = 'recipe_book.png' }
+    },
+
+    ['tactical_steak'] = {
+        label = 'Medium-Rare Tactical Steak',
+        weight = 600,
+        stack = true,
+        description = 'A perfectly seared steak seasoned with organization herbs. Restores health and provides +25 Armor.',
+        client = { 
+            image = 'steak_elite.png',
+            status = { hunger = 60, health = 20, armor = 25 }
+        }
+    },
+
+    ['syndicate_manual'] = {
+        label = 'Syndicate Operations Manual',
+        weight = 500,
+        stack = false,
+        description = 'A classified tactical guide explaining the mechanics of the city\'s underworld. Essential for new operatives.',
+        client = { image = 'manual.png' }
+    },
+
+    ['cash_briefcase'] = {
+        label = 'Elite Cash Briefcase',
+        weight = 5000,
+        stack = false,
+        description = 'A heavy, reinforced briefcase filled with high-denomination currency and clandestine loot.',
+        client = { 
+            image = 'briefcase.png',
+            model = `prop_cash_case_01`
+        }
+    },
+        label = 'Industrial GPS Tracker',
+        weight = 1500,
+        stack = false,
+        description = 'A magnetic GPS tracking device. Can be attached to vehicles for real-time monitoring.',
+        client = {
+            image = 'tracker.png',
+            anim = { dict = 'anim@amb@business@weed@weed_inspecting_lo_med_hi@', clip = 'weed_stand_check_low_dump_v2_inspector' },
+            usetime = 5000
+        }
+    },
+
+    ['usb_tier1'] = {
+        label = 'USB Drive Mk.I [2 Slots]',
+        weight = 50,
+        stack = false,
+        description = 'A basic USB drive with 2 programmable hack slots. Purchasable from the Blackmarket.',
+        client = { image = 'usb_t1.png' }
+    },
+
+    ['usb_tier2'] = {
+        label = 'USB Drive Mk.II [4 Slots]',
+        weight = 50,
+        stack = false,
+        description = 'A mid-tier encrypted USB drive with 4 hack slots. Requires Blackmarket Silver standing.',
+        client = { image = 'usb_t2.png' }
+    },
+
+    ['usb_tier3'] = {
+        label = 'USB Drive Mk.III [8 Slots]',
+        weight = 50,
+        stack = false,
+        description = 'An elite-grade military USB with 8 programmable hack slots. Rare. Extremely dangerous.',
+        client = { image = 'usb_t3.png' }
+    },
+
+    ['blood_money'] = {
+        label = 'Blood Money',
+        weight = 1,
+        stack = true,
+        description = 'Marked dirty cash seized from a robbery. Cannot be deposited. Must be laundered through a criminal operation.',
+        client = {
+            image = 'blood_money.svg',
+            grade = 4  -- Triggers ox_inventory danger highlight (red slot background)
+        }
+    },
+
+    ['ransom_drug'] = {
+        label = 'Ransom',
+        weight = 100,
+        stack = true,
+        description = 'A premium ultra-potent narcotic. Extremely high street value. Can ONLY be sold by concealing the transaction inside blood money — no clean sale is possible.',
+        client = { image = 'ransom_drug.png' }
+    },
+
+    ['usb_adapter'] = {
+        label = 'USB-C Phone Adapter',
+        weight = 30,
+        stack = true,
+        description = 'A compact adapter that connects any USB drive to your phone. Enables mobile USB hacking and photo syncing.',
+        client = { image = 'usb_adapter.png' }
+    },
+
+    ['voice_changer'] = {
+        label = 'Tactical Voice Modulator',
+        weight = 150,
+        stack = false,
+        description = 'A compact electronic device that digitally modifies your vocal frequency in real-time. 6 presets available.',
+        client = { image = 'voice_changer.png' }
+    },
+
+    ['crypto_wallet_card'] = {
+        label = 'Crypto Wallet Card',
+        weight = 10,
+        stack = false,
+        description = 'A hardware wallet loaded with Oasis crypto. Can be skimmed with a CRYPTO_HACK USB program.',
+        client = { image = 'crypto_card.png' }
+    },
+
+    ['gps_usb'] = {
+        label = 'GPS Covert Tracker USB',
+        weight = 50,
+        stack = false,
+        description = 'A USB drive pre-loaded with covert GPS firmware. Physically install it into a target vehicle to begin remote tracking.',
+        client = { 
+            image = 'gps_usb.png',
+            usetime = 8000,
+            anim = { dict = 'anim@amb@business@weed@weed_inspecting_lo_med_hi@', clip = 'weed_stand_check_low_dump_v2_inspector' }
+        }
+    },
+
+    ['stolen_tv'] = {
+        label = 'Flat Screen TV',
+        weight = 8000,
+        stack = false,
+        description = 'A high-end TV, looks expensive.'
+    },
+
+    ['stolen_laptop'] = {
+        label = 'Gaming Laptop',
+        weight = 1500,
+        stack = false,
+        description = 'A sleek laptop, likely contains valuable data.'
+    },
+
+    ['jewelry_box'] = {
+        label = 'Jewelry Box',
+        weight = 500,
+        stack = true,
+        description = 'A box filled with various jewelry pieces.'
+    },
+
+    ['precursor_a'] = {
+        label = 'Chemical Precursor A',
+        weight = 1000,
+        stack = true,
+        description = 'Highly volatile chemical base. Needs a stabilizer.'
+    },
+
+    ['master_keycard'] = {
+        label = 'Master Keycard',
+        weight = 100,
+        stack = false,
+        description = 'A high-level clearance card for restricted vaults.'
+    },
+
+    ['custom_chain'] = {
+        label = 'Custom Jewelry',
+        weight = 500,
+        stack = false,
+        description = 'A uniquely designed piece of jewelry.'
+    },
+
+    ['clothing_top'] = { label = 'Premium Top', weight = 1000 },
+    ['clothing_pants'] = { label = 'Designer Pants', weight = 1000 },
+    ['clothing_shoes'] = { label = 'Luxury Shoes', weight = 1000 },
+    ['clothing_mask'] = { label = 'Mask', weight = 500 },
+    ['clothing_hat'] = { label = 'Accessory', weight = 500 },
+
+    ['backpack'] = {
+        label = 'Rugged Backpack',
+        weight = 2000,
+        stack = false,
+        consume = 0,
+        client = {
+            anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d' },
+            usetime = 2000
+        }
+    },
+
+    ['wallet'] = {
+        label = 'Leather Wallet',
+        weight = 200,
+        stack = false,
+        consume = 0,
+        container = {
+            slots = 5,
+            maxWeight = 1000,
+            blacklist = { 'weapon_pistol', 'weapon_smg', 'drill_standard' } -- Only small items
+        },
+        client = {
+            anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d' },
+            usetime = 1000,
+            prop = 'prop_ld_wallet_01'
+        }
+    },
+
+    ['bitcoin_miner'] = {
+        label = 'BTC Mining Rack',
+        weight = 15000,
+        stack = false,
+        consume = 0,
+        description = 'A high-performance GPU rack for digital asset mining.',
+        client = { 
+            prop = 'v_res_tre_serverrack',
+            image = 'bitcoin_miner.png'
+        }
+    },
+
+    ['bitcoin'] = {
+        label = 'Bitcoin (BTC)',
+        weight = 0,
+        stack = true,
+        client = { 
+            prop = 'prop_cs_cas_coin_01',
+            image = 'bitcoin.png' 
+        }
+    },
+
+    ['bitcoin_bag'] = {
+        label = 'Secure Crypto Bag',
+        weight = 500,
+        stack = false,
+        container = {
+            slots = 20,
+            maxWeight = 5000,
+            whitelist = { 'bitcoin' } -- ONLY Bitcoins
+        },
+        client = {
+            prop = 'prop_poly_bag_01',
+            image = 'bitcoin_bag.png'
+        }
+    },
+
+    ['washing_machine'] = {
+        label = 'Industrial Washer',
+        weight = 25000,
+        stack = false,
+        consume = 0,
+        description = 'Modified industrial washing machine for cleaning large sums of cash.',
+        client = { prop = 'bkr_prop_pr_washing_mach_01a' }
+    },
+
+    ['precursor_b'] = {
+        label = 'Stabilizing Solvent B',
+        weight = 1000,
+        stack = true,
+        description = 'Used to stabilize volatile chemical bases.'
+    },
+
+    ['pure_meth'] = {
+        label = 'Pure Methamphetamine',
+        weight = 20,
+        stack = true,
+        description = 'High-purity blue crystal methamphetamine.'
+    },
+
+    ['electronic_scrap'] = {
+        label = 'Electronic Scrap',
+        weight = 100,
+        stack = true,
+        client = { prop = 'prop_component_01' }
+    },
+
+    ['metal_scrap'] = {
+        label = 'Metal Scrap',
+        weight = 500,
+        stack = true,
+        client = { prop = 'prop_cs_scrap_01' }
+    },
+
+    ['plastic_scrap'] = {
+        label = 'Plastic Scrap',
+        weight = 200,
+        stack = true,
+        client = { prop = 'prop_cs_plastic_01' }
+    },
+
+    ['master_keycard'] = {
+        label = 'Master Keycard',
+        weight = 50,
+        stack = false,
+        description = 'A high-level encrypted keycard that bypasses residential locks.'
+    },
+
+    ['chem_suit'] = {
+        label = 'Industrial Hazmat Suit',
+        weight = 3000,
+        stack = false,
+        description = 'Protective gear that significantly reduces the risk of chemical accidents.'
+    },
+
+    ['enc_radio'] = {
+        label = 'Encrypted Radio',
+        weight = 500,
+        stack = false,
+        description = 'Bypasses local emergency frequencies, reducing the risk of being spotted.'
+    },
+
+    ['adv_fertilizer'] = {
+        label = 'Nitrogen-Rich Fertilizer',
+        weight = 1000,
+        stack = true,
+        description = 'Powerful growth stimulant that accelerates plant development.'
+    },
+
+    ['group_vest'] = {
+        label = 'Kevlar Tactical Vest',
+        weight = 5000,
+        stack = false,
+        description = 'Heavy-duty body armor used by elite criminal organizations.'
+    },
+
+    ['gold_scrap'] = {
+        label = 'Raw Gold Scrap',
+        weight = 500,
+        description = 'High-purity gold recovered from electronic recycling or jewelry.',
+        client = { prop = 'prop_gold_bar' }
+    },
+
+    ['silver_scrap'] = {
+        label = 'Raw Silver Scrap',
+        weight = 500,
+        client = { prop = 'prop_silver_bar' }
+    },
+
+    ['raw_diamond'] = {
+        label = 'Uncut Diamond',
+        weight = 50,
+        client = { prop = 'prop_jewel_02' }
+    },
+
+    ['raw_emerald'] = {
+        label = 'Raw Emerald',
+        weight = 50,
+        client = { prop = 'prop_jewel_03' }
+    },
+
+    ['vending_machine'] = {
+        label = 'Automated Vendor',
+        weight = 60000,
+        stack = false,
+        consume = 0,
+        description = 'A legal passive income machine. Place in high-traffic areas.',
+        client = { prop = 'prop_vend_soda_01' }
+    },
+
+    ['crafting_bench_standard'] = {
+        label = 'Standard Crafting Bench',
+        weight = 35000,
+        stack = false,
+        client = { prop = 'prop_tool_bench_02' }
+    },
+
+    ['crafting_bench_elite'] = {
+        label = 'Elite Assembly Station',
+        weight = 50000,
+        stack = false,
+        client = { prop = 'prop_lab_bench_01' }
+    },
+
+    ['gun_barrel'] = {
+        label = 'Precision Rifled Barrel',
+        weight = 1500,
+        client = { prop = 'w_at_ar_barrel_01' }
+    },
+
+    ['gun_magazine'] = {
+        label = 'Standard Magazine',
+        weight = 500,
+        client = { prop = 'w_pi_pistol_mag1' }
+    },
+
+    ['gun_stock'] = {
+        label = 'Tactical Stock',
+        weight = 2000,
+        client = { prop = 'w_at_ar_afgrip' }
+    },
+
+    ['gun_barrel_match'] = {
+        label = 'Match-Grade Barrel',
+        weight = 1600,
+        description = 'Increases muzzle velocity and effective range. [+DAMAGE]',
+        client = { prop = 'w_at_ar_barrel_01' }
+    },
+
+    ['gun_foregrip_tactical'] = {
+        label = 'Tactical Vertical Grip',
+        weight = 350,
+        description = 'Significant reduction in vertical recoil. [-RECOIL]',
+        client = { prop = 'w_at_ar_afgrip' }
+    },
+
+    ['pistol_frame'] = {
+        label = 'Steel Pistol Frame',
+        weight = 2000,
+        client = { prop = 'w_pi_pistol_mag1' }
+    },
+
+    ['fishing_rod_basic'] = {
+        label = 'Beginner Fishing Rod',
+        weight = 1000,
+        client = { prop = 'prop_fishing_rod_01' }
+    },
+
+    ['fishing_rod_carbon'] = {
+        label = 'Carbon-Fiber Rod',
+        weight = 1200,
+        client = { prop = 'prop_fishing_rod_01' }
+    },
+
+    ['fish_mackerel'] = {
+        label = 'Pacific Mackerel',
+        weight = 500,
+        client = { prop = 'prop_fish_01' }
+    },
+
+    ['fish_salmon'] = {
+        label = 'King Salmon',
+        weight = 2000,
+        client = { prop = 'prop_fish_02' }
+    },
+
+    ['fishing_treasure'] = {
+        label = 'Sunken Treasure Box',
+        weight = 5000,
+        client = { prop = 'prop_box_tea01a' },
+        description = 'A rusted, barnacle-covered box. Might contain something valuable.'
+    },
+
+    ['smg_frame'] = {
+        label = 'Reinforced SMG Receiver',
+        weight = 4000,
+        client = { prop = 'w_sb_smg_mag1' }
+    },
+
+    ['thermite'] = {
+        label = 'Thermite Charge',
+        weight = 1500,
+        client = { prop = 'prop_ld_canister_01' }
+    },
+
+    ['lighter_fluid'] = {
+        label = 'Lighter Fluid',
+        weight = 500,
+        client = { prop = 'prop_bottle_01' }
+    },
+
+    ['glass_bottle'] = {
+        label = 'Empty Bottle',
+        weight = 200,
+        client = { prop = 'prop_wine_bot_01' }
+    },
+
+    ['towel'] = {
+        label = 'Clean Towel',
+        weight = 100,
+        client = { prop = 'prop_towel_01' }
+    },
+
+    ['rolling_paper'] = {
+        label = 'Rolling Papers',
+        weight = 50,
+        stack = true,
+        client = { prop = 'prop_cigar_pack_01' }
+    },
+
+    ['joint'] = {
+        label = 'Hand-Rolled Joint',
+        weight = 10,
+        stack = false,
+        client = { prop = 'p_cs_joint_02' }
+    },
+
+    ['blunt'] = {
+        label = 'Heavy Blunt',
+        weight = 20,
+        stack = false,
+        client = { prop = 'prop_cigar_02' }
+    },
+
+    ['lighter'] = {
+        label = 'Industrial Lighter',
+        weight = 100,
+        client = { prop = 'prop_lighter_01' }
+    },
+
+    ['cocaine_bench'] = {
+        label = 'Cocaine Processing Table',
+        weight = 60000,
+        client = { prop = 'prop_coke_cut_01' }
+    },
+
+    ['meth_lab'] = {
+        label = 'Methamphetamine Lab',
+        weight = 75000,
+        client = { prop = 'prop_meth_setup_01' }
+    },
+
+    ['counterfeit_press'] = {
+        label = 'Industrial Money Press',
+        weight = 80000,
+        client = { prop = 'prop_print_press_01' }
+    },
+
+    ['jewelry_safe'] = {
+        label = 'High-Security Safe',
+        weight = 55000,
+        client = { prop = 'p_v_43_safe_s' }
+    },
+
+    ['server_rack'] = {
+        label = 'Industrial Server Rack',
+        weight = 75000,
+        client = { prop = 'prop_host_rack_01' }
+    },
+
+    ['luxury_art'] = {
+        label = 'Valuable Artwork',
+        weight = 15000,
+        client = { prop = 'prop_oil_canvas_01' }
+    },
 }
 

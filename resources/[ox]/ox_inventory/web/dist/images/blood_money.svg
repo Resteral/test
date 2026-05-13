@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Dark red glow background -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7f0000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0a0000" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="redglow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="12" fill="url(#glow)"/>
+
+  <!-- Cash stack -->
+  <rect x="20" y="45" width="88" height="15" rx="3" fill="#1a5c00" stroke="#2a8c00" stroke-width="1"/>
+  <rect x="20" y="55" width="88" height="15" rx="3" fill="#1e6900" stroke="#2a8c00" stroke-width="1"/>
+  <rect x="20" y="65" width="88" height="18" rx="3" fill="#236000" stroke="#2a8c00" stroke-width="1.5"/>
+
+  <!-- Dollar symbols -->
+  <text x="64" y="79" text-anchor="middle" font-size="14" font-family="monospace" fill="#4caf50" font-weight="bold">$$$</text>
+
+  <!-- Blood splatter marks -->
+  <circle cx="35" cy="58" r="5" fill="#cc0000" opacity="0.85"/>
+  <circle cx="42" cy="52" r="3" fill="#990000" opacity="0.7"/>
+  <circle cx="90" cy="70" r="6" fill="#cc0000" opacity="0.8"/>
+  <circle cx="80" cy="65" r="2.5" fill="#880000" opacity="0.65"/>
+  <ellipse cx="60" cy="55" rx="4" ry="2.5" fill="#bb0000" opacity="0.75"/>
+
+  <!-- Red border glow -->
+  <rect x="2" y="2" width="124" height="124" rx="12" fill="none" stroke="#cc0000" stroke-width="2.5" opacity="0.8" filter="url(#redglow)"/>
+
+  <!-- MARKED label -->
+  <rect x="18" y="92" width="92" height="16" rx="4" fill="#8b0000" opacity="0.9"/>
+  <text x="64" y="104" text-anchor="middle" font-size="9" font-family="monospace" fill="#ff6666" font-weight="bold" letter-spacing="2">MARKED</text>
+</svg>

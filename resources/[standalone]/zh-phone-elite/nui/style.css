@@ -1,0 +1,237 @@
+/* ZH Elite Phone: Premium Oasis Transparency */
+:root {
+    --phone-bg: rgba(10, 10, 15, 0.7);
+    --accent: #d4af37; /* Oasis Gold */
+    --text: #ffffff;
+    --glass-blur: blur(15px);
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', sans-serif;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100vh;
+    padding-right: 50px;
+    background: transparent; /* Force transparent background */
+    overflow: hidden;
+}
+
+#phone-wrapper {
+    width: 320px;
+    height: 650px;
+    background: var(--phone-bg);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 45px;
+    position: relative;
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    display: none;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform: translateY(100%);
+}
+
+#phone-wrapper.visible {
+    display: block;
+    transform: translateY(0%);
+}
+
+#screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 45px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Status Bar */
+.status-bar {
+    height: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 20px;
+}
+
+/* App Grid */
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.app-icon {
+    width: 55px;
+    height: 55px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.app-icon:hover {
+    background: var(--accent);
+    transform: scale(1.1);
+}
+
+.app-icon i {
+    font-size: 24px;
+    color: white;
+}
+
+.app-label {
+    font-size: 10px;
+    margin-top: 5px;
+    color: white;
+}
+
+/* Group App / Syndicate Hub */
+#syndicate-hub {
+    display: none;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    height: 80%;
+    padding: 15px;
+    margin-top: 10px;
+}
+
+#syndicate-hub.active {
+    display: block;
+}
+
+.hub-header {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.group-chat-box {
+    height: 350px;
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.message {
+    margin-bottom: 10px;
+    font-size: 13px;
+    padding: 8px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.message.radio {
+    border-left: 3px solid var(--accent);
+    background: rgba(212, 175, 55, 0.1);
+}
+
+input#chat-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    color: white;
+    outline: none;
+}#folder-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+    animation: fadeIn 0.3s ease;
+}
+
+.folder-content {
+    width: 300px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 30px;
+    padding: 30px;
+    text-align: center;
+}
+
+.folder-content h2 {
+    font-size: 14px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    color: var(--text-dim);
+}
+
+.app-icon.folder .icon-inner {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Browser Styling */
+.browser-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.browser-url-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 10px 15px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.browser-url-bar input {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 13px;
+    flex: 1;
+    outline: none;
+    font-family: 'Outfit', sans-serif;
+}
+
+.browser-url-bar button {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.browser-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.browser-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.browser-body::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 10px;
+}

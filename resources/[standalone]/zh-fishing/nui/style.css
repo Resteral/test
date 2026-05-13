@@ -1,0 +1,128 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+body { width: 100vw; height: 100vh; background: transparent; overflow: hidden; }
+
+#fishing-ui {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+#state-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.5);
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
+}
+
+/* Bite Alert */
+#bite-alert {
+    background: rgba(0,0,0,0.85);
+    border: 2px solid #10b981;
+    border-radius: 16px;
+    padding: 20px 40px;
+    text-align: center;
+    animation: biteFlash 0.5s infinite alternate;
+    box-shadow: 0 0 30px rgba(16,185,129,0.5);
+}
+
+.bite-icon { font-size: 48px; }
+.bite-text { font-size: 36px; font-weight: 800; color: #10b981; letter-spacing: 3px; }
+.bite-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 5px; }
+
+@keyframes biteFlash {
+    from { box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+    to   { box-shadow: 0 0 50px rgba(16,185,129,0.9); }
+}
+
+/* Reel Minigame */
+#reel-ui {
+    background: rgba(0,0,0,0.85);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 25px 40px;
+    width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#fish-name-label {
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.bar-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+}
+
+.bar-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.05s linear;
+}
+
+.bar.tension {
+    background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+}
+
+.bar.progress {
+    background: linear-gradient(90deg, #6366f1, #10b981);
+}
+
+.danger-zone {
+    position: absolute;
+    right: 0; top: 0;
+    width: 15%;
+    height: 100%;
+    background: rgba(239,68,68,0.3);
+    border-left: 1px solid #ef4444;
+}
+
+.hint {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    margin-top: 5px;
+    letter-spacing: 1px;
+}
+
+/* Catch Result */
+#catch-result {
+    background: rgba(0,0,0,0.85);
+    border: 2px solid gold;
+    border-radius: 16px;
+    padding: 25px 50px;
+    text-align: center;
+    animation: fadeInUp 0.4s ease;
+    box-shadow: 0 0 40px rgba(255,215,0,0.3);
+}
+
+#catch-icon { font-size: 52px; }
+#catch-name { font-size: 22px; font-weight: 800; color: white; margin-top: 8px; }
+#catch-tier { font-size: 12px; letter-spacing: 2px; color: gold; margin-top: 4px; }
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

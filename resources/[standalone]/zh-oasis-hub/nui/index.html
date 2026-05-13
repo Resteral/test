@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OASIS // CITY_DASHBOARD</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="oasis-app" style="display: none;">
+        <div class="sidebar">
+            <div class="logo">OASIS</div>
+            <nav>
+                <div class="nav-item active" onclick="showTab('overview')"><i class="fas fa-th-large"></i> Overview</div>
+                <div class="nav-item" onclick="showTab('battlepass')"><i class="fas fa-star"></i> Battlepass</div>
+                <div class="nav-item" onclick="showTab('turfs')"><i class="fas fa-map-marked-alt"></i> Turfs</div>
+                <div class="nav-item" onclick="showTab('ranks')"><i class="fas fa-trophy"></i> Ranks</div>
+            </nav>
+            <div class="footer">v2.1 // PRODUCTION_BUILD</div>
+        </div>
+
+        <main id="main-content">
+            <!-- Overview Tab -->
+            <section id="tab-overview" class="tab-content active">
+                <header>
+                    <h1>WELCOME, <span id="player-name">OPERATIVE</span></h1>
+                    <div class="rep-box">REPUTATION: <span id="player-rep">12,500</span> XP</div>
+                </header>
+
+                <div class="grid">
+                    <div class="card stat-card">
+                        <h3>ACTIVE_ASSETS</h3>
+                        <div class="stat-num" id="stat-money">$450,230</div>
+                        <p>Total liquid capital across all accounts.</p>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>EMPIRE_INFLUENCE</h3>
+                        <div class="stat-num" id="stat-turfs">4</div>
+                        <p>Sectors currently under your organization's control.</p>
+                    </div>
+                </div>
+
+                <div class="news-feed">
+                    <h3>CITY_NOTIFICATIONS</h3>
+                    <div class="news-item">
+                        <span class="tag">EVENT</span>
+                        <p>Airport Heist logistics finalized. High-tier hardware detected in sector 4.</p>
+                    </div>
+                    <div class="news-item">
+                        <span class="tag danger">ALERT</span>
+                        <p>Police activity increased near the Scrap Yard. Watch your signal bugs.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Battlepass Tab -->
+            <section id="tab-battlepass" class="tab-content">
+                <h1>SYNDI_PASS // SEASON_01</h1>
+                <div class="bp-progress">
+                    <div class="bp-info">LEVEL <span id="bp-lvl">14</span> // <span id="bp-xp">2,500 / 5,000 XP</span></div>
+                    <div class="bp-bar-container"><div id="bp-bar" class="bp-bar" style="width: 50%;"></div></div>
+                </div>
+
+                <div class="bp-rewards">
+                    <div class="reward-item unlocked">
+                        <div class="lvl">1</div>
+                        <div class="reward-icon"><i class="fas fa-car"></i></div>
+                        <span>Sultan RS Skin</span>
+                    </div>
+                    <div class="reward-item active">
+                        <div class="lvl">14</div>
+                        <div class="reward-icon"><i class="fas fa-microchip"></i></div>
+                        <span>Elite Skimmer</span>
+                    </div>
+                    <div class="reward-item locked">
+                        <div class="lvl">15</div>
+                        <div class="reward-icon"><i class="fas fa-skull"></i></div>
+                        <span>Golden Mask</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Turfs Tab -->
+            <section id="tab-turfs" class="tab-content">
+                <h1>TERRITORIAL_CONTROL</h1>
+                <div class="turf-grid" id="turf-container">
+                    <!-- Turfs injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

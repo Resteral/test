@@ -7,7 +7,10 @@ return {
 			{ name = 'burger', price = 10 },
 			{ name = 'water', price = 10 },
 			{ name = 'cola', price = 10 },
-			{ name = 'plant_pot', price = 25 },
+			{ name = 'plant_box', price = 25 },
+			{ name = 'water_bottle', price = 5 },
+			{ name = 'backpack', price = 250 },
+			{ name = 'duffle_bag', price = 500 },
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
 			vec3(-3038.71, 585.9, 7.9),
@@ -65,8 +68,11 @@ return {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
 			{ name = 'lockpick', price = 10 },
-			{ name = 'plant_pot', price = 25 },
-			{ name = 'fertilizer', price = 50 }
+			{ name = 'plant_box', price = 25 },
+			{ name = 'fertilizer', price = 50 },
+			{ name = 'weed_seed', price = 100 },
+			{ name = 'coca_seed', price = 200 },
+			{ name = 'empty_baggy', price = 10 }
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
@@ -147,11 +153,15 @@ return {
 	BlackMarketArms = {
 		name = 'Black Market (Arms)',
 		inventory = {
-			{ name = 'WEAPON_DAGGER', price = 5000, metadata = { registered = false	}, currency = 'black_money' },
+			{ name = 'WEAPON_DAGGER', price = 5000, metadata = { registered = false }, currency = 'black_money' },
 			{ name = 'WEAPON_CERAMICPISTOL', price = 50000, metadata = { registered = false }, currency = 'black_money' },
 			{ name = 'at_suppressor_light', price = 50000, currency = 'black_money' },
 			{ name = 'ammo-rifle', price = 1000, currency = 'black_money' },
-			{ name = 'ammo-rifle2', price = 1000, currency = 'black_money' }
+			{ name = 'ammo-rifle2', price = 1000, currency = 'black_money' },
+			-- USB Tiers
+			{ name = 'usb_tier1', price = 5000, currency = 'black_money' },
+			{ name = 'usb_tier2', price = 20000, currency = 'black_money' },
+			{ name = 'usb_tier3', price = 75000, currency = 'black_money' },
 		}, locations = {
 			vec3(309.09, -913.75, 56.46)
 		}, targets = {
@@ -167,6 +177,54 @@ return {
 		},
 		model = {
 			`prop_vend_soda_02`, `prop_vend_fridge01`, `prop_vend_water_01`, `prop_vend_soda_01`
+		}
+	},
+
+	DigitalDen = {
+		name = 'Digital Den',
+		inventory = {
+			{ name = 'phone', price = 500 },
+			{ name = 'radio', price = 250 },
+			{ name = 'radio_bug', price = 1500 },
+			{ name = 'electronic_parts', price = 100 },
+			{ name = 'hacking_laptop', price = 3500 },
+			-- USB Drives (color-coded by tier)
+			-- Mk.I: Blue — 2 slots — basic ops
+			{ name = 'usb_tier1', price = 1200, metadata = { color = 'blue', label = 'Blue USB Mk.I' } },
+			-- Mk.II: Green — 4 slots — mid ops
+			{ name = 'usb_tier2', price = 4500, metadata = { color = 'green', label = 'Green USB Mk.II' } },
+			-- Mk.III: Red — 8 slots — BLACKMARKET ONLY (listed here as reference, requires black_money from BM dealer)
+		}
+	},
+
+	AceHardware = {
+		name = 'Ace Hardware',
+		inventory = {
+			{ name = 'speaker', price = 300 },
+			{ name = 'car_battery', price = 150 },
+			{ name = 'tire_iron', price = 50 },
+			{ name = 'wire_cutters', price = 200 }
+		}
+	},
+
+	ScrapYard = {
+		name = 'Scrap Yard',
+		inventory = {
+			{ name = 'scrap_metal', price = 20 },
+			{ name = 'rubber', price = 15 },
+			{ name = 'card_skimmer', price = 5000, currency = 'black_money' }
+		}
+	},
+
+	BurgerShot = {
+		name = 'Burger Shot',
+		inventory = {
+			{ name = 'bleeder_burger', price = 15 },
+			{ name = 'moneyshot_burger', price = 25 },
+			{ name = 'torpedo_burger', price = 20 },
+			{ name = 'meatclog_burger', price = 30 },
+			{ name = 'shot_fries', price = 10 },
+			{ name = 'creamer_milkshake', price = 12 }
 		}
 	}
 }

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "general": {
+    "serverName": "Oasis Roleplay"
+  },
+  "server": {
+    "dataPath": "C:/Users/Sean/Desktop/server/"
+  }
+}

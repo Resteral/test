@@ -1,8 +1,7 @@
--- ============================================================================
--- ZH-DRUGLAB: Server Main Controller (Free Placement)
--- Plants stored per-player with world coordinates, no fixed lab zones
--- ============================================================================
+-- ZH-Druglab: Ransom Production Server Logic
+local inventory = exports.ox_inventory
 
+<<<<<<< HEAD
 local QBX = exports['qbx_core']
 
 -- All plants in the world: plantId -> plantData
@@ -179,99 +178,39 @@ end
 -- ============================================================================
 
 RegisterNetEvent('zh-druglab:server:getNearbyPlants', function(playerCoords)
-    local src = source
-    local syncRadius = Config.PlantSyncRadius or 100.0
-
-    local nearby = {}
-    for _, plant in pairs(allPlants) do
-        local dist = #(playerCoords - plant.position)
-        if dist <= syncRadius then
-            nearby[#nearby + 1] = {
-                id = plant.id,
-                owner = plant.owner,
-                drugType = plant.drugType,
-                position = plant.position,
-                currentStage = plant.currentStage,
-                quality = plant.quality,
-                needsWater = plant.needsWater,
-                fertilized = plant.fertilized,
-            }
-        end
-    end
-
-    TriggerClientEvent('zh-druglab:client:syncPlants', src, nearby)
+    -- This event was likely intended to return plant data to the client
 end)
 
 -- ============================================================================
--- GET PLAYER PLANT COUNT
+-- RANSOM PRODUCTION (Manual Chemistry)
 -- ============================================================================
 
-function GetPlayerPlantCount(citizenId)
-    local count = 0
-    for _, plant in pairs(allPlants) do
-        if plant.owner == citizenId then
-            count = count + 1
+RegisterNetEvent('zh-druglab:server:completeRansomStep', function(stage)
+    local src = source
+    
+    if stage == "extract" then
+        -- Requires Acetone (1) + Pseudoephedrine (2)
+        if inventory:RemoveItem(src, 'acetone', 1) and inventory:RemoveItem(src, 'pseudoephedrine', 2) then
+            inventory:AddItem(src, 'ransom_base', 1)
+            exports.qbx_core:Notify(src, "Extraction successful. Ransom Base secured.", "success")
+        else
+            exports.qbx_core:Notify(src, "Missing chemicals for extraction.", "error")
         end
-    end
-    return count
-end
-
--- ============================================================================
--- GROWTH TICK SYSTEM
--- ============================================================================
-
-CreateThread(function()
-    while true do
-        Wait(30000) -- Check every 30 seconds
-
-        local updated = false
-
-        for plantId, plant in pairs(allPlants) do
-            local drugConfig = Config.DrugTypes[plant.drugType]
-            if not drugConfig then goto continue end
-
-            local now = os.time()
-
-            -- Advance growth stage
-            if plant.currentStage < drugConfig.growthStages then
-                local timeSinceLastStage = now - plant.lastStageTime
-                if timeSinceLastStage >= drugConfig.growthTimePerStage then
-                    plant.currentStage = plant.currentStage + 1
-                    plant.lastStageTime = now
-                    SavePlant(plant)
-                    updated = true
-
-                    -- Notify nearby clients to update the prop
-                    TriggerClientEvent('zh-druglab:client:plantUpdated', -1, {
-                        id = plant.id,
-                        owner = plant.owner,
-                        drugType = plant.drugType,
-                        position = plant.position,
-                        currentStage = plant.currentStage,
-                        quality = plant.quality,
-                        needsWater = plant.needsWater,
-                        fertilized = plant.fertilized,
-                    })
-
-                    if Config.Debug then
-                        print(string.format('[ZH-DrugLab] Plant %d: %s advanced to stage %d/%d',
-                            plantId, drugConfig.label, plant.currentStage, drugConfig.growthStages))
-                    end
-                end
-            end
-
-            -- Check water status
-            if drugConfig.waterNeeded then
-                local timeSinceWater = now - plant.lastWatered
-                if timeSinceWater >= drugConfig.waterInterval and not plant.needsWater then
-                    plant.needsWater = true
-                    plant.quality = math.max(0, plant.quality - Config.Quality.droughtPenalty)
-                    SavePlant(plant)
-                    updated = true
-                end
-            end
-
-            ::continue::
+    elseif stage == "refine" then
+        -- Requires Ransom Base (1)
+        if inventory:RemoveItem(src, 'ransom_base', 1) then
+            inventory:AddItem(src, 'pure_ransom', 1)
+            exports.qbx_core:Notify(src, "Refinement complete. High-purity Ransom liquid produced.", "success")
+        else
+            exports.qbx_core:Notify(src, "Missing Ransom Base.", "error")
+        end
+    elseif stage == "package" then
+        -- Requires Pure Ransom (1) + Empty Baggy (5)
+        if inventory:RemoveItem(src, 'pure_ransom', 1) and inventory:RemoveItem(src, 'empty_baggy', 5) then
+            inventory:AddItem(src, 'ransom_baggy', 5)
+            exports.qbx_core:Notify(src, "Packaging complete. 5x Ransom Doses added to inventory.", "success")
+        else
+            exports.qbx_core:Notify(src, "Missing pure compound or baggies.", "error")
         end
     end
 end)

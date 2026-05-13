@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<CPackFileMetaData>
+  <MapDataGroups/>
+  <HDTxdBindingArray/>
+  <imapDependencies/>
+  <imapDependencies_2>
+    <Item>
+      <imapName>stand_hely_towerk_im3d</imapName>
+      <manifestFlags/>
+      <itypDepArray>
+        <Item>stand_hely_towerk_im3d</Item>
+        <Item>v_rooftop</Item>
+        <Item>v_traffic_lights</Item>
+        <Item>v_construction</Item>
+        <Item>int_lev_des</Item>
+      </itypDepArray>
+    </Item>
+  </imapDependencies_2>
+  <itypDependencies_2/>
+  <Interiors/>
+</CPackFileMetaData>

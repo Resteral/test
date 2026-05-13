@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Oasis HUD</title>
+</head>
+<body>
+    <div id="hud-container">
+        <!-- Status Bars -->
+        <div class="status-stack">
+            <div class="status-item" id="health">
+                <div class="icon"><i class="fas fa-heart"></i></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 100%;"></div></div>
+            </div>
+            <div class="status-item" id="armor">
+                <div class="icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 0%;"></div></div>
+            </div>
+            <div class="status-item" id="stamina">
+                <div class="icon"><i class="fas fa-bolt"></i></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 0%;"></div></div>
+            </div>
+            <div class="status-item" id="stress">
+                <div class="icon"><i class="fas fa-brain"></i></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 0%;"></div></div>
+            </div>
+        </div>
+
+        <!-- Location & Postal -->
+        <div id="location-info">
+            <div id="postal-badge">POSTAL: <span id="postal-text">8001</span></div>
+            <div id="street-name">DEL PERRO BOULEVARD</div>
+            <div id="zone-name">MORNINGWOOD</div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
