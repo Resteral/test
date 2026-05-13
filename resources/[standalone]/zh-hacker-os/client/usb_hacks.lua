@@ -17,6 +17,11 @@ local HACK_PROGRAMS = {
     RADIO_GHOST   = { slots = 2, time = 10000, label = 'Radio Ghost Relay',       icon = 'fa-tower-broadcast' },
     VAULT_CRACK   = { slots = 3, time = 20000, label = 'Vault Terminal Crack',    icon = 'fa-building-columns' },
     MDT_WIPE      = { slots = 3, time = 25000, label = 'MDT Record Wipe',         icon = 'fa-shield-halved' },
+    GPS_JAMMER    = { slots = 2, time = 10000, label = 'GPS Signal Jammer',        icon = 'fa-tower-cell' },
+    FLEECA_BACK   = { slots = 2, time = 15000, label = 'Fleeca Branch Exploit',    icon = 'fa-building-columns' },
+    PACIFIC_BACK  = { slots = 3, time = 30000, label = 'Pacific Core Exploit',     icon = 'fa-vault' },
+    VAULT_MASTER  = { slots = 4, time = 45000, label = 'Global Vault Master',      icon = 'fa-key' },
+    GHOST_SIGNAL  = { slots = 3, time = 20000, label = 'Ghost Signal Bypass',       icon = 'fa-ghost' },
 }
 
 -- Find USB in inventory
@@ -179,6 +184,33 @@ function ExecuteHack(progId, prog, usbItem)
         DoUSBAction(usbItem, progId, prog, function()
             TriggerServerEvent('zh-hacker:server:mdtWipe')
         end)
+
+    elseif progId == 'GPS_JAMMER' then
+        local veh = GetVehiclePedIsIn(ped, false)
+        if veh == 0 then exports.qbx_core:Notify("You must be inside a vehicle to jam signals.", "error") return end
+        DoUSBAction(usbItem, progId, prog, function()
+            TriggerServerEvent('zh-hacker:server:gpsJam', VehToNet(veh))
+        end)
+
+    elseif progId == 'FLEECA_BACK' then
+        DoUSBAction(usbItem, progId, prog, function()
+            TriggerServerEvent('zh-hacker:server:heistExploit', 'fleeca')
+        end)
+
+    elseif progId == 'PACIFIC_BACK' then
+        DoUSBAction(usbItem, progId, prog, function()
+            TriggerServerEvent('zh-hacker:server:heistExploit', 'pacific')
+        end)
+
+    elseif progId == 'VAULT_MASTER' then
+        DoUSBAction(usbItem, progId, prog, function()
+            TriggerServerEvent('zh-hacker:server:heistExploit', 'vault')
+        end)
+
+    elseif progId == 'GHOST_SIGNAL' then
+        DoUSBAction(usbItem, progId, prog, function()
+            TriggerServerEvent('zh-hacker:server:ghostMode', true)
+        end)
     end
 end
 
@@ -211,4 +243,12 @@ RegisterNetEvent('zh-hacker:client:createTrackerBlip', function(netId, vehName)
         exports.qbx_core:Notify("GPS signal lost. Tracker battery depleted.", "inform")
     end)
     exports.qbx_core:Notify("GPS lock established on target vehicle.", "success")
+end)
+
+RegisterNetEvent('zh-hacker:client:removeTrackerBlips', function(netId)
+    local vehicle = NetToVeh(netId)
+    local blip = GetBlipFromEntity(vehicle)
+    if DoesBlipExist(blip) then
+        RemoveBlip(blip)
+    end
 end)

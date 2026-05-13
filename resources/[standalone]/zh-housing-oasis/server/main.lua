@@ -1,36 +1,78 @@
-local houses = {}
+local Houses = {}
 
--- Helper to check if production should run
+-- Load Houses on Start
+CreateThread(function()
+    local results = MySQL.query.await('SELECT * FROM zh_houses')
+    if results then
+        for i=1, #results do
+            local h = results[i]
+            Houses[h.id] = {
+                id = h.id,
+                label = h.label,
+                entrance = json.decode(h.entrance),
+                price = h.price,
+                owner = h.owner_cid,
+                type = h.interior_type
+            }
+        end
+        print('^2[Oasis Housing] Loaded ' .. #results .. ' properties.^7')
+        TriggerClientEvent('zh-housing:client:syncHouses', -1, Houses)
+    end
+end)
+
+RegisterNetEvent('zh-housing:server:createListing', function(data)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if player.PlayerData.job.name ~= 'realestate' then return end
+
+    local id = MySQL.insert.await('INSERT INTO zh_houses (label, entrance, price, interior_type) VALUES (?, ?, ?, ?)', {
+        data.label, json.encode(data.entrance), data.price, data.type
+    })
+
+    Houses[id] = {
+        id = id,
+        label = data.label,
+        entrance = data.entrance,
+        price = data.price,
+        owner = nil,
+        type = data.type
+    }
+    
+    TriggerClientEvent('zh-housing:client:syncHouses', -1, Houses)
+end)
+
+RegisterNetEvent('zh-housing:server:buyProperty', function(id)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    local house = Houses[id]
+
+    if not house or house.owner then return end
+
+    if player.Functions.RemoveMoney('bank', house.price, "Bought Property: " .. house.label) then
+        MySQL.update.await('UPDATE zh_houses SET owner_cid = ? WHERE id = ?', { player.PlayerData.citizenid, id })
+        Houses[id].owner = player.PlayerData.citizenid
+        TriggerClientEvent('zh-housing:client:syncHouses', -1, Houses)
+        exports.qbx_core:Notify(src, "Congratulations! You now own " .. house.label, "success")
+    else
+        exports.qbx_core:Notify(src, "Insufficient funds in your bank account.", "error")
+    end
+end)
+
+RegisterNetEvent('zh-housing:server:saveFurniture', function(model, coords, rot)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    
+    -- In a real system, we would check if they are in THEIR house.
+    -- For now, we save it linked to their citizenid or a house ID.
+    MySQL.insert.await('INSERT INTO zh_house_furniture (model, coords, rotation) VALUES (?, ?, ?)', {
+        tostring(model), json.encode(coords), json.encode(rot)
+    })
+end)
+
+-- Help logic for production (existing)
 function CanProduce(ownerCid)
     local player = exports.qbx_core:GetPlayerByCitizenId(ownerCid)
-    if player then return true end -- Owner is online
-
-    -- Check for Group Hideout Persistence
-    local house = MySQL.single.await('SELECT group_name, is_hideout FROM zh_houses WHERE owner_cid = ?', { ownerCid })
-    if house and house.is_hideout and house.group_name then
-        local groupMembers = exports.qbx_core:GetPlayers()
-        for _, src in ipairs(groupMembers) do
-            local member = exports.qbx_core:GetPlayer(src)
-            if member and member.PlayerData.gang.name == house.group_name then
-                return true -- A group member is online, keep production running!
-            end
-        end
-    end
-
-    return false -- No one is home, shutdown production.
+    if player then return true end
+    return false
 end
-
 exports('CanProduce', CanProduce)
-
--- Raid Protection
-lib.callback.register('zh-housing:server:canRaid', function(source, houseId)
-    local house = MySQL.single.await('SELECT owner_cid FROM zh_houses WHERE id = ?', { houseId })
-    if not house then return false end
-
-    local owner = exports.qbx_core:GetPlayerByCitizenId(house.owner_cid)
-    if not owner then
-        return false, "Property owner is currently offline. Anti-offline raid protection is ACTIVE."
-    end
-
-    return true
-end)

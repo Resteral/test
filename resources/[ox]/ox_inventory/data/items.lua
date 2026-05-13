@@ -755,19 +755,72 @@ return {
     },
 
     ['hacking_laptop'] = {
-        label = 'Hacking Laptop',
+        label = 'Hacking Laptop (Base)',
         weight = 3000,
         stack = false,
         client = { 
             prop = 'prop_laptop_01',
             image = 'hacking_laptop.png'
         },
-        description = 'An encrypted laptop used for bypassing security systems.'
+        description = 'Raw hardware ready for exploit flashing.'
     },
 
-    ['thermite'] = {
-        label = 'Thermite Charge',
-        weight = 2000,
+    ['laptop_fleeca'] = {
+        label = 'Laptop: Fleeca Logic',
+        weight = 3000,
+        stack = false,
+        client = { 
+            prop = 'prop_laptop_01',
+            image = 'hacking_laptop.png'
+        },
+        description = 'Flashed with Fleeca Bank branch exploits.'
+    },
+
+    ['laptop_pacific'] = {
+        label = 'Laptop: Pacific Core',
+        weight = 3000,
+        stack = false,
+        client = { 
+            prop = 'prop_laptop_01',
+            image = 'hacking_laptop.png'
+        },
+        description = 'Flashed with high-level Pacific Standard protocols.'
+    },
+
+    ['laptop_vault'] = {
+        label = 'Laptop: Vault Master',
+        weight = 3000,
+        stack = false,
+        client = { 
+            prop = 'prop_laptop_01',
+            image = 'hacking_laptop.png'
+        },
+        description = 'Loaded with military-grade vault encryption bypasses.'
+    },
+
+    ['weapon_frame'] = {
+        label = 'Steel Weapon Frame',
+        weight = 1000,
+        stack = true,
+        client = { image = 'weapon_frame.png' },
+        description = 'The chassis of a modern firearm.'
+    },
+
+    ['weapon_barrel'] = {
+        label = 'Rifled Barrel',
+        weight = 500,
+        stack = true,
+        client = { image = 'weapon_barrel.png' },
+        description = 'High-precision steel barrel.'
+    },
+
+    ['weapon_trigger'] = {
+        label = 'Match Trigger Assembly',
+        weight = 100,
+        stack = true,
+        client = { image = 'weapon_trigger.png' },
+        description = 'Essential components for firing mechanism.'
+    },
         stack = true,
         description = 'A highly reactive chemical mixture for melting through locks and hinges.'
     },

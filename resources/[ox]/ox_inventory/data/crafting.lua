@@ -32,4 +32,81 @@ return {
 		},
 		blip = { id = 566, colour = 31, scale = 0.8 },
 	},
+    {
+        name = 'HomeWorkbench',
+        label = 'Home Workbench',
+        items = {
+            {
+                name = 'lockpick',
+                ingredients = {
+                    metal_scrap = 10,
+                },
+                duration = 7000,
+                count = 1,
+            },
+            {
+                name = 'thermite',
+                ingredients = {
+                    metal_scrap = 20,
+                    aluminum = 5,
+                },
+                duration = 15000,
+                count = 1,
+            },
+            {
+                name = 'hacking_laptop',
+                ingredients = {
+                    electronic_scrap = 50,
+                    plastic_scrap = 10,
+                },
+                duration = 30000,
+                count = 1,
+            },
+            {
+                name = 'signal_jammer',
+                ingredients = {
+                    electronic_scrap = 25,
+                    rubber = 5,
+                },
+                duration = 20000,
+                count = 1,
+            },
+            {
+                name = 'drill_standard',
+                ingredients = {
+                    steel = 10,
+                    metal_scrap = 30,
+                },
+                duration = 25000,
+                count = 1,
+            },
+            {
+                name = 'laptop_fleeca',
+                ingredients = {
+                    hacking_laptop = 1,
+                    usb_fleeca = 1,
+                },
+                duration = 10000,
+                count = 1,
+            },
+            {
+                name = 'laptop_pacific',
+                ingredients = {
+                    hacking_laptop = 1,
+                    usb_pacific = 1,
+                },
+                duration = 15000,
+                count = 1,
+            },
+            {
+                name = 'laptop_vault',
+                ingredients = {
+                    hacking_laptop = 1,
+                    usb_vault = 1,
+                },
+                duration = 20000,
+                count = 1,
+            },
+        },
+    },
 }

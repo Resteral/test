@@ -85,3 +85,71 @@ RegisterNetEvent('zh-hacker:server:mdtWipe', function()
     end
     TriggerServerEvent('zh-oasis:server:addXP', 300, 'MDT Wiped')
 end)
+
+-- GPS Jammer Logic
+RegisterNetEvent('zh-hacker:server:gpsJam', function(netId)
+    local src = source
+    local vehicle = NetworkGetEntityFromNetworkId(netId)
+    if not vehicle then return end
+
+    -- Remove all blips for this entity (on all clients)
+    TriggerClientEvent('zh-hacker:client:removeTrackerBlips', -1, netId)
+    
+    exports.qbx_core:Notify(src, "GPS Jammer active. Scrambling tracking signals...", "success")
+    TriggerServerEvent('zh-oasis:server:addXP', 200, 'Signal Jammed')
+end)
+
+-- Heist Exploits
+RegisterNetEvent('zh-hacker:server:heistExploit', function(type)
+    local src = source
+    local labels = { fleeca = "Fleeca Branch", pacific = "Pacific Core", vault = "Global Vault" }
+    local xp = { fleeca = 1000, pacific = 2500, vault = 5000 }
+
+    exports.qbx_core:Notify(src, string.format("Exploit injected: %s protocol compromised.", labels[type]), "success")
+    TriggerServerEvent('zh-oasis:server:addXP', xp[type], 'Heist System Compromised')
+    
+    -- In a full heist script, we would trigger the 'start' of a hack here
+    -- TriggerEvent('zh-heists:server:unlockDoor', type)
+end)
+
+-- Ghost Mode Logic
+RegisterNetEvent('zh-hacker:server:ghostMode', function(active)
+    local src = source
+    Player(src).state.isGhosted = active
+    
+    if active then
+        exports.qbx_core:Notify(src, "Ghost Signal active. You are now invisible to radar.", "success")
+        TriggerServerEvent('zh-oasis:server:addXP', 150, 'Ghost Mode Activated')
+        
+        -- Auto-disable after 5 minutes
+        SetTimeout(300000, function()
+            Player(src).state.isGhosted = false
+            exports.qbx_core:Notify(src, "Ghost Signal depleted. Your position is now visible.", "inform")
+        end)
+    end
+end)
+
+-- Syndicate Police Scanner
+RegisterNetEvent('zh-menus:server:usePoliceScanner', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player or player.PlayerData.gang.name == 'none' then return end
+
+    exports.qbx_core:Notify(src, "Police frequency intercepted. Syncing blips to your GPS...", "success")
+    
+    -- Get all police players
+    local policeData = {}
+    local players = exports.qbx_core:GetPlayers()
+    for _, targetSrc in ipairs(players) do
+        local target = exports.qbx_core:GetPlayer(targetSrc)
+        if target and target.PlayerData.job.type == 'leo' then
+            table.insert(policeData, {
+                src = targetSrc,
+                coords = GetEntityCoords(GetPlayerPed(targetSrc))
+            })
+        end
+    end
+
+    TriggerClientEvent('zh-menus:client:syncPoliceBlips', src, policeData)
+    TriggerServerEvent('zh-oasis:server:addXP', 250, 'Police Network Breached')
+end)

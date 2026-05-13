@@ -1,8 +1,8 @@
 :root {
     --bg-dark: #0a0a0a;
     --bg-card: #141414;
-    --accent: #10b981;
-    --accent-glow: rgba(16, 185, 129, 0.3);
+    --accent: #d4af37; /* Oasis Gold */
+    --accent-glow: rgba(212, 175, 55, 0.3);
     --text: #ffffff;
     --text-dim: #9ca3af;
     --danger: #ef4444;
@@ -200,8 +200,29 @@ h1 {
 
 .reward-item.active { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
 .reward-item.locked { opacity: 0.5; filter: grayscale(1); }
+.reward-item.claimed { border-color: var(--text-dim); opacity: 0.3; }
 
 .reward-icon { font-size: 32px; margin: 15px 0; color: var(--accent); }
+
+.claim-badge {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: black;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 20px 10px;
+    border-radius: 4px;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.1); }
+    100% { transform: translateX(-50%) scale(1); }
+}
 .reward-item .lvl {
     position: absolute;
     top: -10px; right: -10px;

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oasis Pocket Inventory</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="inventory-app">
+        <div class="inventory-container">
+            <!-- Left: Clothing/Gear -->
+            <div class="side-panel gear-panel">
+                <div class="panel-header">EQUIPMENT</div>
+                <div class="gear-slot" data-type="mask"><i class="fas fa-mask"></i><span>Mask</span></div>
+                <div class="gear-slot" data-type="hat"><i class="fas fa-hat-cowboy"></i><span>Headwear</span></div>
+                <div class="gear-slot" data-type="glasses"><i class="fas fa-glasses"></i><span>Optics</span></div>
+                <div class="gear-slot" data-type="watch"><i class="fas fa-clock"></i><span>Timepiece</span></div>
+                <div class="gear-slot" data-type="chain"><i class="fas fa-gem"></i><span>Accessory</span></div>
+            </div>
+
+            <!-- Center: Tactical Loadout -->
+            <div class="main-loadout">
+                <div class="loadout-header">TACTICAL LOADOUT</div>
+                
+                <div class="loadout-grid">
+                    <!-- Waist: Guns -->
+                    <div class="section waist-section">
+                        <div class="section-label">WAIST (HOLSTERS)</div>
+                        <div class="slot-container waist-slots">
+                            <div class="inventory-slot waist" data-slot="6"><div class="slot-bg">WAIST_1</div></div>
+                            <div class="inventory-slot waist" data-slot="7"><div class="slot-bg">WAIST_2</div></div>
+                        </div>
+                    </div>
+
+                    <!-- Pockets: Essentials -->
+                    <div class="section pockets-section">
+                        <div class="section-label">POCKETS (ESSENTIALS)</div>
+                        <div class="slot-container pocket-slots" id="pocket-slots">
+                            <!-- JS will inject slots 1-5 here -->
+                        </div>
+                    </div>
+
+                    <!-- Backpack: Bulk Storage -->
+                    <div class="section backpack-section" id="backpack-section">
+                        <div class="section-label">BACKPACK (CARGO)</div>
+                        <div class="slot-container backpack-slots" id="backpack-slots">
+                            <!-- JS will inject slots 8-22 here if active -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hands: Quick Use -->
+                <div class="hands-section">
+                    <div class="section-label">HANDS</div>
+                    <div class="slot-container hand-slots">
+                        <div class="inventory-slot hand" data-slot="1"><div class="slot-bg">LEFT_HAND</div></div>
+                        <div class="inventory-slot hand" data-slot="2"><div class="slot-bg">RIGHT_HAND</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Item Info / Actions -->
+            <div class="side-panel info-panel">
+                <div class="panel-header">ITEM_INTEL</div>
+                <div id="item-info">
+                    <div class="no-item">No item selected.</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-use">USE</button>
+                    <button class="btn btn-give">GIVE</button>
+                    <button class="btn btn-drop">DROP</button>
+                </div>
+                <div class="weight-indicator">
+                    <div class="weight-label">CAPACITY</div>
+                    <div class="weight-bar"><div id="weight-fill"></div></div>
+                    <div class="weight-text"><span id="current-weight">0.0</span> / <span id="max-weight">10.0</span> KG</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

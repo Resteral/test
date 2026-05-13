@@ -15,18 +15,33 @@ function OpenOasisHub()
     
     -- Fetch Stats for NUI
     local player = exports.qbx_core:GetPlayerData()
-    local payload = {
-        name = player.charinfo.firstname .. " " .. player.charinfo.lastname,
-        rep = player.metadata['blackmarket_rep'] or 0,
-        money = player.money['bank'] or 0,
-        turfs = 4 -- Hardcoded for now, would be dynamic
-    }
-    
-    SendNUIMessage({
-        action = "openHub",
-        payload = payload
-    })
+    lib.callback('zh-oasis:server:getXP', false, function(xp, level, vip)
+        lib.callback('zh-oasis:server:getClaimedRewards', false, function(claimed)
+            lib.callback('zh-turfs:server:getUIData', false, function(turfData)
+                local payload = {
+                    name = player.charinfo.firstname .. " " .. player.charinfo.lastname,
+                    rep = xp,
+                    level = level,
+                    vip = vip,
+                    money = player.money['bank'] or 0,
+                    turfs = turfData.stats.turfCount or 0,
+                    claimed = claimed,
+                    turfList = turfData.businesses or {}
+                }
+                
+                SendNUIMessage({
+                    action = "openHub",
+                    payload = payload
+                })
+            end)
+        end)
+    end)
 end
+
+RegisterNUICallback('claimReward', function(data, cb)
+    TriggerServerEvent('zh-oasis:server:claimReward', data.level)
+    cb('ok')
+end)
 
 RegisterNUICallback('close', function(data, cb)
     SetNuiFocus(false, false)

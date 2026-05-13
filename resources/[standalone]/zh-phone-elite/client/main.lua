@@ -72,3 +72,19 @@ end)
 RegisterNUICallback('craftItem', function(data)
     TriggerServerEvent('zh-phone:server:craftItem', data.id)
 end)
+
+-- New Functional Callbacks
+RegisterNUICallback('openBanking', function()
+    TogglePhone() -- Close phone
+    ExecuteCommand('bank') -- Open banking
+end)
+
+RegisterNUICallback('openHousing', function()
+    TogglePhone() -- Close phone
+    TriggerEvent('zh-housing:client:openMenu') -- Custom event for housing
+end)
+
+RegisterNUICallback('setGPS', function(data)
+    SetNewWaypoint(data.x, data.y)
+    exports.qbx_core:Notify("Waypoint set: " .. (data.label or "Location"), "success")
+end)

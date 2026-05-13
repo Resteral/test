@@ -45,17 +45,76 @@ exports.qbx_core:CreateUseableItem('housing_sink', function() StartPlacement(`pr
 exports.qbx_core:CreateUseableItem('housing_bench', function() StartPlacement(`gr_prop_gr_bench_02a`, 'housing_bench') end)
 
 function StartPlacement(model, itemName)
-    local ped = PlayerPedId()
+    local ped = cache.ped
     local coords = GetEntityCoords(ped) + GetEntityForwardVector(ped) * 1.5
     
-    RequestModel(model)
-    while not HasModelLoaded(model) do Wait(1) end
+    lib.requestModel(model)
+    local prop = CreateObject(model, coords.x, coords.y, coords.z, false, false, false)
+    SetEntityCollision(prop, false, false)
+    SetEntityAlpha(prop, 150, false)
+
+    local placing = true
+    lib.showTextUI('[E] Place | [Q/R] Rotate | [Esc] Cancel', {position = 'top-center'})
+
+    while placing do
+        Wait(0)
+        DisableControlAction(0, 24, true) -- Attack
+        DisableControlAction(0, 25, true) -- Aim
+        
+        local hit, _, endCoords, _, _ = ScreenToWorld()
+        if hit then
+            SetEntityCoords(prop, endCoords.x, endCoords.y, endCoords.z)
+        end
+
+        if IsControlPressed(0, 44) then -- Q
+            SetEntityRotation(prop, 0.0, 0.0, GetEntityRotation(prop).z + 2.0)
+        end
+        if IsControlPressed(0, 45) then -- R
+            SetEntityRotation(prop, 0.0, 0.0, GetEntityRotation(prop).z - 2.0)
+        end
+
+        if IsControlJustReleased(0, 38) then -- E
+            placing = false
+            SetEntityCollision(prop, true, true)
+            SetEntityAlpha(prop, 255, false)
+            PlaceObjectOnGroundProperly(prop)
+            FreezeEntityPosition(prop, true)
+            
+            local finalCoords = GetEntityCoords(prop)
+            local finalRot = GetEntityRotation(prop)
+            
+            TriggerServerEvent('zh-housing:server:saveFurniture', model, finalCoords, finalRot)
+            lib.notify({title = 'Furniture Set', type = 'success'})
+        end
+
+        if IsControlJustReleased(0, 177) then -- Esc
+            placing = false
+            DeleteEntity(prop)
+        end
+    end
+    lib.hideTextUI()
+end
+
+function ScreenToWorld()
+    local camCoords = GetGameplayCamCoord()
+    local camRot = GetGameplayCamRot(0)
+    local forward = RotationToDirection(camRot)
+    local target = camCoords + (forward * 10.0)
     
-    local prop = CreateObject(model, coords.x, coords.y, coords.z, true, true, true)
-    PlaceObjectOnGroundProperly(prop)
-    
-    -- In a full system, we would use ox_lib's positioning here.
-    -- For now, we'll finalize the placement.
-    exports.qbx_core:Notify("Furniture placed. Tactical functionality initialized.", "success")
-    TriggerServerEvent('zh-housing:server:saveFurniture', model, GetEntityCoords(prop), GetEntityRotation(prop))
+    local ray = StartShapeTestRay(camCoords.x, camCoords.y, camCoords.z, target.x, target.y, target.z, -1, cache.ped, 0)
+    return GetShapeTestResult(ray)
+end
+
+function RotationToDirection(rotation)
+    local adjustedRotation = vec3(
+        (math.pi / 180) * rotation.x,
+        (math.pi / 180) * rotation.y,
+        (math.pi / 180) * rotation.z
+    )
+    local direction = vec3(
+        -math.sin(adjustedRotation.z) * math.abs(math.cos(adjustedRotation.x)),
+        math.cos(adjustedRotation.z) * math.abs(math.cos(adjustedRotation.x)),
+        math.sin(adjustedRotation.x)
+    )
+    return direction
 end

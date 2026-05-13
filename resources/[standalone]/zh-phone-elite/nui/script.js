@@ -146,6 +146,16 @@ function openApp(app) {
     } else if (app === 'browser') {
         title.innerText = 'Nexus Browser';
         renderBrowser();
+    } else if (app === 'banking') {
+        fetch(`https://${GetParentResourceName()}/openBanking`, { method: 'POST' });
+    } else if (app === 'housing') {
+        fetch(`https://${GetParentResourceName()}/openHousing`, { method: 'POST' });
+    } else if (app === 'contacts') {
+        title.innerText = 'Contacts';
+        renderContacts();
+    } else if (app === 'messages') {
+        title.innerText = 'Messages';
+        renderMessages();
     } else {
         title.innerText = app.charAt(0).toUpperCase() + app.slice(1);
         content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--text-dim)">
@@ -313,7 +323,7 @@ function renderJobs() {
     const jobs = [
         { id: 'unemployed', label: 'Unemployed', icon: 'fa-user-slash', color: 'var(--text-dim)' },
         { id: 'taxi', label: 'Taxi Driver', icon: 'fa-taxi', color: '#f1c40f' },
-        { id: 'garbage', label: 'Sanitation', icon: 'fa-trash', color: '#2ecc71' },
+        { id: 'garbage', label: 'Sanitation (Scavenging)', icon: 'fa-trash', color: '#2ecc71' },
         { id: 'tow', label: 'Towing Service', icon: 'fa-truck-pickup', color: '#e67e22' },
         { id: 'trucker', label: 'Logistics', icon: 'fa-truck', color: '#3498db' }
     ];
@@ -409,7 +419,7 @@ function renderForge() {
             <div class="syndicate-card">
                 <div style="font-weight: 700; margin-bottom: 5px;">${r.label}</div>
                 <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 12px;">Requires: ${r.cost}</div>
-                <button class="btn-action" onclick="craftItem('${r.id}')">Start Forge</button>
+                <div style="background: rgba(255,255,255,0.05); padding: 5px; border-radius: 4px; font-size: 9px; text-align: center; color: var(--accent);">USE PHYSICAL WORKBENCH</div>
             </div>
         `).join('')}
     `;
@@ -750,7 +760,8 @@ function getBrowserPage(url) {
                 <div style="font-size: 11px; opacity: 0.7;">
                     • Press [K] for Main Hub<br>
                     • Use Hacking Laptop at Digital Den<br>
-                    • Visit Black Market for high-tier USBs
+                    • Visit Black Market for high-tier USBs<br>
+                    • <span style="color: var(--accent);">SCAVENGING:</span> Search city bins while on Garbage Shift to find rare mechanic parts.
                 </div>
             </div>
         `;
@@ -776,3 +787,51 @@ function getBrowserPage(url) {
 }
 
 document.onkeydown = (e) => { if (e.key === 'Escape') closeApp(); };
+
+function renderContacts() {
+    const content = document.getElementById('app-content');
+    content.innerHTML = `
+        <div class="browser-url-bar" style="margin-bottom: 15px;">
+            <i class="fas fa-search" style="font-size: 10px; color: var(--text-dim); margin-right: 10px;"></i>
+            <input type="text" id="contact-search" placeholder="Search contacts..." onkeyup="searchContacts()">
+        </div>
+        <div id="contacts-list" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="syndicate-card" style="display: flex; align-items: center; gap: 15px;">
+                <div style="width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: black;">G</div>
+                <div>
+                    <div style="font-weight: 700;">The Ghost</div>
+                    <div style="font-size: 10px; color: var(--text-dim);">ENCRYPTED_SIGNAL</div>
+                </div>
+            </div>
+            <div class="syndicate-card" style="display: flex; align-items: center; gap: 15px;">
+                <div style="width: 35px; height: 35px; background: #34c759; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: black;">D</div>
+                <div>
+                    <div style="font-weight: 700;">Downtown Cab Co</div>
+                    <div style="font-size: 10px; color: var(--text-dim);">555-0100</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderMessages() {
+    const content = document.getElementById('app-content');
+    content.innerHTML = `
+        <div id="messages-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="syndicate-card" style="border-left: 3px solid var(--accent);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="font-weight: 800; color: var(--accent);">The Ghost</span>
+                    <span style="font-size: 9px; color: var(--text-dim);">14:02</span>
+                </div>
+                <p style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Meet me at the boneyard. Bring the hardware.</p>
+            </div>
+            <div class="syndicate-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="font-weight: 800;">Maze Bank</span>
+                    <span style="font-size: 9px; color: var(--text-dim);">Yesterday</span>
+                </div>
+                <p style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Your daily transaction report is available.</p>
+            </div>
+        </div>
+    `;
+}
