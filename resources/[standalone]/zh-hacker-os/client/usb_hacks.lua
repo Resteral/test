@@ -209,28 +209,8 @@ function ExecuteHack(progId, prog, usbItem)
             TriggerServerEvent('zh-hacker:server:plantGPSTracker', VehToNet(nearVeh))
         end)
 
--- ATM Target Integration
-local atmModels = { `prop_atm_01`, `prop_atm_02`, `prop_atm_03`, `prop_ind_atm_01` }
-exports.ox_target:addModel(atmModels, {
-    {
-        label = "Execute ATM Override",
-        icon = "fas fa-microchip",
-        onSelect = function()
-            OpenExecuteMenu(getPlayerUSB())
-        end,
-        canInteract = function(entity)
-            local dist = #(GetEntityCoords(PlayerPedId()) - GetEntityCoords(entity))
-            return getPlayerUSB() ~= nil and dist <= GetHackingRange()
-        end
-    }
-})
-
-function ExecuteHack(progId, prog, usbItem)
-    local ped = PlayerPedId()
-    local hRange = GetHackingRange()
-
-    if progId == 'ALARM_KILL' then
-        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), hRange, 0, 71)
+    elseif progId == 'ALARM_KILL' then
+        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), GetHackingRange(), 0, 71)
         if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby or signal too weak.", "error") return end
         DoUSBAction(usbItem, progId, prog, function()
             SetVehicleAlarm(nearVeh, false)
@@ -238,13 +218,12 @@ function ExecuteHack(progId, prog, usbItem)
         end)
 
     elseif progId == 'ECU_UNLOCK' then
-        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), hRange, 0, 71)
+        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), GetHackingRange(), 0, 71)
         if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby or signal too weak.", "error") return end
         DoUSBAction(usbItem, progId, prog, function()
             SetVehicleDoorsLocked(nearVeh, 1)
             exports.qbx_core:Notify("ECU bypassed. Vehicle unlocked.", "success")
         end)
-
 
     elseif progId == 'DOOR_BYPASS' then
         DoUSBAction(usbItem, progId, prog, function()

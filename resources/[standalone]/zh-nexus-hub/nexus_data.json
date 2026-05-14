@@ -1,0 +1,38 @@
+{
+    "houses": [],
+    "operatives": [
+        {
+            "coords": {
+                "x": 723.0999755859375,
+                "y": -1088.800048828125,
+                "z": 21.20000076293945,
+                "w": 180.0
+            },
+            "shop": "elite",
+            "name": "The Ghost",
+            "type": "s_m_m_blackops_01"
+        },
+        {
+            "coords": {
+                "x": 1205.5,
+                "y": -3115.10009765625,
+                "z": 4.5,
+                "w": 90.0
+            },
+            "shop": "hacker",
+            "name": "The Architect",
+            "type": "u_m_y_zombie_01"
+        },
+        {
+            "coords": {
+                "x": -1150.0,
+                "y": -1525.5,
+                "z": 3.40000009536743,
+                "w": 0.0
+            },
+            "shop": "fencer",
+            "name": "The Broker",
+            "type": "s_m_y_armoured_01"
+        }
+    ]
+}

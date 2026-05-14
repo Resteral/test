@@ -53,6 +53,9 @@ CreateThread(function()
                 end)
             end
         end
+        Wait(sleep)
+    end
+end)
 
 RegisterCommand('hud_settings', function()
     SetNuiFocus(true, true)

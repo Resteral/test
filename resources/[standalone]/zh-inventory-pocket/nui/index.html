@@ -3,179 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oasis Pocket Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div id="inventory-app">
-        <!-- Tactical Overlays -->
-        <div class="ui-scanlines"></div>
-        <div class="data-stream left"></div>
-        <div class="data-stream right"></div>
-
         <div class="inventory-container">
-            <!-- Left: Physiology & Radar -->
-            <div class="side-panel left">
+            <div class="side-panel">
                 <div class="branding-section">
-                    <img src="syndicate_logo.png" class="syndicate-logo" id="main-logo">
-                    <div class="branding-text">
-                        <span class="brand-main">OASIS</span>
-                        <span class="brand-sub">TACTICAL_NETWORK // OP-01</span>
+                    <h1>POCKET</h1>
+                    <p>BIOMETRIC_GRID_v4.0</p>
+                </div>
+
+                <div class="vitals-grid">
+                    <div class="stat-module" id="health">
+                        <div class="stat-header">
+                            <span class="stat-label">VITAL_SIGN_STABILITY</span>
+                            <span class="stat-value" id="health-value">100%</span>
+                        </div>
+                        <div class="stat-bar"><div class="bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="stat-module" id="armor">
+                        <div class="stat-header">
+                            <span class="stat-label">BALLISTIC_INTEGRITY</span>
+                            <span class="stat-value" id="armor-value">0%</span>
+                        </div>
+                        <div class="stat-bar"><div class="bar-fill" style="width: 0%;"></div></div>
+                    </div>
+                    <div class="stat-module" id="stamina">
+                        <div class="stat-header">
+                            <span class="stat-label">NEURAL_STAMINA</span>
+                            <span class="stat-value" id="stamina-value">100%</span>
+                        </div>
+                        <div class="stat-bar"><div class="bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="stat-module" id="weight">
+                        <div class="stat-header">
+                            <span class="stat-label">LOADOUT_BURDEN (KG)</span>
+                            <span class="stat-value" id="weight-value">0.0 / 15.0</span>
+                        </div>
+                        <div class="stat-bar"><div class="bar-fill" style="width: 0%;"></div></div>
                     </div>
                 </div>
 
-                <div class="panel-header">PHYSIOLOGY_MONITOR</div>
-                <div class="status-panel">
-                    <div class="stat-item">
-                        <div class="stat-info"><span>HEALTH</span><span id="val-health">100%</span></div>
-                        <div class="stat-bar health"><div class="fill" id="status-health" style="width: 100%;"></div></div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-info"><span>ARMOR</span><span id="val-armor">50%</span></div>
-                        <div class="stat-bar armor"><div class="fill" id="status-armor" style="width: 50%;"></div></div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-info"><span>HUNGER</span><span id="val-hunger">80%</span></div>
-                        <div class="stat-bar hunger"><div class="fill" id="status-hunger" style="width: 80%;"></div></div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-info"><span>THIRST</span><span id="val-thirst">70%</span></div>
-                        <div class="stat-bar thirst"><div class="fill" id="status-thirst" style="width: 70%;"></div></div>
-                    </div>
-                </div>
-
-                <div class="panel-header" style="margin-top: 30px;">OPERATIVE_GPS</div>
-                <div class="minimap-container">
-                    <div class="gps-map" id="gps-map">
-                        <!-- Map image or canvas goes here -->
-                        <div class="minimap-player-dot"></div>
-                    </div>
-                    <div class="radar-coords">
-                        <span id="radar-pos">0.0, 0.0</span>
-                        <span id="radar-zone">SCANNING...</span>
-                    </div>
+                <div style="flex: 1;"></div>
+                
+                <div style="background: rgba(255,255,255,0.03); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 10px; font-weight: 900; opacity: 0.4; letter-spacing: 2px;">SECURE_FINANCE</div>
+                    <div id="rc-balance" style="font-size: 24px; font-weight: 900; color: var(--accent); margin-top: 5px;">0.0 RC</div>
                 </div>
             </div>
 
-            <!-- Center: Operative Equipment -->
-            <div class="main-loadout">
-                <div class="loadout-header">OPERATIVE_EQUIPMENT</div>
-                
-                <div class="equipment-layout">
-                    <div class="equipment-column">
-                        <div class="inventory-slot equip-item" data-type="hat"><div class="slot-bg">HEAD</div></div>
-                        <div class="inventory-slot equip-item" data-type="mask"><div class="slot-bg">FACE</div></div>
-                        <div class="inventory-slot equip-item" data-type="top"><div class="slot-bg">BODY</div></div>
-                        <div class="inventory-slot equip-item" data-type="waist"><div class="slot-bg">WAIST</div></div>
-                    </div>
-                    
-                    <div class="character-preview-center">
-                        <!-- Hand Slots Overlay -->
-                        <div class="inventory-slot equip-item hand-left" data-type="lhand" style="position: absolute; left: 0; bottom: 20%;"><div class="slot-bg">L_HAND</div></div>
-                        <div class="inventory-slot equip-item hand-right" data-type="rhand" style="position: absolute; right: 0; bottom: 20%;"><div class="slot-bg">R_HAND</div></div>
-
-                        <div class="backpack-access-btn" id="backpack-toggle">
-                            <i class="fas fa-box"></i>
-                            <span>OPEN_BACKPACK</span>
-                        </div>
-                    </div>
-
-                    <div class="equipment-column">
-                        <div class="inventory-slot equip-item" data-type="pants"><div class="slot-bg">LEGS</div></div>
-                        <div class="inventory-slot equip-item" data-type="shoes"><div class="slot-bg">FEET</div></div>
-                        <div class="inventory-slot equip-item" data-type="chain"><div class="slot-bg">NECK</div></div>
-                        <div class="inventory-slot equip-item" data-type="holster"><div class="slot-bg">SLING</div></div>
-                    </div>
-                </div>
-
-                <div class="backpack-sub-inventory" id="backpack-grid">
-                    <div class="panel-header">BACKPACK_STORAGE</div>
-                    <div class="slots-grid backpack-slots-container" id="backpack-slots">
-                        <!-- JS injected slots -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right: Pockets & Wallet -->
-            <div class="side-panel info-panel">
-                <div class="panel-header">BALLISTIC_METRICS</div>
-                <div class="weapon-stats-panel" id="weapon-stats">
-                    <div class="no-weapon-overlay">NO_ACTIVE_ARMAMENT</div>
-                    <div class="stat-row">
-                        <span class="label">MUZZLE_VELOCITY</span>
-                        <div class="stat-meter"><div class="fill" id="stat-damage" style="width: 0%;"></div></div>
-                    </div>
-                    <div class="stat-row">
-                        <span class="label">CYCLIC_RATE</span>
-                        <div class="stat-meter"><div class="fill" id="stat-rate" style="width: 0%;"></div></div>
-                    </div>
-                    <div class="stat-row">
-                        <span class="label">PRECISION_MOA</span>
-                        <div class="stat-meter"><div class="fill" id="stat-accuracy" style="width: 0%;"></div></div>
-                    </div>
-                </div>
-
-                <div class="panel-header" style="margin-top: 20px;">TACTICAL_WALLET</div>
-                <div class="wallet-container">
-                    <div class="wallet-slot">
-                        <i class="fas fa-money-bill-wave"></i>
-                        <div class="wallet-info">
-                            <span class="label">CASH</span>
-                            <span class="value" id="wallet-cash">$0</span>
-                        </div>
-                    </div>
-                    <div class="wallet-slot">
-                        <i class="fas fa-credit-card"></i>
-                        <div class="wallet-info">
-                            <span class="label">CRYPTO</span>
-                            <span class="value gold" id="wallet-crypto">0.0 RC</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="panel-header">POCKET_GRID</div>
-                <div class="pocket-slots-grid" id="pocket-slots">
-                    <!-- JS injected slots -->
-                </div>
-
-                <div class="panel-header" style="margin-top: 20px;">ITEM_INTEL</div>
-                <div id="item-info" class="item-intelligence-panel">
-                    <p style="opacity: 0.5; font-size: 11px; letter-spacing: 1px;">SELECT_ASSET_FOR_INTEL</p>
-                </div>
-
-                <div class="action-buttons">
-                    <button class="btn btn-use">USE</button>
-                    <button class="btn btn-give">GIVE</button>
-                    <button class="btn btn-drop">DISCARD</button>
-                </div>
-                
-                <div class="weight-indicator">
-                    <div class="weight-label">CAPACITY_THRESHOLD</div>
-                    <div class="weight-bar"><div id="weight-fill"></div></div>
-                    <div class="weight-text"><span id="current-weight">0.0</span> / <span id="max-weight">15.0</span> KG</div>
-                </div>
+            <div class="pocket-grid" id="inventory-slots">
+                <!-- 16 Slots for a 4x4 Grid -->
             </div>
         </div>
-    </div>
 
-    <!-- ID Card Overlay -->
-    <div id="id-card-overlay">
-        <div class="id-card">
-            <div class="id-header">OPERATIVE_IDENTIFICATION</div>
-            <div class="id-body">
-                <div class="id-photo"><i class="fas fa-user-secret"></i></div>
-                <div class="id-info">
-                    <div class="id-row"><span class="label">NAME</span><span id="id-name">JOHN DOE</span></div>
-                    <div class="id-row"><span class="label">DOB</span><span id="id-dob">1990-01-01</span></div>
-                    <div class="id-row"><span class="label">SEX</span><span id="id-gender">M</span></div>
-                    <div class="id-row"><span class="label">UNIT</span><span id="id-job">OPERATIVE</span></div>
-                </div>
-            </div>
-            <div class="id-footer">OASIS_TACTICAL_NETWORK // AUTH_VERIFIED</div>
+        <div id="item-actions" style="display: none;">
+            <button class="action-btn" id="use-btn">USE_ITEM</button>
+            <button class="action-btn" id="drop-btn" style="color: #ff3b30;">PURGE_ASSET</button>
+            <button class="action-btn" id="give-btn">SIGNAL_TRANSFER</button>
         </div>
     </div>
-
     <script src="script.js"></script>
 </body>
 </html>

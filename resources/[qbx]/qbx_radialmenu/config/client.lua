@@ -6,9 +6,9 @@ return {
 
     menuItems = {
         {
-            id = 'citizen',
-            icon = 'user',
-            label = 'Citizen',
+            id = 'operative',
+            icon = 'user-ninja',
+            label = 'Operative Actions',
             items = {
                 {
                     id = 'givenum',
@@ -80,10 +80,22 @@ return {
             },
         },
         {
-            id = 'general',
-            icon = 'rectangle-list',
-            label = 'General',
+            id = 'field_support',
+            icon = 'briefcase',
+            label = 'Field Support',
             items = {
+                {
+                    id = 'oasis_hub',
+                    icon = 'server',
+                    label = 'Oasis Dashboard',
+                    command = 'oasis'
+                },
+                {
+                    id = 'elite_store',
+                    icon = 'store',
+                    label = 'Elite Store',
+                    command = 'elite_store'
+                },
                 {
                     id = 'clothesMenu',
                     icon = 'shirt',

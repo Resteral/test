@@ -24,8 +24,9 @@ function TogglePhone(theme)
     end
 end
 
-RegisterNUICallback('installApp', function(data)
+RegisterNUICallback('installApp', function(data, cb)
     TriggerServerEvent('zh-phone:server:installApp', data.id)
+    cb('ok')
 end)
 
 -- Item Exports for Colored Phones
@@ -63,36 +64,52 @@ RegisterNUICallback('getSyndicateData', function()
     end)
 end)
 
-RegisterNUICallback('collectBusiness', function(data)
+RegisterNUICallback('triggerNexus', function(data, cb)
+    ExecuteCommand('nexus')
+    cb('ok')
+end)
+
+RegisterNUICallback('requestDrone', function(data, cb)
+    TriggerServerEvent('zh-drone:server:requestDelivery', data.type)
+    cb({ success = true })
+end)
+
+RegisterNUICallback('collectBusiness', function(data, cb)
     TriggerServerEvent('zh-turfs:server:collectBusinessCash', data.id)
     SetTimeout(500, function()
         lib.callback('zh-turfs:server:getUIData', false, function(newData)
             SendNUIMessage({ action = 'updateSyndicate', payload = newData })
+            cb('ok')
         end)
     end)
 end)
 
-RegisterNUICallback('setJob', function(data)
+RegisterNUICallback('setJob', function(data, cb)
     TriggerServerEvent('zh-phone:server:setJob', data.id)
+    cb('ok')
 end)
 
-RegisterNUICallback('craftItem', function(data)
+RegisterNUICallback('craftItem', function(data, cb)
     TriggerServerEvent('zh-phone:server:craftItem', data.id)
+    cb('ok')
 end)
 
-RegisterNUICallback('purchaseSoftware', function(data)
+RegisterNUICallback('purchaseSoftware', function(data, cb)
     TriggerServerEvent('zh-phone:server:purchaseSoftware', data.id, data.price)
+    cb('ok')
 end)
 
 -- New Functional Callbacks
-RegisterNUICallback('openBanking', function()
+RegisterNUICallback('openBanking', function(data, cb)
     TogglePhone()
     ExecuteCommand('bank')
+    cb('ok')
 end)
 
-RegisterNUICallback('openHousing', function()
+RegisterNUICallback('openHousing', function(data, cb)
     TogglePhone()
     TriggerEvent('zh-housing:client:openMenu')
+    cb('ok')
 end)
 
 RegisterNUICallback('spawnHouse', function(data, cb)
@@ -134,12 +151,13 @@ RegisterNUICallback('getGroups', function(data, cb)
     })
 end)
 
-RegisterNUICallback('setGPS', function(data)
+RegisterNUICallback('setGPS', function(data, cb)
     local x, y = tonumber(data.x), tonumber(data.y)
     if x and y then
         SetNewWaypoint(x, y)
         exports.qbx_core:Notify("Waypoint set: " .. (data.label or "Location"), "success")
     end
+    cb('ok')
 end)
 
 RegisterNUICallback('getQuests', function(data, cb)
@@ -149,19 +167,21 @@ RegisterNUICallback('getQuests', function(data, cb)
     end)
 end)
 
-RegisterNUICallback('programUSB', function(data)
+RegisterNUICallback('programUSB', function(data, cb)
     local softwareId = data.id
     local count = exports.ox_inventory:Search('count', 'security_usb')
     
     if count <= 0 then
-        return lib.notify({title = 'Hardware Missing', description = 'A blank Security USB is required for programming.', type = 'error'})
+        lib.notify({title = 'Hardware Missing', description = 'A blank Security USB is required for programming.', type = 'error'})
+        return cb('error')
     end
 
     -- Check if player has software license (metadata)
     local playerData = exports.qbx_core:GetPlayerData()
     local playerSoftware = (playerData and playerData.metadata and playerData.metadata['zh_software']) or {}
     if not playerSoftware[softwareId] then
-        return lib.notify({title = 'Licensing Error', description = 'You do not own a license for this protocol.', type = 'error'})
+        lib.notify({title = 'Licensing Error', description = 'You do not own a license for this protocol.', type = 'error'})
+        return cb('error')
     end
 
     if lib.progressBar({
@@ -173,6 +193,9 @@ RegisterNUICallback('programUSB', function(data)
         anim = { dict = 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', clip = 'machinic_loop_mechandplayer' }
     }) then
         TriggerServerEvent('zh-phone:server:flashUSB', softwareId)
+        cb('ok')
+    else
+        cb('cancel')
     end
 end)
 
@@ -234,4 +257,28 @@ end)
 RegisterNUICallback('buyHousing', function(data, cb)
     TriggerServerEvent('zh-housing:server:buyViaPhone', data.id)
     cb('ok')
+end)
+
+-- Tactical Callbacks
+RegisterNUICallback('getGridData', function(data, cb)
+    local gridData = lib.callback.await('zh-phone:server:getGridData', false)
+    cb(gridData)
+end)
+
+RegisterNUICallback('getScanData', function(data, cb)
+    local scanData = lib.callback.await('zh-phone:server:getScanData', false)
+    cb(scanData)
+end)
+
+RegisterNUICallback('requestCrate', function(data, cb)
+    TriggerServerEvent('zh-phone:server:requestCrate')
+    cb({success = true})
+end)
+
+RegisterNetEvent('zh-phone:client:showNotification', function(title, msg)
+    SendNUIMessage({
+        action = 'showNotification',
+        title = title,
+        msg = msg
+    })
 end)

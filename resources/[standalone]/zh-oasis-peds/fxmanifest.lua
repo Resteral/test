@@ -4,7 +4,10 @@ game 'gta5'
 description 'Oasis Tactical Peds & Merchants'
 author 'Antigravity'
 
-client_script 'client.lua'
+client_scripts {
+    '@ox_lib/init.lua',
+    'client.lua'
+}
 
 dependencies {
     'ox_lib',

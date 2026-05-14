@@ -3,23 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <title>Oasis HUD</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="theme-standard layout-standard">
     <div id="hud-container">
-        <!-- Localized Minimap Survival Bars (Overlays Default Health/Armor) -->
-        <div class="minimap-overlay">
-            <div class="survival-bar" id="hunger"><div class="bar-fill"></div></div>
-            <div class="survival-bar" id="thirst"><div class="bar-fill"></div></div>
+        <!-- The Tactical Trio (Above Radar) -->
+        <div class="biometric-grid">
+            <div class="stat-module" id="health">
+                <div class="module-icon"><i class="fas fa-heart"></i></div>
+                <div class="module-bar-container">
+                    <div class="module-bar"><div class="bar-fill"></div></div>
+                    <span class="stat-value" id="health-text">100</span>
+                </div>
+            </div>
+            <div class="stat-module" id="armor">
+                <div class="module-icon"><i class="fas fa-shield-halved"></i></div>
+                <div class="module-bar-container">
+                    <div class="module-bar"><div class="bar-fill"></div></div>
+                    <span class="stat-value" id="armor-text">0</span>
+                </div>
+            </div>
+            <div class="stat-module" id="stamina">
+                <div class="module-icon"><i class="fas fa-bolt"></i></div>
+                <div class="module-bar-container">
+                    <div class="module-bar"><div class="bar-fill"></div></div>
+                    <span class="stat-value" id="stamina-text">100</span>
+                </div>
+            </div>
         </div>
 
-        <!-- Location & Postal -->
+        <!-- The Survival Duo (Under Radar) -->
+        <div class="radar-stats">
+            <div class="radar-row">
+                <div class="radar-icon"><i class="fas fa-utensils"></i></div>
+                <div class="radar-bar" id="hunger"><div class="bar-fill"></div></div>
+            </div>
+            <div class="radar-row">
+                <div class="radar-icon"><i class="fas fa-droplet"></i></div>
+                <div class="radar-bar" id="thirst"><div class="bar-fill"></div></div>
+            </div>
+        </div>
+
+        <!-- Location Telemetry (Bottom Right) -->
         <div id="location-info">
-            <div id="postal-badge">POSTAL: <span id="postal-text">8001</span></div>
-            <div id="street-name">DEL PERRO BOULEVARD</div>
-            <div id="zone-name">MORNINGWOOD</div>
+            <div id="postal-badge">8014</div>
+            <div id="street-name">CALAIS AVENUE</div>
+            <div id="zone-name">LITTLE SEOUL</div>
         </div>
     </div>
     <script src="script.js"></script>

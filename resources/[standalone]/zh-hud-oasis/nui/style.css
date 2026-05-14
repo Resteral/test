@@ -1,158 +1,165 @@
 :root {
-    --oasis-gold: #D4AF37;
-    --oasis-blue: #00CCFF;
-    --oasis-bg: rgba(0, 0, 0, 0);
-    --oasis-border: rgba(212, 175, 55, 0);
+    --accent: #ffcc00;
+    --accent-glow: rgba(255, 204, 0, 0.4);
+    --transition: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
     box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-}
-
-body {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
+    margin: 0; padding: 0;
     font-family: 'Outfit', sans-serif;
-    color: white;
-    background: transparent !important;
-    background-color: rgba(0, 0, 0, 0) !important;
-    pointer-events: none;
+    user-select: none;
 }
 
-#hud-container {
-    position: absolute;
-    bottom: 30px;
-    left: 30px;
+body { background: transparent; overflow: hidden; }
+
+#hud-container { width: 100vw; height: 100vh; position: relative; }
+
+/* The Tactical Trio (Above Radar) */
+.biometric-grid {
+    position: fixed;
+    bottom: 22px;
+    left: 3.2vw;
     display: flex;
     flex-direction: column;
-    gap: 15px;
-    pointer-events: none;
-    background: none !important;
+    gap: 5px;
+    width: 14.2vw; 
+    margin-bottom: 140px; /* Perfectly aligned above minimap */
+    transition: all 0.5s var(--transition);
 }
 
-/* Minimap Survival Overlays */
-.minimap-overlay {
-    position: absolute;
-    bottom: 1.2vh; /* Aligned with bottom of radar */
-    left: 1.5vw;
-    width: 14.2vw; /* Width of standard radar */
-    height: 10px;
+.stat-module {
     display: flex;
-    gap: 2px;
-    z-index: 10;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 3px 10px;
+    border-radius: 4px;
+    backdrop-filter: blur(8px);
 }
 
-.survival-bar {
+.module-bar-container {
     flex: 1;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    position: relative;
-    overflow: hidden;
-}
-
-.status-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    pointer-events: none;
 }
 
-.icon {
-    width: 22px;
-    height: 22px;
+.module-icon {
+    width: 14px;
+    font-size: 11px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    font-size: 14px;
-    color: var(--oasis-blue);
-    text-shadow: 0 0 10px var(--oasis-blue);
+    color: white;
 }
 
-.bar-bg {
-    width: 160px;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
+.module-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .bar-fill {
     height: 100%;
     width: 100%;
-    background: var(--oasis-blue);
-    box-shadow: 0 0 15px var(--oasis-blue);
-    transition: width 0.5s ease-out;
+    transition: width 0.6s var(--transition);
 }
 
-/* Status Specific Colors */
-#health .icon { color: #ff3e3e; text-shadow: 0 0 10px #ff3e3e; }
-#health .bar-fill { background: #ff3e3e; box-shadow: 0 0 15px #ff3e3e; }
+.stat-value {
+    font-size: 9px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.7);
+    width: 25px;
+    text-align: right;
+}
 
-#armor .icon { color: #00e5ff; text-shadow: 0 0 10px #00e5ff; }
-#armor .bar-fill { background: #00e5ff; box-shadow: 0 0 15px #00e5ff; }
+/* The Survival Duo (Under Radar) */
+.radar-stats {
+    position: fixed;
+    bottom: 22px; 
+    left: 3.2vw;
+    width: 14.2vw; 
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 3px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 4px;
+    backdrop-filter: blur(8px);
+}
 
-#stamina .icon { color: #ffeb3b; text-shadow: 0 0 10px #ffeb3b; }
-#stamina .bar-fill { background: #ffeb3b; box-shadow: 0 0 15px #ffeb3b; }
+.radar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
 
-#stress .icon { color: #b2ff59; text-shadow: 0 0 10px #b2ff59; }
-#stress .bar-fill { background: #b2ff59; box-shadow: 0 0 15px #b2ff59; }
+.radar-icon {
+    font-size: 9px;
+    width: 12px;
+    display: flex;
+    justify-content: center;
+    color: white;
+    opacity: 0.8;
+}
 
-#hunger .icon { color: #ff9800; text-shadow: 0 0 10px #ff9800; }
-#hunger .bar-fill { background: #ff9800; box-shadow: 0 0 15px #ff9800; }
+.radar-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 1px;
+    overflow: hidden;
+}
 
-#thirst .icon { color: #00bcd4; text-shadow: 0 0 10px #00bcd4; }
-#thirst .bar-fill { background: #00bcd4; box-shadow: 0 0 15px #00bcd4; }
+/* Biometric Signatures */
+#health .module-icon { color: #ff3b30; }
+#health .bar-fill { background: #ff3b30; box-shadow: 0 0 10px rgba(255, 59, 48, 0.3); }
 
+#armor .module-icon { color: #007aff; }
+#armor .bar-fill { background: #007aff; box-shadow: 0 0 10px rgba(0, 122, 255, 0.3); }
+
+#stamina .module-icon { color: #ffcc00; }
+#stamina .bar-fill { background: #ffcc00; box-shadow: 0 0 10px rgba(255, 204, 0, 0.3); }
+
+#hunger .radar-icon { color: #2ecc71; }
+#hunger .bar-fill { background: #2ecc71; }
+
+#thirst .radar-icon { color: #3498db; }
+#thirst .bar-fill { background: #3498db; }
+
+/* Location Telemetry (Bottom Right) */
 #location-info {
-    margin-left: 5px;
-    pointer-events: none;
+    position: fixed;
+    bottom: 30px;
+    right: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
 }
 
 #postal-badge {
-    background: var(--oasis-gold);
+    background: var(--accent);
     color: black;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
-    padding: 4px 12px;
+    padding: 2px 12px;
     border-radius: 4px;
-    display: inline-block;
-    margin-bottom: 8px;
-    box-shadow: 0 0 15px var(--oasis-gold);
 }
 
 #street-name {
     font-size: 18px;
     font-weight: 900;
-    letter-spacing: 1px;
     color: white;
     text-transform: uppercase;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 #zone-name {
-    font-size: 11px;
-    font-weight: 500;
-    opacity: 0.8;
-    letter-spacing: 3px;
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 4px;
     text-transform: uppercase;
-    color: var(--oasis-gold);
 }
-
-/* Layouts */
-.layout-minimal .bar-bg { display: none; }
-.layout-minimal .status-item { gap: 0; }
-.layout-minimal .icon { width: 30px; height: 30px; font-size: 18px; }
-
-.layout-tactical .status-stack { display: none; } /* Bars moved to crosshair */
-
-/* Theme Overrides */
-.theme-crimson { --oasis-gold: #ff1744; --oasis-blue: #ff1744; }
-.theme-emerald { --oasis-gold: #00e676; --oasis-blue: #00e676; }
-.theme-azure   { --oasis-gold: #2979ff; --oasis-blue: #2979ff; }
-.theme-standard { --oasis-gold: #D4AF37; --oasis-blue: #00CCFF; }

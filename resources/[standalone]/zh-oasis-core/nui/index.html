@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oasis Unified Core</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-standard layout-standard">
+    <div id="oasis-core-container">
+        
+        <!-- OASIS_BIOMETRIC_HUD (Legal/Standard) -->
+        <div id="oasis-hud">
+            <div class="biometric-grid">
+                <div class="stat-module" id="health">
+                    <div class="module-icon"><i class="fas fa-heart"></i></div>
+                    <div class="module-bar-container">
+                        <div class="module-bar"><div class="bar-fill"></div></div>
+                        <span class="stat-value" id="health-text">100</span>
+                    </div>
+                </div>
+                <div class="stat-module" id="armor">
+                    <div class="module-icon"><i class="fas fa-shield-halved"></i></div>
+                    <div class="module-bar-container">
+                        <div class="module-bar"><div class="bar-fill"></div></div>
+                        <span class="stat-value" id="armor-text">0</span>
+                    </div>
+                </div>
+                <div class="stat-module" id="stamina">
+                    <div class="module-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="module-bar-container">
+                        <div class="module-bar"><div class="bar-fill"></div></div>
+                        <span class="stat-value" id="stamina-text">100</span>
+                    </div>
+                </div>
+            </div>
+            <div class="radar-stats">
+                <div class="radar-row" id="hunger">
+                    <div class="radar-icon"><i class="fas fa-utensils"></i></div>
+                    <div class="radar-bar"><div class="bar-fill"></div></div>
+                </div>
+                <div class="radar-row" id="thirst">
+                    <div class="radar-icon"><i class="fas fa-droplet"></i></div>
+                    <div class="radar-bar"><div class="bar-fill"></div></div>
+                </div>
+            </div>
+            <div id="location-info">
+                <div id="postal-badge">8014</div>
+                <div id="street-name">CALAIS AVENUE</div>
+                <div id="zone-name">LITTLE SEOUL</div>
+            </div>
+        </div>
+
+        <!-- RANSOM_POCKET_INVENTORY (Criminal/Tactical) -->
+        <div id="ransom-inventory" class="ui-layer">
+            <div class="inventory-header">
+                <div class="branding">
+                    <span class="brand-ransom">RANSOM</span>
+                    <span class="brand-suffix">_INVENTORY_v2.5</span>
+                </div>
+                <div class="weight-meter">
+                    <div class="weight-text">CAPACITY: <span id="weight-current">0.0</span> / <span id="weight-max">15.0</span> KG</div>
+                    <div class="weight-bar"><div id="weight-fill"></div></div>
+                </div>
+            </div>
+            <div id="inventory-grid" class="grid-4x4">
+                <!-- 16 Slots Injected Here -->
+            </div>
+            <div class="inventory-footer">
+                <div class="rc-display">
+                    <span class="label">SECURE_CREDITS:</span>
+                    <span id="rc-balance">0 RC</span>
+                </div>
+                <div class="status-manifest">
+                    <div class="mini-stat"><i class="fas fa-heart"></i> <span id="inv-health">100</span></div>
+                    <div class="mini-stat"><i class="fas fa-shield"></i> <span id="inv-armor">0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RANSOM_ELITE_OS (Criminal/Phone) -->
+        <div id="ransom-phone" class="ui-layer">
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <div id="phone-home">
+                        <div class="status-bar">
+                            <span id="phone-time">16:00</span>
+                            <div class="status-icons">
+                                <i class="fas fa-signal"></i>
+                                <i class="fas fa-wifi"></i>
+                                <i class="fas fa-battery-three-quarters"></i>
+                            </div>
+                        </div>
+                        <div class="app-grid" id="main-app-grid"></div>
+                        <div class="phone-dock" id="dock-app-grid"></div>
+                    </div>
+                    <div id="phone-app-container">
+                        <div class="app-header">
+                            <button class="back-btn" onclick="closePhoneApp()"><i class="fas fa-chevron-left"></i></button>
+                            <span id="active-app-name">APP_NAME</span>
+                            <div style="width: 20px;"></div>
+                        </div>
+                        <div id="app-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OASIS_BANKING (Legal/Finance) -->
+        <div id="oasis-banking" class="ui-layer">
+            <div class="bank-terminal">
+                <div class="terminal-header">
+                    <i class="fas fa-building-columns"></i>
+                    <span>OASIS_SECURE_BANKING</span>
+                </div>
+                <div class="balance-cards">
+                    <div class="card bank">
+                        <label>SAVINGS_BALANCE</label>
+                        <span id="bank-usd">$0,000</span>
+                    </div>
+                    <div class="card cash">
+                        <label>LIQUID_CASH</label>
+                        <span id="bank-cash">$0,000</span>
+                    </div>
+                </div>
+                <div class="transaction-grid">
+                    <button class="bank-btn">DEPOSIT</button>
+                    <button class="bank-btn">WITHDRAW</button>
+                    <button class="bank-btn">TRANSFER</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OASIS_MDT (Legal/Police Tablet) -->
+        <div id="oasis-mdt" class="ui-layer">
+            <div class="mdt-container">
+                <div class="mdt-sidebar">
+                    <div class="mdt-logo"><i class="fas fa-building-shield"></i> OASIS</div>
+                    <nav>
+                        <div class="nav-item active"><i class="fas fa-users"></i> OPERATIVES</div>
+                        <div class="nav-item"><i class="fas fa-file-invoice"></i> ARREST_LOGS</div>
+                        <div class="nav-item" id="nav-veh-search"><i class="fas fa-car"></i> VEHICLE_SEARCH</div>
+                        <div class="nav-item"><i class="fas fa-search"></i> SEARCH_CITIZEN</div>
+                    </nav>
+                </div>
+                <div class="mdt-main">
+                    <div class="mdt-header">
+                        <span>SECURE_DATA_TERMINAL_v4.2</span>
+                        <span id="mdt-officer-name">CADET_UNKNOWN</span>
+                    </div>
+                    <div id="mdt-content">
+                        <!-- Vehicle Search View -->
+                        <div id="mdt-vehicle-view" style="display:none; padding: 30px;">
+                            <div style="font-size: 10px; font-weight: 900; margin-bottom: 20px;">SEARCH_DATABASE: VEHICLE_REGISTRY</div>
+                            <div style="display:flex; gap: 10px; margin-bottom: 30px;">
+                                <input type="text" id="mdt-plate-input" placeholder="ENTER_PLATE_MANIFEST..." style="flex:1; padding:12px; border-radius:8px; border:1px solid #ddd;">
+                                <button class="phone-btn" style="width:120px;" onclick="searchVehicle()">QUERY</button>
+                            </div>
+                            <div id="mdt-vehicle-results" class="mdt-card" style="display:none;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                                    <span style="font-size: 14px; font-weight: 900;" id="res-plate">PLATE_ID</span>
+                                    <span style="font-size: 10px; color: var(--oasis-blue);" id="res-status">REGISTRATION_VALID</span>
+                                </div>
+                                <div style="font-size: 11px; opacity: 0.7;">OWNER: <span id="res-owner" style="font-weight:900;">OFFICER_REDACTED</span></div>
+                                <div style="font-size: 11px; opacity: 0.7; margin-top: 5px;">MODEL: <span id="res-model">UNKNOWN_CLASS</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mdt-dashboard" id="mdt-dash-view">
+                            <div class="mdt-card">
+                                <label>TOTAL_APPREHENSIONS</label>
+                                <span id="mdt-total-arrests">0</span>
+                            </div>
+                            <div class="mdt-card">
+                                <label>RECENT_ALERTS</label>
+                                <div id="mdt-recent-logs" style="font-size: 10px; opacity: 0.7;">NO_RECENT_ACTIVITY</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -5,6 +5,107 @@ end)
 -- F7 Shortcut for business management
 RegisterKeyMapping('turfs', 'Open Turf/Group Menu', 'keyboard', 'F7')
 
+-- F6 Shortcut for Syndicate Management
+RegisterCommand('syndicate_menu', function()
+    OpenSyndicateMenu()
+end)
+RegisterKeyMapping('syndicate_menu', 'Open Syndicate Dashboard', 'keyboard', 'F6')
+
+function OpenSyndicateMenu()
+    lib.callback('zh-turfs:server:getUIData', false, function(data)
+        if not data or not data.group then
+            return lib.notify({title = 'Syndicate Profile', description = 'No active syndicate signal detected.', type = 'error'})
+        end
+
+        lib.registerContext({
+            id = 'syndicate_dashboard',
+            title = 'SYNDICATE_DASHBOARD: ' .. data.group.name:upper(),
+            options = {
+                {
+                    title = 'Group Status',
+                    description = 'Influence: ' .. (data.stats.influence or "0%") .. ' | RC Balance: ' .. (data.stats.profit or 0) .. ' RC',
+                    icon = 'fas fa-dna',
+                    readOnly = true
+                },
+                {
+                    title = 'Operational Pockets',
+                    description = 'Manage held territories and businesses.',
+                    icon = 'fas fa-map-location-dot',
+                    menu = 'syndicate_assets'
+                },
+                {
+                    title = 'Syndicate Leaderboards',
+                    description = 'Review the hierarchy of Ransom City cells.',
+                    icon = 'fas fa-trophy',
+                    menu = 'syndicate_leaderboard'
+                },
+                {
+                    title = 'Invite Operative',
+                    description = 'Signal nearest candidate for recruitment.',
+                    icon = 'fas fa-user-plus',
+                    onSelect = function()
+                        local player, distance = lib.getClosestPlayer()
+                        if player and distance < 3.0 then
+                            TriggerServerEvent('zh-turfs:server:sendInvite', GetPlayerServerId(player))
+                        else
+                            lib.notify({title = 'Recruitment Failed', description = 'No viable candidates within signal range.', type = 'error'})
+                        end
+                    end
+                }
+            }
+        })
+
+        -- Submenu for Leaderboard
+        local leaderboardOptions = {}
+        if data.leaderboard and #data.leaderboard > 0 then
+            for i, group in ipairs(data.leaderboard) do
+                table.insert(leaderboardOptions, {
+                    title = '#' .. i .. ' // ' .. group.name:upper(),
+                    description = 'Influence: ' .. (group.influence or "0%") .. ' | RC Holdings: ' .. (group.profit or 0) .. ' RC',
+                    icon = i == 1 and 'fas fa-crown' or 'fas fa-shield-halved',
+                    readOnly = true
+                })
+            end
+        else
+            table.insert(leaderboardOptions, {title = 'No active group signals manifest.', readOnly = true})
+        end
+
+        lib.registerContext({
+            id = 'syndicate_leaderboard',
+            title = 'SYNDICATE_HIERARCHY',
+            menu = 'syndicate_dashboard',
+            options = leaderboardOptions
+        })
+
+        -- Submenu for Assets
+        local assetOptions = {}
+        if data.businesses and #data.businesses > 0 then
+            for _, b in ipairs(data.businesses) do
+                table.insert(assetOptions, {
+                    title = b.label,
+                    description = 'Status: ' .. b.status:upper() .. ' | Revenue: ' .. (b.revenue or 0) .. ' RC',
+                    icon = 'fas fa-building',
+                    onSelect = function()
+                        SetNewWaypoint(b.coords.x, b.coords.y)
+                        lib.notify({title = 'Asset Located', description = 'Tactical waypoint set for ' .. b.label, type = 'success'})
+                    end
+                })
+            end
+        else
+            table.insert(assetOptions, {title = 'No active assets manifest.', readOnly = true})
+        end
+
+        lib.registerContext({
+            id = 'syndicate_assets',
+            title = 'SYNDICATE_ASSETS',
+            menu = 'syndicate_dashboard',
+            options = assetOptions
+        })
+
+        lib.showContext('syndicate_dashboard')
+    end)
+end
+
 function ToggleUI()
     isOpen = not isOpen
     SetNuiFocus(isOpen, isOpen)

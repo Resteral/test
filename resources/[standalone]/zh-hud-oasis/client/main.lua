@@ -13,8 +13,9 @@ CreateThread(function()
             DisplayRadar(true)
         end
         
-        -- Prevent BigMap
+        -- Force Square Minimap
         SetRadarBigmapEnabled(false, false)
+        SetRadarZoom(1100)
         
         -- Hide GTA Components
         for _, component in ipairs(hideComponents) do
@@ -41,8 +42,8 @@ CreateThread(function()
             
             -- Get Survival Data from QBX
             local playerData = exports.qbx_core:GetPlayerData()
-            local hunger = playerData.metadata.hunger or 100
-            local thirst = playerData.metadata.thirst or 100
+            local hunger = (playerData and playerData.metadata and playerData.metadata.hunger) or 100
+            local thirst = (playerData and playerData.metadata and playerData.metadata.thirst) or 100
             
             -- Get Street and Zone
             local streetHash, _ = GetStreetNameAtCoord(coords.x, coords.y, coords.z)

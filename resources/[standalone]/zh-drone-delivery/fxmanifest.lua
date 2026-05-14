@@ -1,7 +1,7 @@
 fx_version 'cerulean'
 game 'gta5'
 
-description 'Tactical Drone Delivery: Air-Dropped Logistics'
+description 'Oasis Tactical Drone Delivery'
 author 'Antigravity'
 
 client_scripts {
@@ -17,6 +17,5 @@ server_scripts {
 dependencies {
     'ox_lib',
     'qbx_core',
-    'ox_target',
     'ox_inventory'
 }

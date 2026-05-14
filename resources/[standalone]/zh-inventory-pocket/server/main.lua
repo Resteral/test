@@ -82,3 +82,32 @@ RegisterServerEvent('zh-inventory:server:snatchChain', function(targetId)
         TriggerClientEvent('ox_lib:notify', src, { title = 'Tactical Error', description = 'Target must be neutralized before snatching.', type = 'error' })
     end
 end)
+
+RegisterServerEvent('zh-inventory:server:pickpocket', function(targetId, minSlot, maxSlot)
+    local src = source
+    local target = exports.qbx_core:GetPlayer(targetId)
+    if not target then return end
+
+    -- Scan the targeted pocket sector
+    local foundItems = {}
+    for slot = minSlot, maxSlot do
+        local item = exports.ox_inventory:GetSlot(targetId, slot)
+        if item then
+            table.insert(foundItems, item)
+        end
+    end
+
+    if #foundItems > 0 then
+        -- Randomly select one item from the targeted pocket
+        local stolenItem = foundItems[math.random(#foundItems)]
+        
+        if exports.ox_inventory:RemoveItem(targetId, stolenItem.name, 1, stolenItem.metadata, stolenItem.slot) then
+            exports.ox_inventory:AddItem(src, stolenItem.name, 1, stolenItem.metadata)
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Breach Successful', description = 'You exfiltrated ' .. stolenItem.label .. ' from their pocket.', type = 'success' })
+            -- Subtle notification for victim
+            TriggerClientEvent('ox_lib:notify', targetId, { title = 'Neural Alert', description = 'You feel a slight disturbance in your pockets...', type = 'warning' })
+        end
+    else
+        TriggerClientEvent('ox_lib:notify', src, { title = 'Pocket Empty', description = 'No tactical assets found in this pocket sector.', type = 'inform' })
+    end
+end)

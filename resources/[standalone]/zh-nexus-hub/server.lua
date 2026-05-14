@@ -11,6 +11,16 @@ Citizen.CreateThread(function()
         residentialZones = data.houses or {}
         print("^2[Nexus Hub]^7 Restored " .. #deployedOperatives .. " operatives and " .. #residentialZones .. " residential zones.")
     end
+
+    -- DEFAULT_OPERATIVE_MANIFEST (If none exist)
+    if #deployedOperatives == 0 then
+        deployedOperatives = {
+            { name = "The Ghost", type = "s_m_m_blackops_01", coords = vec4(723.1, -1088.8, 21.2, 180.0), shop = "elite" },
+            { name = "The Architect", type = "u_m_y_zombie_01", coords = vec4(1205.5, -3115.1, 4.5, 90.0), shop = "hacker" },
+            { name = "The Broker", type = "s_m_y_armoured_01", coords = vec4(-1150.0, -1525.5, 3.4, 0.0), shop = "fencer" }
+        }
+        SaveNexusData()
+    end
 end)
 
 function SaveNexusData()
@@ -111,13 +121,33 @@ RegisterNetEvent('zh-nexus:server:claimStarterKit', function()
         return exports.qbx_core:Notify(src, "Protocol Error: Starter kit already issued to your profile.", "error")
     end
 
-    -- Issue Kit
-    player.Functions.AddMoney('cash', 5000, "Starter Kit Grant")
+    -- Issue Kit (Elite Operative Package)
+    player.Functions.AddMoney('cash', 10000, "Elite Operative Grant")
     exports.ox_inventory:AddItem(src, 'backpack', 1)
     exports.ox_inventory:AddItem(src, 'tactical_bike', 1)
+    exports.ox_inventory:AddItem(src, 'ballistic_helmet', 1)
+    exports.ox_inventory:AddItem(src, 'gas_mask', 1)
+    exports.ox_inventory:AddItem(src, 'nvg_goggles', 1)
     
-    player.Functions.SetMetaData('claimed_starter_kit', true)
-    exports.qbx_core:Notify(src, "Starter Kit Issued: Equipment manifest synchronized.", "success")
+RegisterNetEvent('qbx_core:server:onPlayerLoaded', function()
+    local src = source
+    TriggerClientEvent('zh-nexus:client:syncOperatives', src, deployedOperatives)
+end)
+
+RegisterCommand('nexus_sync', function(source)
+    local src = source
+    TriggerClientEvent('zh-nexus:client:syncOperatives', src, deployedOperatives)
+end, true)
+
+-- For Phone App (Triangulation)
+lib.callback.register('zh-nexus:server:getDealerLocations', function(source)
+    local locations = {}
+    for _, op in ipairs(deployedOperatives) do
+        if op.shop == 'fencer' or op.shop == 'blackmarket' or op.shop == 'drugs' then
+            table.insert(locations, { name = op.name, coords = op.coords })
+        end
+    end
+    return locations
 end)
 
 -- Field Crafting & Witchcraft Logic
@@ -142,4 +172,38 @@ RegisterNetEvent('zh-inventory:server:craftItem', function(recipeId, ingredients
     -- Add Result
     exports.ox_inventory:AddItem(src, recipeId, 1)
     exports.qbx_core:Notify(src, "Successful Assembly: " .. recipeId:upper(), "success")
+end)
+
+-- Global Oasis Telemetry Bridge
+RegisterNetEvent('zh-oasis:server:syncAll', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local cid = player.PlayerData.citizenid
+    local groupId, group = exports['zh-turf-elite']:GetPlayerGroup(cid)
+    
+    local telemetry = {
+        vitals = {
+            health = (GetEntityHealth(GetPlayerPed(src)) - 100),
+            armor = GetPedArmour(GetPlayerPed(src)),
+            hunger = player.PlayerData.metadata.hunger or 100,
+            thirst = player.PlayerData.metadata.thirst or 100,
+            rc = player.PlayerData.metadata['zh_crypto_balance'] or 0
+        },
+        group = group or { name = "NO_CELL_SIGNAL", influence = "0%" },
+        contracts = {} -- Placeholder for future contract sync
+    }
+
+    -- Broadcast to all resource manifests
+    TriggerClientEvent('zh-hud-oasis:client:update', src, telemetry)
+    TriggerClientEvent('zh-inventory-pocket:client:sync', src, telemetry)
+    TriggerClientEvent('zh-phone:client:sync', src, telemetry)
+end)
+
+-- Auto-sync on Metadata changes
+AddEventHandler('qbx_core:server:onPlayerMetadataUpdate', function(src, key, value)
+    if key == 'zh_crypto_balance' or key == 'hunger' or key == 'thirst' then
+        TriggerEvent('zh-oasis:server:syncAll', src)
+    end
 end)

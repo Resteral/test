@@ -1,0 +1,235 @@
+:root {
+    /* OASIS_BRANDING (Legal/Clean) */
+    --oasis-gold: #ffcc00;
+    --oasis-blue: #007aff;
+    --oasis-white: #ffffff;
+    --oasis-glass: rgba(255, 255, 255, 0.05);
+    
+    /* RANSOM_BRANDING (Criminal/Tactical) */
+    --ransom-obsidian: #0a0a0a;
+    --ransom-red: #ff3b30;
+    --ransom-amber: #ff9500;
+    --ransom-glass: rgba(0, 0, 0, 0.8);
+    
+    --transition: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; user-select: none; }
+body { background: transparent; overflow: hidden; }
+
+.ui-layer { display: none; position: fixed; width: 100vw; height: 100vh; z-index: 100; }
+
+/* OASIS_HUD_STYLING */
+#oasis-hud {
+    position: fixed;
+    bottom: 22px;
+    left: 3.2vw;
+    width: 14.2vw;
+    z-index: 10;
+}
+
+.biometric-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 140px; }
+.stat-module { 
+    display: flex; align-items: center; gap: 10px; 
+    background: rgba(0,0,0,0.6); padding: 3px 10px; border-radius: 4px; 
+    backdrop-filter: blur(8px); border-left: 2px solid var(--oasis-white);
+}
+
+.module-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; width: 100%; transition: width 0.6s var(--transition); }
+.stat-value { font-size: 9px; font-weight: 900; color: rgba(255,255,255,0.7); width: 25px; text-align: right; }
+
+#health { border-left-color: var(--ransom-red); }
+#health .bar-fill { background: var(--ransom-red); box-shadow: 0 0 10px rgba(255, 59, 48, 0.3); }
+#armor { border-left-color: var(--oasis-blue); }
+#armor .bar-fill { background: var(--oasis-blue); }
+#stamina { border-left-color: var(--oasis-gold); }
+#stamina .bar-fill { background: var(--oasis-gold); }
+
+.radar-stats { 
+    position: fixed; bottom: 22px; width: 14.2vw; 
+    display: flex; flex-direction: column; gap: 4px; padding: 3px;
+    background: rgba(0,0,0,0.6); border-radius: 4px; backdrop-filter: blur(8px);
+}
+.radar-row { display: flex; align-items: center; gap: 8px; }
+.radar-icon { font-size: 9px; width: 12px; color: white; opacity: 0.8; }
+.radar-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.1); border-radius: 1px; overflow: hidden; }
+#hunger .radar-icon { color: #2ecc71; }
+#hunger .bar-fill { background: #2ecc71; }
+#thirst .radar-icon { color: #3498db; }
+#thirst .bar-fill { background: #3498db; }
+
+/* RANSOM_INVENTORY_STYLING */
+#ransom-inventory {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+}
+
+#ransom-inventory.active { display: flex; }
+
+.grid-4x4 {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    grid-template-rows: repeat(4, 80px);
+    gap: 10px;
+    padding: 20px;
+    background: var(--ransom-glass);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+}
+
+.slot {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px;
+    position: relative;
+    transition: 0.2s;
+}
+
+.slot:hover { background: rgba(255,255,255,0.06); border-color: var(--oasis-gold); }
+
+/* RANSOM_PHONE_STYLING */
+#ransom-phone {
+    display: none;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 50px;
+}
+
+#ransom-phone.active { display: flex; }
+
+.phone-frame {
+    width: 320px;
+    height: 650px;
+    background: #000;
+    border-radius: 45px;
+    padding: 12px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 0 4px #1a1a1a;
+    position: relative;
+}
+
+.phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #0a0a0a;
+    border-radius: 35px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* OASIS_BANKING_STYLING */
+#oasis-banking {
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+#oasis-banking.active { display: flex; }
+
+.bank-terminal {
+    width: 500px;
+    background: #f8f9fa;
+    border-radius: 16px;
+    padding: 30px;
+    color: #1a1a1a;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+}
+
+.terminal-header { font-size: 20px; font-weight: 900; color: var(--oasis-blue); margin-bottom: 25px; display: flex; gap: 15px; }
+
+/* OASIS_MDT_STYLING */
+#oasis-mdt {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.6);
+}
+
+#oasis-mdt.active { display: flex; }
+
+.mdt-container {
+    width: 900px;
+    height: 600px;
+    background: #fdfdfd;
+    border-radius: 12px;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+}
+
+.mdt-sidebar {
+    width: 220px;
+    background: #1a1c1e;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.mdt-logo { font-size: 20px; font-weight: 900; color: var(--oasis-blue); }
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.nav-item.active, .nav-item:hover {
+    background: rgba(255,255,255,0.05);
+    color: white;
+}
+
+.mdt-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #f4f6f8;
+}
+
+.mdt-header {
+    padding: 20px 30px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: #1a1a1a;
+    border-bottom: 1px solid #e1e4e8;
+}
+
+.mdt-dashboard {
+    padding: 30px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.mdt-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e1e4e8;
+}
+
+.mdt-card label { display: block; font-size: 9px; font-weight: 900; color: #7f8c8d; margin-bottom: 10px; }
+.mdt-card span { font-size: 32px; font-weight: 900; color: #2c3e50; }
+
+/* Utilities */
+#location-info { position: fixed; bottom: 30px; right: 50px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#postal-badge { background: var(--oasis-gold); color: black; font-size: 11px; font-weight: 900; padding: 2px 12px; border-radius: 4px; }
+#street-name { font-size: 18px; font-weight: 900; color: white; text-transform: uppercase; }
+#zone-name { font-size: 10px; font-weight: 400; color: rgba(255,255,255,0.4); letter-spacing: 4px; text-transform: uppercase; }

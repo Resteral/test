@@ -19,7 +19,8 @@ client_scripts {
     'client/main.lua',
     'client/physical.lua',
     'client/bike.lua',
-    'client/carry.lua'
+    'client/carry.lua',
+    'client/crafting.lua'
 }
 
 server_scripts {

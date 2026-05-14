@@ -21,6 +21,7 @@ client_scripts {
 }
 
 server_scripts {
+    '@oxmysql/lib/MySQL.lua',
     '@ox_lib/init.lua',
     'server/main.lua',
     'server/groups.lua',

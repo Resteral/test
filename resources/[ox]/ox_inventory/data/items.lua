@@ -10,9 +10,13 @@ return {
     ['heist_test_kit'] = { label = 'Tactical Heist Bundle', weight = 0, stack = false, description = 'A crate dropped by drone containing high-tier heist gear.' },
     
     -- Clothing with Price Tags
-    ['price_tag_shirt'] = { label = 'Luxury Silk Shirt ($2,500)', weight = 500, stack = false, description = 'Designer shirt with the price tag still attached. Operative status symbol.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { drawable = 11, texture = 2 } },
-    ['price_tag_pants'] = { label = 'Armored Designer Slacks ($4,200)', weight = 800, stack = false, description = 'Tailored pants with price tag. Offers style and subtle ballistic protection.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { drawable = 4, texture = 5 } },
-    ['price_tag_shoes'] = { label = 'Carbon Fiber Runners ($1,800)', weight = 400, stack = false, description = 'Lightweight tactical footwear with price tag attached.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { drawable = 6, texture = 1 } },
+    ['price_tag_shirt'] = { label = 'Luxury Silk Shirt ($2,500)', weight = 500, stack = false, description = 'Designer shirt with the price tag still attached. Operative status symbol.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 11, drawable = 11, texture = 2 } },
+    ['price_tag_pants'] = { label = 'Armored Designer Slacks ($4,200)', weight = 800, stack = false, description = 'Tailored pants with price tag. Offers style and subtle ballistic protection.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 4, drawable = 4, texture = 5 } },
+    ['price_tag_shoes'] = { label = 'Carbon Fiber Runners ($1,800)', weight = 400, stack = false, description = 'Lightweight tactical footwear with price tag attached.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 6, drawable = 6, texture = 1 } },
+    ['ballistic_helmet'] = { label = 'Elite Ballistic Helmet ($8,500)', weight = 1500, stack = false, description = 'High-grade ballistic protection with matte luxury finish.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 'prop', propId = 0, drawable = 125, texture = 0 } },
+    ['gas_mask'] = { label = 'Designer CBRN Mask ($12,000)', weight = 800, stack = false, description = 'Premium grade filtration system for high-end operative safety.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 1, drawable = 46, texture = 0 } },
+    ['night_vision_goggles'] = { label = 'Elite Night Vision Optics ($25,000)', weight = 1200, stack = false, description = 'Panoramic night vision optics for low-light dominance.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 'prop', propId = 0, drawable = 116, texture = 0 } },
+    ['luxury_wig'] = { label = 'Elite Synthetic Wig ($3,200)', weight = 200, stack = false, description = 'High-end styling for professional operative disguises.', client = { export = 'zh-inventory-pocket.useClothing' }, metadata = { component = 2, drawable = 10, texture = 1 } },
 
     
     ['acetone'] = {

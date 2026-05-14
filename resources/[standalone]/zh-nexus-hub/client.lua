@@ -1,18 +1,23 @@
-RegisterKeyMapping('nexus_hub', 'Open Nexus Hub', 'keyboard', 'NUMPAD4')
-RegisterKeyMapping('nexus_hub_f4', 'Open Nexus Hub (F4)', 'keyboard', 'F4')
+RegisterKeyMapping('nexus', 'Open Nexus Hub', 'keyboard', 'NUM4')
 
-RegisterCommand('nexus_hub', function()
+RegisterCommand('nexus', function()
     OpenNexusMenu()
 end)
 
-RegisterCommand('nexus_hub_f4', function()
-    OpenNexusMenu()
+-- Manual Sync for testing
+RegisterCommand('sync_peds', function()
+    TriggerServerEvent('nexus_sync')
 end)
 
--- Fallback for legacy input detection
+-- Automatic Sync on Load
+RegisterNetEvent('qbx_core:client:onPlayerLoaded', function()
+    TriggerServerEvent('nexus_sync')
+end)
+
+-- Fallback for legacy input detection (NumPad 4 is 108)
 CreateThread(function()
     while true do
-        if IsControlJustPressed(0, 108) or IsControlJustPressed(0, 289) then -- 108 (Numpad 4), 289 (F4)
+        if IsDisabledControlJustPressed(0, 108) then
             OpenNexusMenu()
         end
         Wait(5)
@@ -20,20 +25,20 @@ CreateThread(function()
 end)
 
 
-
-    print("[Nexus Hub] Triggered OpenNexusMenu")
-    
-    local isAllowed = false
+    local playerName = GetPlayerName(PlayerId())
+    print("[Nexus Hub] Identifying Operative: " .. playerName)
     
     -- GOD MODE BYPASS: Comprehensive check
-    if GetPlayerName(PlayerId()) == "Sean" then isAllowed = true end
-    if exports.qbx_core:GetPlayerData().citizenid == "SEAN_TEST" then isAllowed = true end -- Add actual CID if known
-
+    if playerName == "Sean" or playerName == "sean" or playerName == "SEAN" then 
+        print("[Nexus Hub] Biometric ID Match: SEAN_ADMIN. Bypassing security...")
+        isAllowed = true 
+    end
+    
     if not isAllowed then
         local playerData = exports.qbx_core:GetPlayerData()
         if playerData and playerData.group then
             local g = playerData.group
-            if g == 'admin' or g == 'god' or g == 'owner' then isAllowed = true end
+            if g == 'admin' or g == 'god' or g == 'owner' or g == 'developer' then isAllowed = true end
         end
     end
 
@@ -158,7 +163,8 @@ function ArchitectOperatives()
             { value = 'drugdealer', label = 'Drug Dealer' },
             { value = 'heistlead', label = 'Heist Coordinator' },
             { value = 'laundry', label = 'Money Launderer' },
-            { value = 'starter_contact', label = 'The Contact (Starter)' }
+            { value = 'starter_contact', label = 'The Contact (Starter)' },
+            { value = 'mechanic', label = 'The Mechanic (Repair/Tuning)' }
         }},
         { type = 'input', label = 'Operative Name', required = true },
         { type = 'select', label = 'Shop Inventory', options = {
@@ -167,6 +173,7 @@ function ArchitectOperatives()
             { value = 'AceHardware', label = 'Hardware & Tools' },
             { value = 'DigitalDen', label = 'Electronics & Hacking' },
             { value = 'StylistShop', label = 'The Boutique (Apparel)' },
+            { value = 'MechanicShop', label = 'The Pit (Automotive)' },
             { value = 'none', label = 'No Shop (Heist Lead)' }
         }}
     })
@@ -234,69 +241,77 @@ function ArchitectCommercial()
     end
 end
 
-RegisterNetEvent('zh-nexus:client:spawnOperative', function(data)
-    local model = "g_m_m_chigoon_01" -- Default for Black Market
-    if data.type == 'drugdealer' then model = "s_m_m_chemwork_01" end
-    if data.type == 'heistlead' then model = "ig_patricia" end
-    if data.type == 'laundry' then model = "s_m_y_construct_01" end
+-- NPC Spawning and Target Integration
+local spawnedPeds = {}
 
+RegisterNetEvent('zh-nexus:client:syncOperatives', function(operatives)
+    print("[Nexus Hub] Synchronizing " .. #operatives .. " operatives...")
+    for _, op in ipairs(operatives) do
+        TriggerEvent('zh-nexus:client:spawnOperative', op)
+    end
+end)
+
+RegisterNetEvent('zh-nexus:client:spawnOperative', function(data)
+    if spawnedPeds[data.name] then return end
+    
+    local model = GetHashKey(data.type)
     lib.requestModel(model)
-    local ped = CreatePed(0, model, data.coords.x, data.coords.y, data.coords.z, data.coords.w, false, false)
     
+    local ped = CreatePed(4, model, data.coords.x, data.coords.y, data.coords.z - 1.0, data.coords.w, false, false)
     SetEntityAsMissionEntity(ped, true, true)
-    SetPedCombatAttributes(ped, 46, true)
-    SetPedFleeAttributes(ped, 0, 0)
     SetBlockingOfNonTemporaryEvents(ped, true)
-    SetEntityInvincible(ped, true)
     FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
     
+    -- Interaction Options
     local options = {
         {
-            name = 'talk_to_' .. data.name,
-            label = 'Interact with ' .. data.name,
+            name = 'nexus_talk',
             icon = 'fas fa-comments',
+            label = 'Discuss Operational Status',
             onSelect = function()
-                if data.shop and data.shop ~= 'none' then
-                    exports.ox_inventory:openInventory('shop', {type = data.shop})
-                else
-                    lib.notify({title = 'Operative Busy', description = 'This operative has no current tasks for you.', type = 'inform'})
-                end
+                lib.notify({title = data.name, description = "Status: Optimal. Signal manifest synchronized. Proceed with current objective.", type = 'inform'})
             end
         },
         {
-            name = 'sell_drugs_' .. data.name,
-            label = 'Sell Narcotics',
-            icon = 'fas fa-pills',
-            onSelect = function()
-                -- Simple sell logic: Check for weed_baggy
-                local count = exports.ox_inventory:Search('count', 'weed_baggy')
-                if count > 0 then
-                    TriggerServerEvent('zh-nexus:server:sellDrugs', data.name, count)
-                    lib.notify({title = 'Deal Struck', description = 'Sold ' .. count .. ' baggies for Ransom Credits.', type = 'success'})
-                else
-                    lib.notify({title = 'No Product', description = 'You have nothing to sell.', type = 'error'})
-                end
-            end
-        },
-        {
-            name = 'request_contract_' .. data.name,
-            label = 'Request Contract',
-            icon = 'fas fa-file-signature',
+            name = 'nexus_contract',
+            icon = 'fas fa-file-contract',
+            label = 'Request Criminal Contract',
             onSelect = function()
                 TriggerServerEvent('zh-nexus:server:requestContract', data.name)
-                lib.notify({title = 'Intel Received', description = 'Encrypted contract sent to your device.', type = 'inform'})
             end
         },
         {
-            name = 'claim_starter_' .. data.name,
-            label = 'Claim Starter Kit',
-            icon = 'fas fa-box-open',
-            canInteract = function() return data.type == 'starter_contact' end,
+            name = 'nexus_complete',
+            icon = 'fas fa-check-double',
+            label = 'Hand in Operational Objective',
             onSelect = function()
-                TriggerServerEvent('zh-nexus:server:claimStarterKit')
+                TriggerServerEvent('zh-nexus:server:completeContract', data.name)
+            end
+        },
+        {
+            name = 'nexus_shop',
+            icon = 'fas fa-shopping-cart',
+            label = 'Access Specialized Manifest',
+            onSelect = function()
+                if data.shop == 'elite' then ExecuteCommand('elite_store')
+                elseif data.shop == 'hacker' then ExecuteCommand('blackmarket')
+                else exports.ox_inventory:openInventory('shop', {type = data.shop}) end
             end
         }
     }
 
+    if data.name == "The Broker" then
+        table.insert(options, {
+            name = 'nexus_kit',
+            icon = 'fas fa-gift',
+            label = 'Claim Operative Starter Kit',
+            onSelect = function()
+                TriggerServerEvent('zh-nexus:server:claimStarterKit')
+            end
+        })
+    end
+
     exports.ox_target:addLocalEntity(ped, options)
+    spawnedPeds[data.name] = ped
 end)

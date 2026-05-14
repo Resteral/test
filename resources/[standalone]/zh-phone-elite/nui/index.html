@@ -11,110 +11,52 @@
 <body>
     <div id="phone-wrapper">
         <div class="phone-inner">
-            <!-- Lock Screen -->
-            <div id="lock-screen" onclick="unlockPhone()">
-                <div class="lock-time" id="lock-time">00:00</div>
-                <div class="lock-date" id="lock-date">Monday, May 13</div>
-                <div class="lock-hint">
-                    <i class="fas fa-fingerprint"></i>
-                    <span>Biometric Unlock Active</span>
-                </div>
-            </div>
-
-            <div class="dynamic-island"></div>
-            
-            <!-- Home Screen -->
             <div class="phone-bg"></div>
             
             <div id="home-screen">
                 <div class="status-bar">
-                    <span id="phone-time-small">00:00</span>
+                    <span id="phone-time-small">16:00</span>
                     <div class="status-icons">
-                        <i class="fas fa-signal" style="margin-right: 5px;"></i>
-                        <i class="fas fa-wifi" style="margin-right: 5px;"></i>
-                        <i class="fas fa-battery-three-quarters"></i>
+                        <i class="fas fa-signal"></i>
+                        <i class="fas fa-wifi"></i>
+                        <i class="fas fa-battery-full"></i>
                     </div>
                 </div>
 
-                <div class="bg-clock" id="bg-clock">00:00</div>
+                <div class="dynamic-island"></div>
 
-                <!-- Dashboard Widgets -->
-                <div class="widget-container">
-                    <div class="phone-widget accent">
+                <div class="widget-grid">
+                    <div class="phone-widget">
                         <div class="widget-label">CRYPTO_BALANCE</div>
                         <div class="widget-value" id="widget-credits">0.0 RC</div>
-                        <div class="widget-footer">Synced with Oasis Network</div>
                     </div>
                     <div class="phone-widget">
-                        <div class="widget-label">ACTIVE_CONTRACTS</div>
-                        <div class="widget-value">0</div>
-                        <div class="widget-footer">No active bounties</div>
+                        <div class="widget-label">CONTRACTS</div>
+                        <div class="widget-value">0_ACTIVE</div>
                     </div>
                 </div>
 
-                <div class="app-grid" id="main-app-grid">
-                    <!-- Apps will be dynamically injected here -->
+                <div class="main-app-grid" id="main-app-grid">
+                    <!-- Apps Injected Here -->
                 </div>
 
                 <div style="flex: 1;"></div>
 
                 <div class="phone-dock" id="dock-app-grid">
-                    <!-- Dock apps will be dynamically injected here -->
+                    <!-- Dock Injected Here -->
                 </div>
             </div>
 
-            <!-- Global App Container -->
             <div id="app-container">
                 <div class="app-header">
                     <button class="back-btn" onclick="closeApp()"><i class="fas fa-chevron-left"></i></button>
                     <span id="current-app-name">APP_NAME</span>
-                    <div style="width: 38px;"></div>
+                    <div style="width: 30px;"></div>
                 </div>
-                <div id="app-content-area">
-                    <!-- Individual app screens injected here -->
-                </div>
+                <div id="app-content-area"></div>
             </div>
-
-            <!-- Control Center Overlay -->
-            <div id="control-center">
-                <div class="cc-header">SYSTEM CONTROL</div>
-                <div class="cc-grid">
-                    <div class="cc-tile active" onclick="toggleCC(this)">
-                        <i class="fas fa-wifi"></i>
-                        <div class="cc-tile-info">
-                            <span class="cc-tile-label">WiFi</span>
-                            <span class="cc-tile-status">Connected</span>
-                        </div>
-                    </div>
-                    <div class="cc-tile active" onclick="toggleCC(this)">
-                        <i class="fas fa-signal"></i>
-                        <div class="cc-tile-info">
-                            <span class="cc-tile-label">Cellular</span>
-                            <span class="cc-tile-status">5G Elite</span>
-                        </div>
-                    </div>
-                    <div class="cc-tile" onclick="toggleCC(this)">
-                        <i class="fas fa-plane"></i>
-                        <div class="cc-tile-info">
-                            <span class="cc-tile-label">Airplane</span>
-                            <span class="cc-tile-status">Off</span>
-                        </div>
-                    </div>
-                    <div class="cc-tile" onclick="toggleCC(this)">
-                        <i class="fas fa-moon"></i>
-                        <div class="cc-tile-info">
-                            <span class="cc-tile-label">DND</span>
-                            <span class="cc-tile-status">Inactive</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Home Gesture Indicator -->
-            <div class="home-indicator" onclick="handleHomePress()"></div>
         </div>
     </div>
-
     <script src="script.js"></script>
 </body>
 </html>

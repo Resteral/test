@@ -4,6 +4,7 @@ local objectType = nil -- 'light' or 'heavy'
 local props = {
     light = {
         { label = "Tactical Case", model = `prop_ld_case_01` },
+        { label = "Tactical Console", model = `prop_laptop_01a` },
         { label = "Brick", model = `prop_brick_grey_01` },
         { label = "Tool Box", model = `prop_tool_box_04` },
         { label = "Medkit", model = `prop_ld_health_pack` }
@@ -62,6 +63,21 @@ function CarryObject(obj, type)
     
     if type == 'light' then
         AttachEntityToEntity(obj, playerPed, GetPedBoneIndex(playerPed, 57005), 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)
+        
+        -- Add Interaction for Console when dropped
+        if GetEntityModel(obj) == `prop_laptop_01a` then
+            exports.ox_target:addLocalEntity(obj, {
+                {
+                    name = 'access_network',
+                    label = 'Access Encrypted Network',
+                    icon = 'fas fa-terminal',
+                    onSelect = function()
+                        TriggerEvent('zh-hacker:client:openTerminal')
+                    end
+                }
+            })
+        end
+
         lib.notify({title = 'Carrying Light Asset', description = 'Left Click to THROW.', type = 'inform'})
     else
         AttachEntityToEntity(obj, playerPed, GetPedBoneIndex(playerPed, 24818), 0.0, 0.4, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)

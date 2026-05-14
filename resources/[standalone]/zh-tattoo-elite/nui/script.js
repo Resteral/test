@@ -1,4 +1,4 @@
--- ZH Tattoo Elite: Drawing Logic
+// ZH Tattoo Elite: Drawing Logic
 const canvas = document.getElementById('tattoo-canvas');
 const ctx = canvas.getContext('2d');
 let drawing = false;

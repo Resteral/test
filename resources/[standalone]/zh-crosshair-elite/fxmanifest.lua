@@ -5,6 +5,7 @@ description 'Ransom City Tactical Crosshair System'
 version '1.0.0'
 
 client_scripts {
+    '@ox_lib/init.lua',
     'client.lua'
 }
 

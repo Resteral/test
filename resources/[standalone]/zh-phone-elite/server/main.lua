@@ -1,4 +1,4 @@
-local lib = exports.ox_lib:load()
+-- Ransom Elite OS Server Logic
 
 local recipes = {
     lockpick = { ingredients = { { item = 'metal_scrap', amount = 5 } }, time = 5000 },
@@ -256,8 +256,11 @@ end)
 -- --- BITCOIN & DARKWEB SYSTEM ---
 lib.callback.register('zh-phone:server:getBankData', function(source)
     local player = exports.qbx_core:GetPlayer(source)
-    if not player then return { balance = 0 } end
-    return { balance = player.PlayerData.metadata['zh_crypto_balance'] or 0 }
+    if not player then return { bank = 0, crypto = 0 } end
+    return { 
+        bank = player.PlayerData.money['bank'] or 0,
+        crypto = player.PlayerData.metadata['zh_crypto_balance'] or 0 
+    }
 end)
 
 lib.callback.register('zh-phone:server:depositBitcoin', function(source)
@@ -353,5 +356,68 @@ RegisterNetEvent('zh-phone:server:installApp', function(appId)
         table.insert(installedApps, appId)
         player.Functions.SetMetaData('zh_installed_apps', installedApps)
         print(string.format("[ZH-Phone] Player %s installed app: %s", GetPlayerName(src), appId))
+    end
+end)
+-- Tactical Grid Data
+lib.callback.register('zh-phone:server:getGridData', function(source)
+    local players = exports.qbx_core:GetPlayerData()
+    local gridData = {}
+    local myCoords = GetEntityCoords(GetPlayerPed(source))
+    
+    for _, src in ipairs(GetPlayers()) do
+        local targetPed = GetPlayerPed(src)
+        local targetCoords = GetEntityCoords(targetPed)
+        local dist = #(myCoords - targetCoords)
+        
+        if dist < 5000.0 then -- 5km range
+            local pData = exports.qbx_core:GetPlayer(tonumber(src))
+            if pData then
+                table.insert(gridData, {
+                    id = src,
+                    name = pData.PlayerData.charinfo.firstname .. " " .. pData.PlayerData.charinfo.lastname,
+                    status = "OPERATIONAL",
+                    dist = math.round(dist)
+                })
+            end
+        end
+    end
+    return gridData
+end)
+
+-- Threat Scanner Data
+lib.callback.register('zh-phone:server:getScanData', function(source)
+    local myCoords = GetEntityCoords(GetPlayerPed(source))
+    local entities = {}
+    
+    -- Scan for nearby Peds
+    local peds = GetGamePool('CPed')
+    for _, ped in ipairs(peds) do
+        local coords = GetEntityCoords(ped)
+        local dist = #(myCoords - coords)
+        
+        if dist < 50.0 and ped ~= GetPlayerPed(source) then
+            local isHostile = GetPedRelationshipGroupHash(ped) == `HATES_PLAYER`
+            table.insert(entities, {
+                type = IsPedAPlayer(ped) and "OPERATIVE" or "BIO_ENTITY",
+                threatLevel = isHostile and "CRITICAL" or "STABLE",
+                threatColor = isHostile and "#e74c3c" or "#2ecc71",
+                hp = math.round((GetEntityHealth(ped) / GetEntityMaxHealth(ped)) * 100)
+            })
+        end
+    end
+    return entities
+end)
+
+-- Crate Drop Transaction
+RegisterNetEvent('zh-phone:server:requestCrate', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    
+    if player.PlayerData.money.crypto >= 10 then
+        player.Functions.RemoveMoney('crypto', 10, "Crate Drop Request")
+        TriggerClientEvent('zh-drone:client:startDelivery', src)
+        TriggerClientEvent('zh-phone:client:showNotification', src, 'Logistics', 'Drone dispatch initiated.')
+    else
+        TriggerClientEvent('zh-phone:client:showNotification', src, 'Logistics', 'Insufficient Ransom Credits (RC).')
     end
 end)
