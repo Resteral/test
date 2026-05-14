@@ -16,11 +16,16 @@ files {
 
 client_scripts {
     '@ox_lib/init.lua',
-    'client/main.lua'
+    'client/main.lua',
+    'client/physical.lua',
+    'client/bike.lua',
+    'client/carry.lua'
 }
 
 server_scripts {
-    'server/main.lua'
+    '@ox_lib/init.lua',
+    'server/main.lua',
+    'server/physical.lua'
 }
 
 dependencies {

@@ -1,4 +1,5 @@
-local QBCore = exports['qbx_core']:GetCoreObject()
+-- zh-turf-elite: GPS Tracking system optimized for Ransom City
+
 print('^2[zh-turfs] ^7GPS script loaded successfully.')
 
 local activeTrackers = {} -- plate -> blip
@@ -64,7 +65,7 @@ function SearchTracker(veh)
 end
 
 function UpdateTrackerBlips()
-    local myCitizenId = QBCore.Functions.GetPlayerData().citizenid
+    local myCitizenId = exports.qbx_core:GetPlayerData().citizenid
     local myGroupId = nil
     
     -- In a real scenario, we'd fetch this once or on login

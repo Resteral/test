@@ -104,3 +104,28 @@ RegisterNetEvent('zh-housing:server:requestEntry', function(id)
         TriggerClientEvent('zh-housing:client:enterHouse', src, house.id, house.type)
     end
 end)
+
+lib.callback.register('zh-housing:server:getListings', function(source)
+    local list = {}
+    for id, h in pairs(Houses) do
+        if not h.owner then
+            table.insert(list, h)
+        end
+    end
+    return list
+end)
+
+RegisterNetEvent('zh-housing:server:buyViaPhone', function(id)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    local house = Houses[id]
+
+    if not house or house.owner then return end
+
+    if player.Functions.RemoveMoney('bank', house.price, "Property Acquisition: " .. house.label) then
+        MySQL.update.await('UPDATE zh_houses SET owner_cid = ? WHERE id = ?', { player.PlayerData.citizenid, id })
+        Houses[id].owner = player.PlayerData.citizenid
+        TriggerClientEvent('zh-housing:client:syncHouses', -1, Houses)
+        exports.qbx_core:Notify(src, "Property Secure: " .. house.label .. " is now yours.", "success")
+    end
+end)

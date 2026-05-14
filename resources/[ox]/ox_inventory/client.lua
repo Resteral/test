@@ -316,6 +316,51 @@ end
 RegisterNetEvent('ox_inventory:openInventory', client.openInventory)
 exports('openInventory', client.openInventory)
 
+function Inventory.Search(search, item, metadata)
+    if not PlayerData.loaded then
+        if not coroutine.running() then
+            error('player inventory has not yet loaded.')
+        end
+        repeat Wait(100) until PlayerData.loaded
+    end
+
+    if item then
+        if search == 'slots' then search = 1 elseif search == 'count' then search = 2 end
+        if type(item) == 'string' then item = { item } end
+        if type(metadata) == 'string' then metadata = { type = metadata } end
+
+        local items = #item
+        local returnData = {}
+        for i = 1, items do
+            local item = string.lower(item[i])
+            if item:sub(0, 7) == 'weapon_' then item = string.upper(item) end
+            if search == 1 then
+                returnData[item] = {}
+            elseif search == 2 then
+                returnData[item] = 0
+            end
+            for _, v in pairs(PlayerData.inventory) do
+                if v.name == item then
+                    if not v.metadata then v.metadata = {} end
+                    if not metadata or table.contains(v.metadata, metadata) then
+                        if search == 1 then
+                            returnData[item][#returnData[item] + 1] = PlayerData.inventory[v.slot]
+                        elseif search == 2 then
+                            returnData[item] += v.count
+                        end
+                    end
+                end
+            end
+        end
+        if next(returnData) then return items == 1 and returnData[item[1]] or returnData end
+    end
+    return false
+end
+
+exports('Search', Inventory.Search)
+exports('search', Inventory.Search)
+
+
 RegisterNetEvent('ox_inventory:forceOpenInventory', function(left, right)
 	if source == '' then return end
 
@@ -761,7 +806,7 @@ local function registerCommands()
 	end
 
 	local primary = lib.addKeybind({
-		name = 'inv',
+		name = 'ox_inv',
 		description = locale('open_player_inventory'),
 		defaultKey = client.keys[1],
 		onPressed = function()
@@ -1770,12 +1815,12 @@ RegisterNUICallback('exit', function(_, cb)
 	cb(1)
 end)
 
-lib.callback.register('ox_inventory:startCrafting', function(id, recipe)
+lib.callback.register('ox_inventory:startCrafting', function(id, recipe, duration)
 	recipe = CraftingBenches[id].items[recipe]
 
 	return lib.progressCircle({
 		label = locale('crafting_item', recipe.metadata?.label or Items[recipe.name].label),
-		duration = recipe.duration or 3000,
+		duration = duration or recipe.duration or 3000,
 		canCancel = true,
 		disable = {
 			move = true,
@@ -1787,6 +1832,7 @@ lib.callback.register('ox_inventory:startCrafting', function(id, recipe)
 		}
 	})
 end)
+
 
 local swapActive = false
 

@@ -74,6 +74,9 @@ CreateThread(function()
                 print('[Turf-Pro] Business ' .. k .. ' auto-auctioned due to inactivity.')
             end
         end
+        Wait(60000) -- Check once per minute
+    end
+end)
 -- Death Takeover Logic
 AddEventHandler('qbx_core:server:onPlayerDeath', function(data)
     local victim = exports.qbx_core:GetPlayer(data.victim)

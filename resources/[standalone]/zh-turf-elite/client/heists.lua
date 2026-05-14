@@ -1,4 +1,5 @@
-local QBCore = exports['qbx_core']:GetCoreObject()
+-- zh-turf-elite: Heist system optimized for Ransom City
+
 print('^2[zh-turfs] ^7Heist system initialized.')
 
 local heistActive = false
@@ -147,9 +148,6 @@ function StartHybridHack(type, difficulty, cb)
             cb(false)
         end
     end)
-end
-
-    end
 end
 
 function StartPDMHeist()

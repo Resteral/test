@@ -13,12 +13,24 @@ client_scripts {
     'client/crates.lua',
     'client/shoes.lua',
     'client/airport_heist.lua',
+    'client/vin_scratch.lua',
+    'client/heist_builder.lua',
     'client/main.lua',
 }
 
+ui_page 'html/drill.html'
+
+files {
+    'html/drill.html',
+}
+
 server_scripts {
+    '@oxmysql/lib/MySQL.lua',
+    '@ox_lib/init.lua',
     'server/main.lua',
     'server/airport_heist.lua',
+    'server/vin_scratch.lua',
+    'server/heist_builder.lua',
 }
 
 lua54 'yes'

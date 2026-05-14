@@ -33,15 +33,89 @@ local function getPlayerUSB()
     return nil
 end
 
+-- Skill Tree Logic
+local hackingData = { level = 1, xp = 0, points = 0, skills = { range = 0, speed = 0, stealth = 0 }, nextLevelXP = 500 }
+
+function RefreshHackingData()
+    lib.callback('zh-hacker:server:getHackingData', false, function(data)
+        if data then hackingData = data end
+    end)
+end
+
+function GetHackingRange()
+    local base = 2.5
+    local perLevel = 2.0
+    return base + (hackingData.skills.range * perLevel)
+end
+
+function GetHackingSpeedMultiplier()
+    local reductionPerLevel = 0.15 -- 15% reduction
+    return 1.0 - (hackingData.skills.speed * reductionPerLevel)
+end
+
 -- Programming Menu (with Hacking Laptop)
 exports.qbx_core:CreateUseableItem('hacking_laptop', function()
+    RefreshHackingData()
+    Wait(200)
+    
     local usbItem = getPlayerUSB()
-    if not usbItem then
-        exports.qbx_core:Notify("No USB Drive detected. Purchase one from the Blackmarket.", "error")
-        return
+    local tier = usbItem and USB_TIERS[usbItem] or nil
+    
+    local options = {
+        {
+            title = "SYSTEM OVERVIEW",
+            description = string.format("Level: %d | XP: %d/%d | Points: %d", hackingData.level, hackingData.xp, hackingData.nextLevelXP, hackingData.points),
+            icon = "fas fa-user-secret",
+            onSelect = function() OpenSkillTree() end
+        },
+        {
+            title = "USB_DRIVE: " .. (tier and tier.label or "NONE_DETECTED"),
+            description = tier and "Compile and load programs onto your connected drive." or "Connect a compatible USB storage device.",
+            icon = "fas fa-usb",
+            disabled = not tier,
+            onSelect = function() OpenProgrammerMenu(usbItem, tier) end
+        }
+    }
+
+    lib.registerContext({ id = 'hacking_laptop_main', title = 'OASIS_OS // HACKER_SUITE', options = options })
+    lib.showContext('hacking_laptop_main')
+end)
+
+function OpenSkillTree()
+    local options = {
+        {
+            title = "Skill Points: " .. hackingData.points,
+            description = "Higher hacking levels grant more points to specialize.",
+            disabled = true
+        }
+    }
+
+    local skills = {
+        { id = 'range', label = 'Signal Range', icon = 'fas fa-wifi', desc = 'Increases proximity distance to breach (ATM/Vehicles/Keypads).' },
+        { id = 'speed', label = 'Processing Speed', icon = 'fas fa-microchip', desc = 'Reduces program compilation and execution time.' },
+        { id = 'stealth', label = 'Stealth/Encryption', icon = 'fas fa-mask', desc = 'Increases time window before a trace signal is detected.' }
+    }
+
+    for _, s in ipairs(skills) do
+        local level = hackingData.skills[s.id] or 0
+        table.insert(options, {
+            title = string.format("%s [Rank %d/5]", s.label, level),
+            description = s.desc,
+            icon = s.icon,
+            disabled = hackingData.points <= 0 or level >= 5,
+            onSelect = function()
+                TriggerServerEvent('zh-hacker:server:upgradeSkill', s.id)
+                Wait(200)
+                OpenSkillTree()
+            end
+        })
     end
 
-    local tier = USB_TIERS[usbItem]
+    lib.registerContext({ id = 'hacking_skill_tree', title = 'OASIS_OS // SKILL_TREE', options = options, menu = 'hacking_laptop_main' })
+    lib.showContext('hacking_skill_tree')
+end
+
+function OpenProgrammerMenu(usbItem, tier)
     local metadata = exports.ox_inventory:GetItemByName(usbItem)
     local currentPrograms = metadata and metadata.metadata and metadata.metadata.programs or {}
     local usedSlots = 0
@@ -49,14 +123,7 @@ exports.qbx_core:CreateUseableItem('hacking_laptop', function()
         usedSlots = usedSlots + (HACK_PROGRAMS[p] and HACK_PROGRAMS[p].slots or 0)
     end
 
-    local options = {
-        {
-            title = string.format("USB %s  [%d/%d Slots Used]", tier.label, usedSlots, tier.slots),
-            description = "Select a program to compile and load onto the drive.",
-            disabled = true
-        }
-    }
-
+    local options = {}
     for progId, prog in pairs(HACK_PROGRAMS) do
         local canFit = (usedSlots + prog.slots) <= tier.slots
         local alreadyLoaded = false
@@ -64,7 +131,7 @@ exports.qbx_core:CreateUseableItem('hacking_laptop', function()
 
         table.insert(options, {
             title = prog.label .. (alreadyLoaded and " ✓" or ""),
-            description = string.format("Costs %d slot(s) | Compile time: %ds", prog.slots, prog.time / 1000),
+            description = string.format("Costs %d slot(s) | Compile time: %.1fs", prog.slots, (prog.time * GetHackingSpeedMultiplier()) / 1000),
             icon = prog.icon,
             disabled = not canFit or alreadyLoaded,
             onSelect = function()
@@ -73,16 +140,18 @@ exports.qbx_core:CreateUseableItem('hacking_laptop', function()
         })
     end
 
-    lib.registerContext({ id = 'usb_programming_menu', title = 'HACKING_LAPTOP // USB_PROGRAMMER', options = options })
+    lib.registerContext({ id = 'usb_programming_menu', title = 'USB_PROGRAMMER', options = options, menu = 'hacking_laptop_main' })
     lib.showContext('usb_programming_menu')
-end)
+end
 
 function CompileProgram(usbItem, progId, prog, currentPrograms)
     local ped = PlayerPedId()
     if IsPedInAnyVehicle(ped) then return end
+    
+    local duration = math.floor(prog.time * GetHackingSpeedMultiplier())
 
     if lib.progressBar({
-        duration = prog.time,
+        duration = duration,
         label = string.format("Compiling %s...", prog.label),
         useWhileDead = false,
         canCancel = true,
@@ -96,6 +165,7 @@ end
 
 -- Execute Programs
 exports.qbx_core:CreateUseableItem('usb_tier1', function() OpenExecuteMenu('usb_tier1') end)
+
 exports.qbx_core:CreateUseableItem('usb_tier2', function() OpenExecuteMenu('usb_tier2') end)
 exports.qbx_core:CreateUseableItem('usb_tier3', function() OpenExecuteMenu('usb_tier3') end)
 
@@ -133,8 +203,8 @@ function ExecuteHack(progId, prog, usbItem)
     if progId == 'GPS_TRACKER' then
         -- Target nearest vehicle
         local coords = GetEntityCoords(ped)
-        local nearVeh = GetClosestVehicle(coords.x, coords.y, coords.z, 5.0, 0, 71)
-        if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby.", "error") return end
+        local nearVeh = GetClosestVehicle(coords.x, coords.y, coords.z, GetHackingRange(), 0, 71)
+        if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby or signal too weak.", "error") return end
         DoUSBAction(usbItem, progId, prog, function()
             TriggerServerEvent('zh-hacker:server:plantGPSTracker', VehToNet(nearVeh))
         end)
@@ -148,27 +218,33 @@ exports.ox_target:addModel(atmModels, {
         onSelect = function()
             OpenExecuteMenu(getPlayerUSB())
         end,
-        canInteract = function()
-            return getPlayerUSB() ~= nil
+        canInteract = function(entity)
+            local dist = #(GetEntityCoords(PlayerPedId()) - GetEntityCoords(entity))
+            return getPlayerUSB() ~= nil and dist <= GetHackingRange()
         end
     }
 })
 
 function ExecuteHack(progId, prog, usbItem)
-        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), 5.0, 0, 71)
-        if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby.", "error") return end
+    local ped = PlayerPedId()
+    local hRange = GetHackingRange()
+
+    if progId == 'ALARM_KILL' then
+        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), hRange, 0, 71)
+        if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby or signal too weak.", "error") return end
         DoUSBAction(usbItem, progId, prog, function()
             SetVehicleAlarm(nearVeh, false)
             exports.qbx_core:Notify("Alarm disarmed.", "success")
         end)
 
     elseif progId == 'ECU_UNLOCK' then
-        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), 5.0, 0, 71)
-        if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby.", "error") return end
+        local nearVeh = GetClosestVehicle(GetEntityCoords(ped), hRange, 0, 71)
+        if nearVeh == 0 then exports.qbx_core:Notify("No vehicle nearby or signal too weak.", "error") return end
         DoUSBAction(usbItem, progId, prog, function()
             SetVehicleDoorsLocked(nearVeh, 1)
             exports.qbx_core:Notify("ECU bypassed. Vehicle unlocked.", "success")
         end)
+
 
     elseif progId == 'DOOR_BYPASS' then
         DoUSBAction(usbItem, progId, prog, function()

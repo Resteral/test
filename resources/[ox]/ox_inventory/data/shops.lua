@@ -226,5 +226,61 @@ return {
 			{ name = 'shot_fries', price = 10 },
 			{ name = 'creamer_milkshake', price = 12 }
 		}
+	},
+
+	Binco = {
+		name = 'Binco Clothing',
+		blip = { id = 73, colour = 47, scale = 0.7 },
+		inventory = {
+			{ name = 'starter_clothing', price = 50 },
+			{ name = 'clothing_mask', price = 150 },
+			{ name = 'clothing_hat', price = 80 },
+		},
+		locations = {
+			vec3(425.1, -806.3, 29.5),
+			vec3(-162.6, -303.4, 39.7),
+		}
+	},
+
+	Suburban = {
+		name = 'Suburban',
+		blip = { id = 73, colour = 4, scale = 0.7 },
+		inventory = {
+			{ name = 'clothing_top', price = 500 },
+			{ name = 'clothing_pants', price = 350 },
+			{ name = 'clothing_shoes', price = 200 },
+			{ name = 'clothing_mask', price = 250 },
+		},
+		locations = {
+			vec3(-712.2, -155.3, 37.4),
+			vec3(122.9, -212.1, 54.5),
+		}
+	},
+
+	Ponsonbys = {
+		name = 'Ponsonbys Luxury',
+		blip = { id = 73, colour = 46, scale = 0.8 },
+		inventory = {
+			{ name = 'syndicate_chain', price = 15000 },
+			{ name = 'clothing_top', price = 2500, metadata = { label = "Designer Blazer" } },
+			{ name = 'clothing_pants', price = 1800, metadata = { label = "Luxury Trousers" } },
+		},
+		locations = {
+			vec3(-1192.8, -768.4, 17.3),
+			vec3(-162.3, -635.3, 40.5),
+		}
+	},
+
+	TacticalSupply = {
+		name = 'Oasis Tactical Supply',
+		blip = { id = 566, colour = 5, scale = 0.8 },
+		inventory = {
+			{ name = 'tactical_backpack', price = 5000 },
+			{ name = 'armour', price = 2500 },
+			{ name = 'clothing_mask', price = 1200, metadata = { label = "Ballistic Balaclava" } },
+		},
+		locations = {
+			vec3(822.4, -2160.2, 29.6),
+		}
 	}
 }

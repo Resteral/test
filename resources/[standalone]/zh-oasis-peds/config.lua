@@ -166,9 +166,23 @@ Config.Peds = {
             {
                 label = 'Consult Librarian',
                 icon = 'fas fa-book-open',
-                onSelect = function() {
+                onSelect = function()
                     TriggerEvent('zh-quests:client:openMerchant')
-                }
+                end
+            }
+        }
+    },
+    {
+        model = `a_m_y_business_03`,
+        coords = vec4(-709.84, -152.09, 37.42, 116.14), -- Portola Boutique
+        scenario = 'WORLD_HUMAN_STAND_MOBILE',
+        options = {
+            {
+                label = 'Interact with Boutique POS',
+                icon = 'fas fa-cash-register',
+                onSelect = function()
+                    exports['zh-tailor-elite']:OpenTailorMenu()
+                end
             }
         }
     }

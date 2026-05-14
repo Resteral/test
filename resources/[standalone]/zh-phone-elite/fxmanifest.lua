@@ -1,7 +1,7 @@
 fx_version 'cerulean'
 game 'gta5'
 
-description 'Premium Custom Smartphone with Group Integration'
+description 'Premium Custom Smartphone'
 author 'Antigravity'
 
 ui_page 'nui/index.html'
@@ -14,15 +14,17 @@ files {
 }
 
 client_scripts {
-    '@ox_lib/init.lua',
     'client/main.lua',
     'client/hacker.lua',
-    'client/voice_changer.lua'
+    'client/voice_changer.lua',
+    'client/groups.lua'
 }
 
 server_scripts {
     '@ox_lib/init.lua',
-    'server/main.lua'
+    'server/main.lua',
+    'server/groups.lua',
+    'server/business.lua'
 }
 
 dependencies {

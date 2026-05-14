@@ -1,21 +1,28 @@
 local houses = {}
 
-lib.callback.register('zh-turfs:server:getUIData', function(source)
+lib.callback.register('zh-housing:server:getUIData', function(source)
     local src = source
     local player = exports.qbx_core:GetPlayer(src)
     if not player then return {} end
 
-    local group = player.PlayerData.gang.name
+    local groupId, group = exports['zh-turf-elite']:GetPlayerGroup(player.PlayerData.citizenid)
     local data = {
-        group = (group ~= 'none') and { name = group, points = 1500 } or nil,
-        stats = { turfCount = 3, profit = 12500 },
+        group = group,
+        stats = { turfCount = 0, profit = 0 },
         hideout = nil,
         businesses = {}
     }
 
+    if groupId then
+        local turfs = exports['zh-turf-elite']:GetTurfs()
+        for _, t in pairs(turfs) do
+            if t.controlledBy == group.name then data.stats.turfCount = data.stats.turfCount + 1 end
+        end
+    end
+
     -- Find Hideout Location
     for _, house in pairs(houses) do
-        if (house.group and house.group == group) or (not house.group and house.owner == player.PlayerData.citizenid) then
+        if (house.groupId and house.groupId == groupId) or (not house.groupId and house.owner == player.PlayerData.citizenid) then
             data.hideout = { id = house.id, label = house.label, coords = house.coords }
             break
         end
@@ -52,19 +59,24 @@ RegisterNetEvent('zh-housing:server:claim', function(isGroup)
     end
 
     local houseId = #houses + 1
-    local groupId = isGroup and player.PlayerData.gang.name or nil
+    local groupId, group = exports['zh-turf-elite']:GetPlayerGroup(player.PlayerData.citizenid)
     
+    if isGroup and not groupId then
+        exports.qbx_core:Notify(src, 'You must be in a criminal group to claim a group hideout!', 'error')
+        return
+    end
+
     houses[houseId] = {
         id = houseId,
         coords = coords,
         owner = player.PlayerData.citizenid,
-        group = groupId,
+        groupId = isGroup and groupId or nil,
         locked = true,
-        label = isGroup and (groupId .. " Hideout") or (player.PlayerData.charinfo.lastname .. " Residence")
+        label = isGroup and (group.name .. " Hideout") or (player.PlayerData.charinfo.lastname .. " Residence")
     }
 
     -- Create Stash for the house
-    exports.ox_inventory:RegisterStash("house_" .. houseId, houses[houseId].label, 50, 100000, houses[houseId].owner)
+    exports.ox_inventory:RegisterStash("house_" .. houseId, houses[houseId].label, 50, 100000)
 
     exports.qbx_core:Notify(src, 'You have officially claimed this location as a ' .. (isGroup and 'Group Hideout' or 'Personal Residence') .. '!', 'success')
     TriggerClientEvent('zh-housing:client:updateHouses', -1, houses)
@@ -79,8 +91,10 @@ lib.callback.register('zh-housing:server:enter', function(source, houseId)
     
     -- Permission Check
     local hasAccess = false
-    if house.group then
-        if player.PlayerData.gang.name == house.group then hasAccess = true end
+    local groupId = exports['zh-turf-elite']:GetPlayerGroup(player.PlayerData.citizenid)
+
+    if house.groupId then
+        if groupId == house.groupId then hasAccess = true end
     else
         if player.PlayerData.citizenid == house.owner then hasAccess = true end
     end
@@ -96,10 +110,24 @@ RegisterNetEvent('zh-housing:server:toggleLock', function(houseId)
     local src = source
     local player = exports.qbx_core:GetPlayer(src)
     local house = houses[houseId]
+    local groupId = exports['zh-turf-elite']:GetPlayerGroup(player.PlayerData.citizenid)
     
-    if house and (house.owner == player.PlayerData.citizenid or (house.group and player.PlayerData.gang.name == house.group)) then
+    if house and (house.owner == player.PlayerData.citizenid or (house.groupId and groupId == house.groupId)) then
         house.locked = not house.locked
         exports.qbx_core:Notify(src, 'House ' .. (house.locked and 'LOCKED' or 'UNLOCKED'), 'inform')
         TriggerClientEvent('zh-housing:client:updateHouses', -1, houses)
     end
 end)
+
+exports('GetPlayerHideout', function(source)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return nil end
+    local groupId = exports['zh-turf-elite']:GetPlayerGroup(player.PlayerData.citizenid)
+    for _, house in pairs(houses) do
+        if (house.groupId and house.groupId == groupId) or (not house.groupId and house.owner == player.PlayerData.citizenid) then
+            return { id = house.id, label = house.label, coords = house.coords }
+        end
+    end
+    return nil
+end)
+

@@ -1,3 +1,5 @@
+local lib = exports.ox_lib:load()
+
 local recipes = {
     lockpick = { ingredients = { { item = 'metal_scrap', amount = 5 } }, time = 5000 },
     weed_baggy = { ingredients = { { item = 'weed_raw', amount = 1 }, { item = 'empty_baggy', amount = 1 } }, time = 3000 },
@@ -108,4 +110,248 @@ RegisterNetEvent('zh-phone:server:followUser', function(authorCid)
     
     local status = followers[cid][authorCid] and "Following" or "Unfollowed"
     exports.qbx_core:Notify(src, status .. " user.", "success")
+end)
+
+-- Digital Heist Logic
+RegisterNetEvent('zh-phone:server:trackTarget', function(targetId)
+    local src = source
+    local target = exports.qbx_core:GetPlayer(targetId)
+    if not target then return end
+
+    local targetCoords = GetEntityCoords(GetPlayerPed(targetId))
+    TriggerClientEvent('zh-phone:client:setGPS', src, {
+        x = targetCoords.x,
+        y = targetCoords.y,
+        label = "TARGET_SIGNAL_LOCK"
+    })
+    exports.qbx_core:Notify(src, "Signal lock established. Target location pinned.", "success")
+end)
+
+RegisterNetEvent('zh-phone:server:completeBreach', function(targetId, type)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    local target = exports.qbx_core:GetPlayer(targetId)
+    if not player or not target then return end
+
+    if type == 'sim' then
+        -- Clones contacts/messages to an item or provides intel
+        local info = {
+            owner = target.PlayerData.charinfo.firstname .. ' ' .. target.PlayerData.charinfo.lastname,
+            phone = target.PlayerData.charinfo.phone,
+            citizenid = target.PlayerData.citizenid
+        }
+        exports.ox_inventory:AddItem(src, 'cloned_sim', 1, info)
+        exports.qbx_core:Notify(src, "SIM Card data cloned successfully.", "success")
+    elseif type == 'bank' then
+        local amount = math.random(500, 5000)
+        if target.Functions.RemoveMoney('bank', amount, 'Mobile Hack') then
+            player.Functions.AddMoney('bank', amount, 'Mobile Hack Reward')
+            exports.qbx_core:Notify(src, "Successfully exfiltrated $" .. amount .. " from target account.", "success")
+            exports.qbx_core:Notify(targetId, "SECURITY_ALERT: Unauthorized remote withdrawal detected.", "error")
+        else
+            exports.qbx_core:Notify(src, "Target account lacks sufficient accessible funds.", "error")
+        end
+    elseif type == 'intel' then
+        -- Could provide recent locations or other metadata
+        exports.qbx_core:Notify(src, "Intel exfiltrated: Target's recent coordinates received.", "success")
+    elseif type == 'markers' then
+        -- In a real scenario, this would fetch from a database or metadata
+        -- For now, we simulate receiving the target's active pins
+        exports.qbx_core:Notify(src, "Map Data Extracted: High-value drop zones and turf pins acquired.", "success")
+        -- We could trigger a client event to actually show pins on the attacker's map
+        TriggerClientEvent('zh-phone:client:receiveStolenMarkers', src, { {x = 100.0, y = 100.0, label = "STOLEN: Safehouse"} })
+    elseif type == 'notes' then
+        local noteData = "ENCRYPTED_LOG: 'The shipment is hidden in the North Boneyard...'"
+        exports.ox_inventory:AddItem(src, 'decrypted_notes', 1, { note = noteData, source = target.PlayerData.charinfo.firstname })
+        exports.qbx_core:Notify(src, "Encrypted notes exfiltrated and decrypted.", "success")
+    end
+
+    -- Add Hacking XP
+    TriggerEvent('zh-phone:server:addHackingXP', src, 50)
+end)
+
+RegisterNetEvent('zh-phone:server:addHackingXP', function(src, amount)
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+    
+    local currentXP = player.PlayerData.metadata['zh_hacking_xp'] or 0
+    local newXP = currentXP + amount
+    player.Functions.SetMetaData('zh_hacking_xp', newXP)
+    
+    local level = math.floor(newXP / 1000)
+    exports.qbx_core:Notify(src, "Hacking Skill Increased: " .. amount .. " XP (Total: " .. newXP .. " | Lvl: " .. level .. ")", "inform")
+end)
+
+local softwareManifest = {
+    ['market_access'] = { price = 500, tier = 0 },
+    ['data_extraction'] = { price = 1000, tier = 0 }, -- Lite Hack
+    ['ping_spoof'] = { price = 1200, tier = 0 },
+    ['atm_bypass'] = { price = 5000, tier = 10 },
+    ['sim_clone'] = { price = 7500, tier = 15 },
+    ['crypto_harvest'] = { price = 10000, tier = 20 }, -- Bitcoin Hack
+    ['signal_clone'] = { price = 15000, tier = 25 },
+    ['bank_breach'] = { price = 50000, tier = 50 } -- Bank Transfer Hack
+}
+
+RegisterNetEvent('zh-phone:server:purchaseSoftware', function(softwareId, price)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local meta = softwareManifest[softwareId]
+    if not meta then return end
+
+    local currentXP = player.PlayerData.metadata['zh_hacking_xp'] or 0
+    local level = math.floor(currentXP / 1000)
+
+    if level < meta.tier then
+        return exports.qbx_core:Notify(src, 'Security Clearance Insufficient. Requires Hacking Level ' .. meta.tier, 'error')
+    end
+
+    local currentMoney = player.PlayerData.money['bank']
+    if currentMoney < price then
+        return exports.qbx_core:Notify(src, 'Insufficient funds for software licensing.', 'error')
+    end
+
+    local software = player.PlayerData.metadata['zh_software'] or {}
+    if software[softwareId] then
+        return exports.qbx_core:Notify(src, 'This software is already installed on your device.', 'error')
+    end
+
+    if player.Functions.RemoveMoney('bank', price, 'Software Purchase') then
+        software[softwareId] = true
+        player.Functions.SetMetaData('zh_software', software)
+        exports.qbx_core:Notify(src, 'Software: "' .. softwareId .. '" installed successfully.', 'success')
+        TriggerClientEvent('zh-phone:client:refreshSoftware', src)
+    end
+end)
+
+RegisterNetEvent('zh-phone:server:flashUSB', function(softwareId)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    -- Verify software ownership again
+    local software = player.PlayerData.metadata['zh_software'] or {}
+    if not software[softwareId] then return end
+
+    -- Find a blank USB
+    local usb = exports.ox_inventory:GetSlotWithItem(src, 'security_usb')
+    if not usb then return end
+
+    -- Update metadata and change name/label
+    local info = {
+        software = softwareId,
+        label = "Security USB: " .. softwareId:upper(),
+        description = "Contains encrypted cryptographic payload for specialized breach operations."
+    }
+
+    if exports.ox_inventory:RemoveItem(src, 'security_usb', 1, nil, usb.slot) then
+        exports.ox_inventory:AddItem(src, 'security_usb', 1, info)
+        exports.qbx_core:Notify(src, "USB Flashed successfully with " .. softwareId:upper(), "success")
+        TriggerEvent('zh-phone:server:addHackingXP', src, 25) -- Gain XP for flashing
+    end
+end)
+
+-- --- BITCOIN & DARKWEB SYSTEM ---
+lib.callback.register('zh-phone:server:getBankData', function(source)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return { balance = 0 } end
+    return { balance = player.PlayerData.metadata['zh_crypto_balance'] or 0 }
+end)
+
+lib.callback.register('zh-phone:server:depositBitcoin', function(source)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return { success = false } end
+
+    local count = exports.ox_inventory:Search(src, 'count', 'bitcoin')
+    if count > 0 then
+        if exports.ox_inventory:RemoveItem(src, 'bitcoin', count) then
+            local current = player.PlayerData.metadata['zh_crypto_balance'] or 0
+            local added = count * 1.0 -- 1 BTC = 1.0 RC
+            player.Functions.SetMetaData('zh_crypto_balance', current + added)
+            exports.qbx_core:Notify(src, "Deposited " .. count .. " Bitcoin. Received " .. added .. " RC.", "success")
+            return { success = true, amount = added }
+        end
+    end
+    exports.qbx_core:Notify(src, "No Bitcoin found in physical inventory.", "error")
+    return { success = false }
+end)
+
+lib.callback.register('zh-phone:server:darkwebBuy', function(source, data)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return { success = false } end
+
+    local balance = player.PlayerData.metadata['zh_crypto_balance'] or 0
+    if balance >= data.price then
+        player.Functions.SetMetaData('zh_crypto_balance', balance - data.price)
+        exports.ox_inventory:AddItem(src, data.item, 1)
+        exports.qbx_core:Notify(src, "Purchase Successful: " .. data.item:gsub('_', ' '), "success")
+        return { success = true }
+    end
+
+    exports.qbx_core:Notify(src, "Insufficient Ransom Credits.", "error")
+    return { success = false }
+end)
+
+RegisterNetEvent('zh-phone:server:extractData', function(usbSlot)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local hasAdapter = exports.ox_inventory:Search(src, 'count', 'usb_adapter') > 0
+    local usb = exports.ox_inventory:GetSlot(src, usbSlot)
+    
+    if not hasAdapter or not usb or not usb.metadata.software then 
+        exports.qbx_core:Notify(src, "Extraction protocol failed: Hardware/Software mismatch.", "error")
+        return 
+    end
+
+    local software = usb.metadata.software
+    local chance = math.random(1, 100)
+    
+    if software == 'data_extraction' then -- Lite Hack
+        local count = math.random(1, 3)
+        exports.ox_inventory:AddItem(src, 'data_pack', count)
+        exports.qbx_core:Notify(src, "LITE_HACK_COMPLETE: Exfiltrated " .. count .. " Encrypted Data Packs.", "success")
+        TriggerEvent('zh-phone:server:addHackingXP', src, 25)
+    
+    elseif software == 'crypto_harvest' or software == 'sim_clone' then -- Bitcoin Hack
+        if chance > 40 then
+            local amount = math.random(1, 4)
+            exports.ox_inventory:AddItem(src, 'bitcoin', amount)
+            exports.qbx_core:Notify(src, "CRYPTO_HARVEST_SUCCESS: Harvested " .. amount .. " BTC from device memory.", "success")
+        else
+            exports.qbx_core:Notify(src, "BREACH_FAILED: Secure enclave prevented BTC extraction.", "error")
+        end
+        TriggerEvent('zh-phone:server:addHackingXP', src, 75)
+
+    elseif software == 'bank_breach' then -- Direct Bank Hack
+        local amount = math.random(1000, 5000)
+        player.Functions.AddMoney('bank', amount, 'Cyber-Heist Exfiltration')
+        exports.qbx_core:Notify(src, "BANK_BREACH_SUCCESS: Transferred $" .. amount .. " to your offshore account.", "success")
+        TriggerEvent('zh-phone:server:addHackingXP', src, 150)
+    
+    end
+end)
+
+RegisterNetEvent('zh-phone:server:installApp', function(appId)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local installedApps = player.PlayerData.metadata['zh_installed_apps'] or {'phone', 'messages', 'banking', 'settings', 'appstore'}
+    
+    local found = false
+    for _, id in ipairs(installedApps) do
+        if id == appId then found = true break end
+    end
+
+    if not found then
+        table.insert(installedApps, appId)
+        player.Functions.SetMetaData('zh_installed_apps', installedApps)
+        print(string.format("[ZH-Phone] Player %s installed app: %s", GetPlayerName(src), appId))
+    end
 end)

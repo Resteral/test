@@ -128,6 +128,16 @@ exports('setRadioChannel', setRadioChannel)
 -- mumble-voip compatability
 exports('SetRadioChannel', setRadioChannel)
 
+--- exports getRadioFrequency
+--- returns the local players current radio channel
+exports('getRadioFrequency', function()
+	return radioChannel
+end)
+
+exports('getRadioChannel', function()
+	return radioChannel
+end)
+
 --- exports removePlayerFromRadio
 --- sets the local players current radio channel and updates the server
 exports('removePlayerFromRadio', function()

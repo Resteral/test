@@ -5,6 +5,11 @@ window.addEventListener('message', function(event) {
         document.getElementById('inventory-app').style.display = 'flex';
         renderInventory(data.items, data.maxSlots, data.weight, data.maxWeight);
         updateVitals(data.vitals);
+        updateWallet(data.money);
+        updateRadar(data.location);
+        
+        if (data.playerName) document.getElementById('player-name').innerText = data.playerName.toUpperCase();
+        if (data.playerID) document.getElementById('player-id').innerText = `ID: ${data.playerID}`;
     } else if (data.action === 'close') {
         document.getElementById('inventory-app').style.display = 'none';
     }
@@ -12,146 +17,242 @@ window.addEventListener('message', function(event) {
 
 function updateVitals(vitals) {
     if (!vitals) return;
-    document.getElementById('stat-health').style.width = vitals.health + '%';
-    document.getElementById('stat-armor').style.width = vitals.armor + '%';
-    document.getElementById('stat-hunger').style.width = vitals.hunger + '%';
-    document.getElementById('stat-thirst').style.width = vitals.thirst + '%';
+    document.getElementById('status-health').style.width = vitals.health + '%';
+    document.getElementById('val-health').innerText = Math.round(vitals.health) + '%';
+    
+    document.getElementById('status-armor').style.width = vitals.armor + '%';
+    document.getElementById('val-armor').innerText = Math.round(vitals.armor) + '%';
+    
+    document.getElementById('status-hunger').style.width = vitals.hunger + '%';
+    document.getElementById('val-hunger').innerText = Math.round(vitals.hunger) + '%';
+    
+    document.getElementById('status-thirst').style.width = vitals.thirst + '%';
+    document.getElementById('val-thirst').innerText = Math.round(vitals.thirst) + '%';
+}
 
-    // Advanced Stats
-    document.getElementById('stat-strength').innerText = (vitals.strength || 10.0).toFixed(1);
-    document.getElementById('stat-stamina').innerText = (vitals.stamina || 25.0).toFixed(1);
-    document.getElementById('stat-luck').innerText = (vitals.luck || 5.0).toFixed(1);
-    document.getElementById('stat-metabolism').innerText = vitals.boostActive ? 'BOOSTED' : 'NORMAL';
+function updateWallet(money) {
+    if (!money) return;
+    document.getElementById('wallet-cash').innerText = `$${money.cash.toLocaleString()}`;
+    document.getElementById('wallet-crypto').innerText = `${(money.crypto || 0).toFixed(1)} RC`;
+}
+
+function updateRadar(loc) {
+    if (!loc) return;
+    document.getElementById('radar-pos').innerText = `${loc.x.toFixed(1)}, ${loc.y.toFixed(1)}`;
+    document.getElementById('radar-zone').innerText = (loc.zone || 'UNKNOWN_SECTOR').toUpperCase();
+    
+    // Map Movement Logic
+    const map = document.getElementById('gps-map');
+    if (map) {
+        // Map is 2000x2000 in GTA coordinates roughly. 800% background size.
+        // We calculate percentage based on GTA map bounds
+        const mapX = 50 + (loc.x / 100); 
+        const mapY = 50 - (loc.y / 100);
+        map.style.backgroundPosition = `${mapX}% ${mapY}%`;
+    }
+
+    const dot = document.querySelector('.minimap-player-dot');
+    if (dot) {
+        dot.style.boxShadow = `0 0 ${10 + Math.random() * 5}px var(--accent)`;
+    }
 }
 
 let selectedItem = null;
+let backpackOpen = false;
+
+document.getElementById('backpack-toggle').onclick = () => {
+    backpackOpen = !backpackOpen;
+    const grid = document.getElementById('backpack-grid');
+    grid.style.display = backpackOpen ? 'block' : 'none';
+    document.getElementById('backpack-toggle').querySelector('span').innerText = backpackOpen ? 'CLOSE_BACKPACK' : 'OPEN_BACKPACK';
+};
 
 function renderInventory(items, maxSlots, currentWeight, maxWeight) {
-    // Clear slots
     document.getElementById('pocket-slots').innerHTML = '';
     document.getElementById('backpack-slots').innerHTML = '';
     
+    // Reset equip slots
+    document.querySelectorAll('.equip-item').forEach(slot => {
+        const type = slot.getAttribute('data-type');
+        slot.innerHTML = `<div class="slot-bg">${type.toUpperCase()}</div>`;
+        slot.classList.remove('has-item');
+    });
+
     // Weight
     document.getElementById('current-weight').innerText = (currentWeight / 1000).toFixed(1);
     document.getElementById('max-weight').innerText = (maxWeight / 1000).toFixed(1);
     document.getElementById('weight-fill').style.width = `${(currentWeight / maxWeight) * 100}%`;
 
-    // Map items to slots
     const itemMap = {};
-    items.forEach(item => {
-        itemMap[item.slot] = item;
-    });
+    items.forEach(item => { itemMap[item.slot] = item; });
 
-    // Render Pockets (1-5 by default, up to maxSlots)
-    for (let i = 1; i <= Math.min(5, maxSlots); i++) {
+    // Render Pockets (1-10)
+    for (let i = 1; i <= 10; i++) {
         createSlot(i, itemMap[i], 'pocket-slots');
     }
 
-    // Render Waist (6-7)
-    [6, 7].forEach(s => {
-        updateSpecificSlot(s, itemMap[s]);
+    // Render Equipment (Mapping specific metadata or names to slots)
+    items.forEach(item => {
+        const type = getEquipType(item);
+        if (type) {
+            const slot = document.querySelector(`.equip-item[data-type="${type}"]`);
+            if (slot && !slot.classList.contains('has-item')) {
+                populateEquipSlot(slot, item);
+            }
+        }
     });
 
-    // Render Backpack (8-22)
-    const hasBackpack = maxSlots >= 15;
-    const bpSection = document.getElementById('backpack-section');
+    // Render Backpack (11-25)
+    const hasBackpack = items.some(item => item.name === 'backpack') || maxSlots > 10;
+    const bpBtn = document.getElementById('backpack-toggle');
+    
     if (hasBackpack) {
-        bpSection.style.opacity = '1';
-        bpSection.style.pointerEvents = 'auto';
-        for (let i = 8; i <= maxSlots; i++) {
+        bpBtn.style.display = 'flex';
+        bpBtn.style.opacity = '1';
+        bpBtn.style.pointerEvents = 'auto';
+        const slotsToRender = Math.max(25, maxSlots);
+        for (let i = 11; i <= slotsToRender; i++) {
             createSlot(i, itemMap[i], 'backpack-slots');
         }
     } else {
-        bpSection.style.opacity = '0.2';
-        bpSection.style.pointerEvents = 'none';
+        bpBtn.style.display = 'none';
+        document.getElementById('backpack-grid').style.display = 'none';
+        backpackOpen = false;
     }
 
-    // Render Hands (1-2 - Note: These usually overlap with pockets in ox_inventory but we'll show them as mirrors)
-    [1, 2].forEach(s => {
-        updateSpecificSlot(s, itemMap[s], 'hand');
-    });
+    // Weapon Stats logic
+    const waistWeapon = items.find(item => item.slot === 26 || (getEquipType(item) === 'waist'));
+    updateWeaponStats(waistWeapon);
+}
+
+function getEquipType(item) {
+    const name = item.name.toLowerCase();
+    if (name.includes('hat') || name.includes('helmet') || name.includes('cap')) return 'hat';
+    if (name.includes('mask') || name.includes('balaclava')) return 'mask';
+    if (name.includes('shirt') || name.includes('jacket') || name.includes('top')) return 'top';
+    if (name.includes('pants') || name.includes('trousers') || name.includes('jeans')) return 'pants';
+    if (name.includes('shoes') || name.includes('boots') || name.includes('sneakers')) return 'shoes';
+    if (name.includes('chain') || name.includes('necklace')) return 'chain';
+    if (name.includes('weapon_') || item.type == 'weapon') return 'waist';
+    if (name.includes('backpack') || name.includes('bag')) return null; // Backpack is a separate grid trigger
+    if (name.includes('sling') || name.includes('holster')) return 'holster';
+    if (item.slot === 41) return 'lhand';
+    if (item.slot === 42) return 'rhand';
+    return null;
+}
+
+function updateWeaponStats(weapon) {
+    const overlay = document.querySelector('.no-weapon-overlay');
+    if (!weapon || !weapon.name.includes('weapon_')) {
+        overlay.style.opacity = '1';
+        return;
+    }
+    
+    overlay.style.opacity = '0';
+    
+    // Mock stats based on weapon name hash or simple mapping
+    const stats = {
+        damage: 60 + Math.random() * 30,
+        rate: 40 + Math.random() * 50,
+        accuracy: 70 + Math.random() * 20
+    };
+
+    document.getElementById('stat-damage').style.width = stats.damage + '%';
+    document.getElementById('stat-rate').style.width = stats.rate + '%';
+    document.getElementById('stat-accuracy').style.width = stats.accuracy + '%';
+}
+
+function populateEquipSlot(slot, item) {
+    slot.classList.add('has-item');
+    slot.innerHTML = `
+        <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img" onerror="this.src='nui://ox_inventory/web/images/default.png'">
+    `;
+    slot.onclick = () => selectItem(item);
 }
 
 function createSlot(slotNum, item, containerId) {
     const container = document.getElementById(containerId);
+    if (!container) return;
+    
     const div = document.createElement('div');
     div.className = 'inventory-slot' + (item ? ' has-item' : '');
     div.setAttribute('data-slot', slotNum);
+    div.draggable = !!item;
     
     if (item) {
-        const tier = getItemTier(item);
-        div.classList.add(tier);
         div.innerHTML = `
-            <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img">
+            <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img" onerror="this.src='nui://ox_inventory/web/images/default.png'">
             <div class="item-count">${item.count}</div>
         `;
         div.onclick = () => selectItem(item);
+        
+        div.ondragstart = (e) => {
+            e.dataTransfer.setData('fromSlot', slotNum);
+            div.classList.add('dragging');
+        };
+        
+        div.ondragend = () => {
+            div.classList.remove('dragging');
+        };
     } else {
         div.innerHTML = `<div class="slot-bg">${slotNum}</div>`;
     }
-    
+
+    div.ondragover = (e) => {
+        e.preventDefault();
+        div.classList.add('drag-over');
+    };
+
+    div.ondragleave = () => {
+        div.classList.remove('drag-over');
+    };
+
+    div.ondrop = (e) => {
+        e.preventDefault();
+        div.classList.remove('drag-over');
+        const fromSlot = e.dataTransfer.getData('fromSlot');
+        const toSlot = slotNum;
+
+        if (fromSlot && fromSlot != toSlot) {
+            fetch(`https://${GetParentResourceName()}/moveItem`, {
+                method: 'POST',
+                body: JSON.stringify({ from: parseInt(fromSlot), to: parseInt(toSlot) })
+            });
+        }
+    };
+
     container.appendChild(div);
-}
-
-function updateSpecificSlot(slotNum, item, type = 'waist') {
-    const slot = document.querySelector(`.inventory-slot.${type}[data-slot="${slotNum}"]`);
-    if (!slot) return;
-    
-    if (item) {
-        const tier = getItemTier(item);
-        slot.classList.add(tier);
-        slot.innerHTML = `
-            <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img">
-            <div class="item-count">${item.count}</div>
-        `;
-        slot.onclick = () => selectItem(item);
-    } else {
-        slot.innerHTML = `<div class="slot-bg">${slotNum}</div>`;
-    }
-}
-
-function getItemTier(item) {
-    if (!item) return '';
-    const name = item.name;
-    // Elite Tier
-    if (name.includes('black_site') || name.includes('executive') || name.includes('pure_gold') || name.includes('elixir')) return 'tier-elite';
-    // Rare Tier (Ransom Signature)
-    if (name.includes('tactical') || name.includes('military') || name.includes('kevlar') || name.includes('black_money')) return 'tier-rare';
-    // Uncommon Tier
-    if (name.includes('mining') || name.includes('mystic') || name.includes('bitcoin') || name.includes('dirty_money')) return 'tier-uncommon';
-    // Common
-    return 'tier-common';
 }
 
 function selectItem(item) {
     selectedItem = item;
     const info = document.getElementById('item-info');
-    const tier = getItemTier(item);
+    if (!info) return;
+    
     info.innerHTML = `
-        <h3 class="${tier}" style="padding: 10px; border-radius: 5px; margin-bottom: 10px;">${item.label.toUpperCase()}</h3>
-        <p style="font-size: 11px; opacity: 0.7; margin-bottom: 20px;">${item.description || 'No description available.'}</p>
-        <div style="font-size: 12px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 15px;">
-            WEIGHT: ${(item.weight / 1000).toFixed(2)}KG
+        <h3>${item.label.toUpperCase()}</h3>
+        <p>${item.description || 'TECHNICAL_DATA_UNAVAILABLE'}</p>
+        <div class="intel-meta">
+            <span>MASS</span>
+            <span>${(item.weight / 1000).toFixed(2)} KG</span>
         </div>
     `;
 }
 
 // Action Handlers
 document.querySelector('.btn-use').onclick = () => {
-    if (selectedItem) {
-        fetch(`https://${GetParentResourceName()}/useItem`, {
-            method: 'POST',
-            body: JSON.stringify({ slot: selectedItem.slot })
-        });
-    }
+    if (selectedItem) fetch(`https://${GetParentResourceName()}/useItem`, { method: 'POST', body: JSON.stringify({ slot: selectedItem.slot }) });
+};
+
+document.querySelector('.btn-give').onclick = () => {
+    if (selectedItem) fetch(`https://${GetParentResourceName()}/giveItem`, { method: 'POST', body: JSON.stringify({ slot: selectedItem.slot }) });
 };
 
 document.querySelector('.btn-drop').onclick = () => {
     if (selectedItem) {
-        fetch(`https://${GetParentResourceName()}/dropItem`, {
-            method: 'POST',
-            body: JSON.stringify({ slot: selectedItem.slot })
-        });
+        fetch(`https://${GetParentResourceName()}/dropItem`, { method: 'POST', body: JSON.stringify({ slot: selectedItem.slot }) });
+        selectedItem = null;
+        document.getElementById('item-info').innerHTML = '<p style="opacity: 0.5;">SELECT_ASSET_FOR_INTEL</p>';
     }
 };
 

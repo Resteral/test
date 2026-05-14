@@ -28,6 +28,7 @@ RegisterNetEvent('zh-hacker:server:plantGPSTracker', function(netId)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     local vehName = GetDisplayNameFromVehicleModel(GetEntityModel(vehicle))
     TriggerClientEvent('zh-hacker:client:createTrackerBlip', src, netId, vehName)
+    TriggerServerEvent('zh-hacker:server:addXP', 75)
     TriggerServerEvent('zh-oasis:server:addXP', 75, 'Vehicle Tracked')
 end)
 
@@ -39,6 +40,7 @@ RegisterNetEvent('zh-hacker:server:atmOverride', function()
     local amount = math.random(500, 2500)
     player.Functions.AddMoney('cash', amount, "ATM Override Hack")
     exports.qbx_core:Notify(src, string.format("ATM drained: $%d extracted.", amount), "success")
+    TriggerServerEvent('zh-hacker:server:addXP', 100)
     TriggerServerEvent('zh-oasis:server:addXP', 100, 'ATM Override')
 end)
 
@@ -46,6 +48,7 @@ end)
 RegisterNetEvent('zh-hacker:server:doorBypass', function()
     local src = source
     exports.qbx_core:Notify(src, "Door bypass signal transmitted. Entry window: 30 seconds.", "success")
+    TriggerServerEvent('zh-hacker:server:addXP', 150)
     TriggerServerEvent('zh-oasis:server:addXP', 150, 'Door Bypassed')
 end)
 
@@ -53,6 +56,7 @@ end)
 RegisterNetEvent('zh-hacker:server:camLoop', function()
     local src = source
     exports.qbx_core:Notify(src, "Security feed looped for 60 seconds. Cameras blind.", "success")
+    TriggerServerEvent('zh-hacker:server:addXP', 120)
     TriggerServerEvent('zh-oasis:server:addXP', 120, 'Cameras Looped')
 end)
 
@@ -60,6 +64,7 @@ end)
 RegisterNetEvent('zh-hacker:server:radioGhost', function()
     local src = source
     exports.qbx_core:Notify(src, "Radio signal ghosted for 5 minutes. Your transmissions are untraceable.", "success")
+    TriggerServerEvent('zh-hacker:server:addXP', 100)
     TriggerServerEvent('zh-oasis:server:addXP', 100, 'Radio Ghosted')
 end)
 
@@ -67,6 +72,7 @@ end)
 RegisterNetEvent('zh-hacker:server:vaultCrack', function()
     local src = source
     exports.qbx_core:Notify(src, "Vault terminal cracked. One security stage bypassed.", "success")
+    TriggerServerEvent('zh-hacker:server:addXP', 500)
     TriggerServerEvent('zh-oasis:server:addXP', 500, 'Vault Cracked')
 end)
 
@@ -83,6 +89,7 @@ RegisterNetEvent('zh-hacker:server:mdtWipe', function()
     else
         exports.qbx_core:Notify(src, "No active warrants found in MDT.", "inform")
     end
+    TriggerServerEvent('zh-hacker:server:addXP', 300)
     TriggerServerEvent('zh-oasis:server:addXP', 300, 'MDT Wiped')
 end)
 
@@ -96,6 +103,7 @@ RegisterNetEvent('zh-hacker:server:gpsJam', function(netId)
     TriggerClientEvent('zh-hacker:client:removeTrackerBlips', -1, netId)
     
     exports.qbx_core:Notify(src, "GPS Jammer active. Scrambling tracking signals...", "success")
+    TriggerServerEvent('zh-hacker:server:addXP', 200)
     TriggerServerEvent('zh-oasis:server:addXP', 200, 'Signal Jammed')
 end)
 
@@ -106,6 +114,7 @@ RegisterNetEvent('zh-hacker:server:heistExploit', function(type)
     local xp = { fleeca = 1000, pacific = 2500, vault = 5000 }
 
     exports.qbx_core:Notify(src, string.format("Exploit injected: %s protocol compromised.", labels[type]), "success")
+    TriggerServerEvent('zh-hacker:server:addXP', math.floor(xp[type] / 2))
     TriggerServerEvent('zh-oasis:server:addXP', xp[type], 'Heist System Compromised')
     
     -- In a full heist script, we would trigger the 'start' of a hack here
@@ -119,6 +128,7 @@ RegisterNetEvent('zh-hacker:server:ghostMode', function(active)
     
     if active then
         exports.qbx_core:Notify(src, "Ghost Signal active. You are now invisible to radar.", "success")
+        TriggerServerEvent('zh-hacker:server:addXP', 150)
         TriggerServerEvent('zh-oasis:server:addXP', 150, 'Ghost Mode Activated')
         
         -- Auto-disable after 5 minutes
@@ -151,5 +161,7 @@ RegisterNetEvent('zh-menus:server:usePoliceScanner', function()
     end
 
     TriggerClientEvent('zh-menus:client:syncPoliceBlips', src, policeData)
+    TriggerServerEvent('zh-hacker:server:addXP', 250)
     TriggerServerEvent('zh-oasis:server:addXP', 250, 'Police Network Breached')
 end)
+

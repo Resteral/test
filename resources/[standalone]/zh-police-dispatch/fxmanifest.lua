@@ -11,5 +11,5 @@ client_scripts {
 
 dependencies {
     'ox_lib',
-    'ps-dispatch'
+    -- 'ps-dispatch'
 }

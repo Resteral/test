@@ -1,34 +1,84 @@
-RegisterNetEvent('zh-inventory-pocket:server:useItem', function(slot)
+-- Inventory Actions
+RegisterServerEvent('zh-inventory-pocket:server:useItem', function(slot)
     local src = source
     exports.ox_inventory:UseItem(src, slot)
 end)
 
-RegisterNetEvent('zh-inventory-pocket:server:dropItem', function(slot)
+RegisterServerEvent('zh-inventory-pocket:server:dropItem', function(slot)
     local src = source
-    -- Logic to drop item from specific slot
-    -- ox_inventory handles this usually via NUI, but we can call internal
-    RegisterNetEvent('zh-inventory:server:lootCache', function()
-    local src = source
-    local loot = {
-        { name = 'weapon_frame', chance = 30, amount = 1 },
-        { name = 'weapon_barrel', chance = 50, amount = 1 },
-        { name = 'weapon_trigger', chance = 60, amount = 1 },
-        { name = 'metal_scrap', chance = 80, amount = math.random(10, 20) },
-        { name = 'steel', chance = 40, amount = math.random(5, 10) }
-    }
+    local item = exports.ox_inventory:GetSlot(src, slot)
+    if item then
+        exports.ox_inventory:RemoveItem(src, item.name, item.count, nil, slot)
+    end
+end)
 
-    local itemsAdded = 0
-    for _, item in ipairs(loot) do
-        if math.random(100) <= item.chance then
-            exports.ox_inventory:AddItem(src, item.name, item.amount)
-            itemsAdded = itemsAdded + 1
+RegisterServerEvent('zh-inventory-pocket:server:giveItem', function(targetId, slot)
+    local src = source
+    local item = exports.ox_inventory:GetSlot(src, slot)
+    if item then
+        if exports.ox_inventory:AddItem(targetId, item.name, item.count, item.metadata) then
+            exports.ox_inventory:RemoveItem(src, item.name, item.count, nil, slot)
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Transfer Successful', description = 'Asset handed over securely.', type = 'success' })
+            TriggerClientEvent('ox_lib:notify', targetId, { title = 'Asset Received', description = 'An operative has handed you hardware.', type = 'inform' })
         end
     end
+end)
 
-    if itemsAdded > 0 then
-        exports.qbx_core:Notify(src, "You found some high-tier components in the wreckage.", "success")
-        TriggerServerEvent('zh-oasis:server:addXP', 150, 'Supply Cache Scavenged')
+RegisterServerEvent('zh-inventory-pocket:server:moveItem', function(data)
+    local src = source
+    local fromSlot = tonumber(data.from)
+    local toSlot = tonumber(data.to)
+    
+    if fromSlot and toSlot then
+        exports.ox_inventory:SetSlot(src, fromSlot, toSlot)
+    end
+end)
+
+RegisterServerEvent('zh-inventory-pocket:server:showID', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    local coords = GetEntityCoords(GetPlayerPed(src))
+    local nearbyPlayers = exports.qbx_core:GetPlayersFromCoords(coords, 3.0)
+    
+    local idData = {
+        name = player.PlayerData.charinfo.firstname .. " " .. player.PlayerData.charinfo.lastname,
+        dob = player.PlayerData.charinfo.birthdate,
+        gender = player.PlayerData.charinfo.gender == 0 and "M" or "F",
+        job = player.PlayerData.job.label
+    }
+
+    for _, v in ipairs(nearbyPlayers) do
+        TriggerClientEvent('zh-inventory-pocket:client:showIDCard', v, idData)
+    end
+end)
+
+-- Chain Snatching Mechanic (Existing)
+RegisterServerEvent('zh-inventory:server:snatchChain', function(targetId)
+    local src = source
+    local victim = qbx:GetPlayer(targetId)
+    local robber = qbx:GetPlayer(src)
+
+    if not victim or not robber then return end
+
+    -- Check if victim is dead or downed
+    local victimData = victim.PlayerData
+    if victimData.metadata['isdead'] or victimData.metadata['inlaststand'] then
+        -- Search for syndicate_chain in victim inventory
+        local chain = exports.ox_inventory:GetItem(targetId, 'syndicate_chain', nil, false)
+        
+        if chain and chain.count > 0 then
+            if exports.ox_inventory:RemoveItem(targetId, 'syndicate_chain', 1) then
+                exports.ox_inventory:AddItem(src, 'syndicate_chain', 1)
+                TriggerClientEvent('ox_lib:notify', src, { title = 'Jewelry Snatch', description = 'You snatched the Syndicate Gold Chain!', type = 'success' })
+                TriggerClientEvent('ox_lib:notify', targetId, { title = 'Robbed', description = 'Your Syndicate Gold Chain was snatched!', type = 'error' })
+                
+                -- Force visual update for victim (remove chain drawable)
+                TriggerClientEvent('zh-inventory:client:forceRemoveChain', targetId)
+            end
+        else
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Empty Handed', description = 'Target is not wearing a Syndicate Chain.', type = 'error' })
+        end
     else
-        exports.qbx_core:Notify(src, "The cache seems to have been picked clean already.", "inform")
+        TriggerClientEvent('ox_lib:notify', src, { title = 'Tactical Error', description = 'Target must be neutralized before snatching.', type = 'error' })
     end
 end)

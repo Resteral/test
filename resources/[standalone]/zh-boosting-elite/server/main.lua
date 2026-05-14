@@ -24,4 +24,17 @@ RegisterNetEvent('zh-boosting:server:spawnBoostVehicle', function(model, coords,
     TriggerClientEvent('zh-boosting:client:setBoostData', src, netId, tier)
 end)
 
+RegisterNetEvent('zh-boosting:server:unlockBoostVehicle', function(netId)
+    local entity = NetworkGetEntityFromNetworkId(netId)
+    SetVehicleDoorsLocked(entity, 1) -- Unlocked
+    SetVehicleAlarm(entity, false)
+end)
+
+RegisterNetEvent('zh-boosting:server:trackerOffline', function(netId)
+    local src = source
+    -- Potentially notify police that they lost the signal
+    TriggerClientEvent('zh-police:client:signalLost', -1, netId)
+    TriggerEvent('zh-phone:server:addHackingXP', src, 250)
+end)
+
 print("^2[ZH Boosting Elite]^7 High-Tier Vehicle Network Online.")

@@ -402,6 +402,12 @@ local function getResponse(option, server)
     return response
 end
 
+RegisterCommand('target_reset', function()
+    state.setActive(false)
+    SetNuiFocus(false, false)
+    SendNuiMessage('{"event": "visible", "state": false}')
+end)
+
 RegisterNUICallback('select', function(data, cb)
     cb(1)
 

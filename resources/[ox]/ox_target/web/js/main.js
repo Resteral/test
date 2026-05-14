@@ -2,7 +2,7 @@ import { createOptions } from "./createOptions.js";
 
 const optionsWrapper = document.getElementById("options-wrapper");
 const body = document.body;
-const eye = document.getElementById("eyeSvg");
+const eye = document.getElementById("eye");
 
 window.addEventListener("message", (event) => {
   switch (event.data.event) {

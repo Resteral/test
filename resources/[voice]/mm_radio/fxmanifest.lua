@@ -36,5 +36,6 @@ files {
 dependencies {
     'pma-voice',
     'ox_lib',
+    'ox_inventory',
     '/onesync'
 }

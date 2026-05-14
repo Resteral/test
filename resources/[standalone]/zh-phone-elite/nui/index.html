@@ -3,127 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZH-Phone Elite</title>
+    <title>Ransom Elite OS</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
     <div id="phone-wrapper">
-        <div class="mesh-bg"></div>
-        <div class="screen-glare"></div>
-        <div class="notch"></div>
-        
-        <div class="status-bar">
-            <span id="phone-time">12:00</span>
-            <div class="status-icons">
-                <i class="fas fa-signal"></i>
-                <i class="fas fa-wifi"></i>
-                <div class="battery"><div class="level"></div></div>
-            </div>
-        </div>
-
-        <!-- Home Screen -->
-        <div id="home-screen">
-            <div class="app-grid">
-                <!-- Consolidated Hubs -->
-                <div class="app-icon folder" data-folder="ops" style="--bg: linear-gradient(135deg, #1a1a1a, #000); --delay: 0s;">
-                    <div class="icon-inner"><i class="fas fa-skull-crossbones"></i></div>
-                    <span class="app-label">Operations</span>
-                </div>
-                <div class="app-icon folder" data-folder="social" style="--bg: linear-gradient(135deg, #1a1a1a, #000); --delay: 0.2s;">
-                    <div class="icon-inner"><i class="fas fa-users"></i></div>
-                    <span class="app-label">Social</span>
-                </div>
-                <div class="app-icon folder" data-folder="city" style="--bg: linear-gradient(135deg, #1a1a1a, #000); --delay: 0.4s;">
-                    <div class="icon-inner"><i class="fas fa-city"></i></div>
-                    <span class="app-label">City</span>
-                </div>
-                <div class="app-icon folder" data-folder="hardware" style="--bg: linear-gradient(135deg, #1a1a1a, #000); --delay: 0.6s;">
-                    <div class="icon-inner"><i class="fas fa-microchip"></i></div>
-                    <span class="app-label">Hardware</span>
+        <div class="phone-inner">
+            <!-- Lock Screen -->
+            <div id="lock-screen" onclick="unlockPhone()">
+                <div class="lock-time" id="lock-time">00:00</div>
+                <div class="lock-date" id="lock-date">Monday, May 13</div>
+                <div class="lock-hint">
+                    <i class="fas fa-fingerprint"></i>
+                    <span>Biometric Unlock Active</span>
                 </div>
             </div>
 
-            <!-- Folder Overlays (Dynamic) -->
-            <div id="folder-overlay" style="display: none;">
-                <div class="folder-content">
-                    <h2 id="folder-name">FOLDER_NAME</h2>
-                    <div id="folder-app-grid" class="app-grid"></div>
-                </div>
-            </div>
-
-            <div class="dock">
-                <div class="dock-icon" onclick="openApp('phone')"><i class="fas fa-phone"></i></div>
-                <div class="dock-icon" onclick="openApp('browser')"><i class="fas fa-globe"></i></div>
-                <div class="dock-icon" onclick="openApp('camera')"><i class="fas fa-camera"></i></div>
-                <div class="dock-icon" onclick="openApp('music')"><i class="fas fa-music"></i></div>
-            </div>
-        </div>
-
-        <!-- App Container -->
-        <div id="app-container">
-            <div id="app-birdy" class="app-screen"></div>
-            <div id="app-syndicate" class="app-screen"></div>
-            <div id="app-content"></div>
-        </div>
-
-        <!-- Hacker Minigame -->
-        <!-- Call Overlay -->
-        <div id="call-screen" class="app-screen" style="display: none; background: rgba(0,0,0,0.9); z-index: 1000;">
-            <div id="video-feed" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: none;"></div>
-            <div class="call-info" style="text-align: center; margin-top: 80px;">
-                <div id="call-avatar" style="width: 100px; height: 100px; border-radius: 50%; background: var(--accent); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: black;">?</div>
-                <h2 id="call-name" style="font-size: 24px; margin-bottom: 5px;">UNKNOWN_SIGNAL</h2>
-                <div id="call-status" style="font-size: 12px; color: var(--text-dim); letter-spacing: 2px;">ENCRYPTING...</div>
-            </div>
+            <div class="dynamic-island"></div>
             
-            <div class="call-actions" style="position: absolute; bottom: 60px; width: 100%; display: flex; justify-content: space-around; padding: 0 40px;">
-                <button onclick="endCall()" style="width: 60px; height: 60px; border-radius: 50%; background: var(--danger); border: none; color: white; font-size: 24px;"><i class="fas fa-phone-slash"></i></button>
-                <button id="answer-btn" onclick="answerCall()" style="width: 60px; height: 60px; border-radius: 50%; background: var(--success); border: none; color: black; font-size: 24px;"><i class="fas fa-phone"></i></button>
-            </div>
+            <!-- Home Screen -->
+            <div class="phone-bg"></div>
             
-            <div style="position: absolute; bottom: 150px; width: 100%; display: flex; justify-content: center; gap: 20px;">
-                <button id="speaker-btn" onclick="toggleSpeaker()" class="call-mini-btn"><i class="fas fa-volume-up"></i></button>
-                <button id="video-btn" onclick="toggleVideo()" class="call-mini-btn"><i class="fas fa-video"></i></button>
-            </div>
-        </div>
+            <div id="home-screen">
+                <div class="status-bar">
+                    <span id="phone-time-small">00:00</span>
+                    <div class="status-icons">
+                        <i class="fas fa-signal" style="margin-right: 5px;"></i>
+                        <i class="fas fa-wifi" style="margin-right: 5px;"></i>
+                        <i class="fas fa-battery-three-quarters"></i>
+                    </div>
+                </div>
 
-        <div id="app-header" style="display: none;">
-            <div class="hack-window">
-                <div class="hack-scanner"></div>
-                <h2 class="hack-title">ENCRYPTED LINK</h2>
-                <div id="hack-sequence"></div>
-                <input type="text" id="hack-input" maxlength="6">
-                <div id="hack-grid">
-                    <div class="hack-btn" data-id="1"></div><div class="hack-btn" data-id="2"></div><div class="hack-btn" data-id="3"></div>
-                    <div class="hack-btn" data-id="4"></div><div class="hack-btn" data-id="5"></div><div class="hack-btn" data-id="6"></div>
-                    <div class="hack-btn" data-id="7"></div><div class="hack-btn" data-id="8"></div><div class="hack-btn" data-id="9"></div>
+                <div class="bg-clock" id="bg-clock">00:00</div>
+
+                <!-- Dashboard Widgets -->
+                <div class="widget-container">
+                    <div class="phone-widget accent">
+                        <div class="widget-label">CRYPTO_BALANCE</div>
+                        <div class="widget-value" id="widget-credits">0.0 RC</div>
+                        <div class="widget-footer">Synced with Oasis Network</div>
+                    </div>
+                    <div class="phone-widget">
+                        <div class="widget-label">ACTIVE_CONTRACTS</div>
+                        <div class="widget-value">0</div>
+                        <div class="widget-footer">No active bounties</div>
+                    </div>
+                </div>
+
+                <div class="app-grid" id="main-app-grid">
+                    <!-- Apps will be dynamically injected here -->
+                </div>
+
+                <div style="flex: 1;"></div>
+
+                <div class="phone-dock" id="dock-app-grid">
+                    <!-- Dock apps will be dynamically injected here -->
                 </div>
             </div>
-        </div>
 
-        <!-- Incoming Call Overlay -->
-        <div id="call-overlay" style="display: none;">
-            <div class="call-info">
-                <div class="caller-avatar"><i class="fas fa-user-secret"></i></div>
-                <h2 id="caller-name">CIPHER_NULL</h2>
-                <p id="call-status">DECRYPTING...</p>
+            <!-- Global App Container -->
+            <div id="app-container">
+                <div class="app-header">
+                    <button class="back-btn" onclick="closeApp()"><i class="fas fa-chevron-left"></i></button>
+                    <span id="current-app-name">APP_NAME</span>
+                    <div style="width: 38px;"></div>
+                </div>
+                <div id="app-content-area">
+                    <!-- Individual app screens injected here -->
+                </div>
             </div>
-            <div class="call-actions">
-                <div class="action-btn" id="btn-speaker" onclick="toggleSpeaker()"><i class="fas fa-volume-up"></i><span>Speaker</span></div>
-                <div class="action-btn" id="btn-mute-radio" onclick="toggleRadioMute()"><i class="fas fa-radio"></i><span>Mute Rad</span></div>
-                <div class="action-btn" id="btn-mute-call" onclick="toggleCallMute()"><i class="fas fa-microphone-slash"></i><span>Mute Mic</span></div>
-            </div>
-            <div class="call-bottom">
-                <div class="call-btn decline" onclick="endCall()"><i class="fas fa-phone-slash"></i></div>
-                <div class="call-btn accept" onclick="acceptCall()"><i class="fas fa-phone"></i></div>
-            </div>
-        </div>
 
-        <div class="home-indicator" onclick="closeApp()"></div>
+            <!-- Control Center Overlay -->
+            <div id="control-center">
+                <div class="cc-header">SYSTEM CONTROL</div>
+                <div class="cc-grid">
+                    <div class="cc-tile active" onclick="toggleCC(this)">
+                        <i class="fas fa-wifi"></i>
+                        <div class="cc-tile-info">
+                            <span class="cc-tile-label">WiFi</span>
+                            <span class="cc-tile-status">Connected</span>
+                        </div>
+                    </div>
+                    <div class="cc-tile active" onclick="toggleCC(this)">
+                        <i class="fas fa-signal"></i>
+                        <div class="cc-tile-info">
+                            <span class="cc-tile-label">Cellular</span>
+                            <span class="cc-tile-status">5G Elite</span>
+                        </div>
+                    </div>
+                    <div class="cc-tile" onclick="toggleCC(this)">
+                        <i class="fas fa-plane"></i>
+                        <div class="cc-tile-info">
+                            <span class="cc-tile-label">Airplane</span>
+                            <span class="cc-tile-status">Off</span>
+                        </div>
+                    </div>
+                    <div class="cc-tile" onclick="toggleCC(this)">
+                        <i class="fas fa-moon"></i>
+                        <div class="cc-tile-info">
+                            <span class="cc-tile-label">DND</span>
+                            <span class="cc-tile-status">Inactive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home Gesture Indicator -->
+            <div class="home-indicator" onclick="handleHomePress()"></div>
+        </div>
     </div>
 
-    <script src="voice_engine.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

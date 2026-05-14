@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="store-app">
+        <div class="sidebar">
+            <div class="brand">ELITE_CORE</div>
+            <div class="nav-item active" onclick="switchCategory('gear', this)"><i class="fas fa-vest"></i> Tactical Gear</div>
+            <div class="nav-item" onclick="switchCategory('weapons', this)"><i class="fas fa-gun"></i> Advanced Armory</div>
+            <div class="nav-item" onclick="switchCategory('vehicles', this)"><i class="fas fa-car"></i> Exotic Assets</div>
+            <div class="nav-item" onclick="switchCategory('upgrades', this)"><i class="fas fa-microchip"></i> System Upgrades</div>
+            <div style="flex: 1;"></div>
+            <div class="balance-box">
+                <span class="label">SYNDICATE BALANCE</span>
+                <span class="value" id="cash-balance">$0</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h2 id="cat-title">Tactical Gear</h2>
+                <button class="close-btn" onclick="closeStore()">X</button>
+            </div>
+            <div class="item-grid" id="item-grid">
+                <!-- Items injected via JS -->
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

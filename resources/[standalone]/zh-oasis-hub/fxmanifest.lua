@@ -19,9 +19,13 @@ client_scripts {
 }
 
 server_scripts {
+    '@oxmysql/lib/MySQL.lua',
+    '@ox_lib/init.lua',
     'server/main.lua',
     'server/xp.lua',
-    'server/vip.lua'
+    'server/vip.lua',
+    'server/rewards.lua',
+    'server/group_bank.lua'
 }
 
 dependencies {

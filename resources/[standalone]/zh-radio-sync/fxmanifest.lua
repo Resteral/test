@@ -6,12 +6,15 @@ author 'ZH'
 version '1.0.0'
 
 client_scripts {
+    '@ox_lib/init.lua',
     'client/main.lua'
 }
 
 server_scripts {
+    '@ox_lib/init.lua',
     'server/main.lua'
 }
+
 
 dependencies {
     'pma-voice',

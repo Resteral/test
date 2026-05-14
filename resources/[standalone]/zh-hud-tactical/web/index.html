@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tactical HUD</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="hud-container">
+        <!-- Center Point -->
+        <div id="crosshair-center">
+            <div class="crosshair-bar bar-v top"></div>
+            <div class="crosshair-bar bar-v bottom"></div>
+            <div class="crosshair-bar bar-h left"></div>
+            <div class="crosshair-bar bar-h right"></div>
+        </div>
+
+        <!-- Tactical Circular Bars -->
+        <svg class="tactical-svg" viewBox="0 0 100 100">
+            <!-- Health Bar (Bottom) -->
+            <path class="hud-path health-bar" d="M 50 90 A 40 40 0 0 1 10 50" />
+            <!-- Armor Bar (Right) -->
+            <path class="hud-path armor-bar" d="M 90 50 A 40 40 0 0 1 50 90" />
+            <!-- Ammo Bar (Top) -->
+            <path class="hud-path ammo-bar" d="M 50 10 A 40 40 0 0 1 90 50" />
+            <!-- Stamina Bar (Left) -->
+            <path class="hud-path stamina-bar" d="M 10 50 A 40 40 0 0 1 50 10" />
+
+            <!-- Dynamic Segments -->
+            <path id="health-progress" class="hud-progress health" d="M 50 90 A 40 40 0 0 1 10 50" />
+            <path id="armor-progress" class="hud-progress armor" d="M 90 50 A 40 40 0 0 1 50 90" />
+            <path id="ammo-progress" class="hud-progress ammo" d="M 50 10 A 40 40 0 0 1 90 50" />
+            <path id="stamina-progress" class="hud-progress stamina" d="M 10 50 A 40 40 0 0 1 50 10" />
+        </svg>
+
+        <!-- Ammo Count Display -->
+        <div id="ammo-text">
+            <span id="clip">00</span><span id="divider">/</span><span id="total">00</span>
+        </div>
+
+        <!-- Settings Dashboard -->
+        <div id="settings-menu">
+            <div class="settings-header">TACTICAL_CALIBRATION</div>
+            <div class="setting-row">
+                <span>SHOOTER CROSSHAIR</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-shooter" onchange="updateSettings()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <span>UI SCALE</span>
+                <input type="range" min="0.5" max="1.5" step="0.1" value="1.0" id="ui-scale" oninput="updateSettings()">
+            </div>
+            <button class="save-btn" onclick="toggleSettings()">CLOSE_DASHBOARD</button>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

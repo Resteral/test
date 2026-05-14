@@ -124,3 +124,34 @@ RegisterNetEvent('zh-banking:server:retrieveSkimmer', function(coords)
         exports.qbx_core:Notify(src, "You do not have authorization to retrieve this data.", "error")
     end
 end)
+
+-- Wallet Snatch Logic
+RegisterNetEvent('zh-banking:server:initiateSnatch', function(targetId)
+    local src = source
+    local target = targetId
+    
+    -- Start synchronized minigame
+    TriggerClientEvent('zh-banking:client:startSnatchMinigame', src, true, target)
+    TriggerClientEvent('zh-banking:client:startSnatchMinigame', target, false, src)
+end)
+
+RegisterNetEvent('zh-banking:server:resolveSnatch', function(targetId, success)
+    local src = source
+    local attacker = src
+    local victim = targetId
+    
+    if success then
+        -- Attacker won, remove wallet from victim and give to attacker
+        local walletCount = exports.ox_inventory:GetItemCount(victim, 'wallet')
+        if walletCount > 0 then
+            exports.ox_inventory:RemoveItem(victim, 'wallet', 1)
+            exports.ox_inventory:AddItem(attacker, 'wallet', 1)
+            exports.qbx_core:Notify(attacker, "You snatched the wallet!", "success")
+            exports.qbx_core:Notify(victim, "Your wallet was stolen!", "error")
+        else
+            -- Check for visa_card if wallet is abstraction
+            exports.ox_inventory:RemoveItem(victim, 'visa_card', 1)
+            exports.ox_inventory:AddItem(attacker, 'visa_card', 1)
+        end
+    end
+end)

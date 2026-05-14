@@ -34,15 +34,25 @@ body {
     background: none !important;
 }
 
-.status-stack {
+/* Minimap Survival Overlays */
+.minimap-overlay {
+    position: absolute;
+    bottom: 1.2vh; /* Aligned with bottom of radar */
+    left: 1.5vw;
+    width: 14.2vw; /* Width of standard radar */
+    height: 10px;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    background: transparent !important;
-    padding: 10px;
-    border: none !important;
-    box-shadow: none !important;
-    pointer-events: none;
+    gap: 2px;
+    z-index: 10;
+}
+
+.survival-bar {
+    flex: 1;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
 }
 
 .status-item {
@@ -74,9 +84,10 @@ body {
 
 .bar-fill {
     height: 100%;
+    width: 100%;
     background: var(--oasis-blue);
     box-shadow: 0 0 15px var(--oasis-blue);
-    transition: width 0.4s ease-out;
+    transition: width 0.5s ease-out;
 }
 
 /* Status Specific Colors */
@@ -91,6 +102,12 @@ body {
 
 #stress .icon { color: #b2ff59; text-shadow: 0 0 10px #b2ff59; }
 #stress .bar-fill { background: #b2ff59; box-shadow: 0 0 15px #b2ff59; }
+
+#hunger .icon { color: #ff9800; text-shadow: 0 0 10px #ff9800; }
+#hunger .bar-fill { background: #ff9800; box-shadow: 0 0 15px #ff9800; }
+
+#thirst .icon { color: #00bcd4; text-shadow: 0 0 10px #00bcd4; }
+#thirst .bar-fill { background: #00bcd4; box-shadow: 0 0 15px #00bcd4; }
 
 #location-info {
     margin-left: 5px;
@@ -126,6 +143,13 @@ body {
     text-transform: uppercase;
     color: var(--oasis-gold);
 }
+
+/* Layouts */
+.layout-minimal .bar-bg { display: none; }
+.layout-minimal .status-item { gap: 0; }
+.layout-minimal .icon { width: 30px; height: 30px; font-size: 18px; }
+
+.layout-tactical .status-stack { display: none; } /* Bars moved to crosshair */
 
 /* Theme Overrides */
 .theme-crimson { --oasis-gold: #ff1744; --oasis-blue: #ff1744; }

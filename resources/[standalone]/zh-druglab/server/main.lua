@@ -1,7 +1,6 @@
 -- ZH-Druglab: Ransom Production Server Logic
 local inventory = exports.ox_inventory
 
-<<<<<<< HEAD
 local QBX = exports['qbx_core']
 
 -- All plants in the world: plantId -> plantData
@@ -95,7 +94,7 @@ function LoadAllPlants()
                 id = row.id,
                 owner = row.owner,
                 drugType = row.drug_type,
-                position = vector3(row.position_x, row.position_y, row.position_z),
+                position = vector3(tonumber(row.position_x) or 0.0, tonumber(row.position_y) or 0.0, tonumber(row.position_z) or 0.0),
                 currentStage = row.current_stage,
                 quality = row.quality,
                 needsWater = row.needs_water == 1,
@@ -238,4 +237,12 @@ end)
 -- ============================================================================
 
 exports('GetAllPlants', function() return allPlants end)
-exports('GetPlayerPlantCount', GetPlayerPlantCount)
+exports('GetPlayerPlantCount', function(citizenId)
+    local count = 0
+    for _, plant in pairs(allPlants) do
+        if plant.owner == citizenId then
+            count = count + 1
+        end
+    end
+    return count
+end)

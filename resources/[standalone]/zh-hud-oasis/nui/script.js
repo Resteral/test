@@ -2,10 +2,8 @@ window.addEventListener('message', function(event) {
     const data = event.data;
 
     if (data.type === "updateStatus") {
-        if (data.health !== undefined) updateBar("health", data.health);
-        if (data.armor !== undefined) updateBar("armor", data.armor);
-        if (data.stamina !== undefined) updateBar("stamina", data.stamina);
-        if (data.stress !== undefined) updateBar("stress", data.stress);
+        if (data.hunger !== undefined) updateBar("hunger", data.hunger);
+        if (data.thirst !== undefined) updateBar("thirst", data.thirst);
         
         if (data.postal) {
             document.getElementById('postal-text').innerText = data.postal;
@@ -19,7 +17,13 @@ window.addEventListener('message', function(event) {
     }
 
     if (data.type === "setTheme") {
-        document.body.className = data.theme;
+        document.body.classList.remove("theme-standard", "theme-azure", "theme-crimson", "theme-emerald");
+        document.body.classList.add(data.theme);
+    }
+
+    if (data.type === "setLayout") {
+        document.body.classList.remove("layout-standard", "layout-minimal", "layout-tactical");
+        document.body.classList.add("layout-" + data.layout);
     }
 });
 
@@ -31,8 +35,6 @@ function updateBar(id, percent) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    updateBar("health", 0);
-    updateBar("armor", 0);
-    updateBar("stamina", 0);
-    updateBar("stress", 0);
+    updateBar("hunger", 100);
+    updateBar("thirst", 100);
 });

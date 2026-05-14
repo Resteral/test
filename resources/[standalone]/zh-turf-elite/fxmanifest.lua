@@ -25,7 +25,8 @@ client_scripts {
     'client/events.lua',
     'client/rules.lua',
     'client/test_menu.lua',
-    'client/chains.lua'
+    'client/chains.lua',
+    'client/sprays.lua'
 }
 
 server_scripts {
@@ -42,7 +43,8 @@ server_scripts {
     'server/events.lua',
     'server/test.lua',
     'server/businesses.lua',
-    'server/quests.lua'
+    'server/quests.lua',
+    'server/sprays.lua'
 }
 
 exports {

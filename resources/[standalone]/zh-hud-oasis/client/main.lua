@@ -5,7 +5,7 @@ CreateThread(function()
     
     -- Attempt to hide other framework HUDs
     TriggerEvent('hud:client:UpdateHud', false) -- Common QBCore HUD toggle
-    exports['qbx_hud']:SetHudVisibility(false) -- QBX specific hide
+    TriggerEvent('qbx_hud:client:hideHud') -- QBX specific hide
     
     while true do
         -- Force Minimap Persistence
@@ -39,6 +39,11 @@ CreateThread(function()
             local health = (GetEntityHealth(ped) - 100)
             local armor = GetPedArmour(ped)
             
+            -- Get Survival Data from QBX
+            local playerData = exports.qbx_core:GetPlayerData()
+            local hunger = playerData.metadata.hunger or 100
+            local thirst = playerData.metadata.thirst or 100
+            
             -- Get Street and Zone
             local streetHash, _ = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
             local streetName = GetStreetNameFromHashKey(streetHash)
@@ -52,13 +57,15 @@ CreateThread(function()
                 type = "updateStatus",
                 health = health,
                 armor = armor,
+                hunger = hunger,
+                thirst = thirst,
                 stamina = 100 - GetPlayerSprintStaminaRemaining(PlayerId()),
                 postal = postal,
                 street = streetName,
                 zone = zoneLabel
             })
         end
-        Wait(250) -- Increased frequency for smoother updates
+        Wait(250)
     end
 end)
 
@@ -72,6 +79,11 @@ RegisterCommand('hud', function()
                 title = 'Visual Themes',
                 description = 'Change the HUD color profile',
                 menu = 'hud_themes'
+            },
+            {
+                title = 'HUD Layout',
+                description = 'Choose between Standard, Minimal, or Tactical Arcs',
+                menu = 'hud_layouts'
             },
             {
                 title = 'Toggle Minimap',
@@ -90,6 +102,20 @@ RegisterCommand('hud', function()
                     exports.qbx_core:Notify('Focus Reset', 'success')
                 end
             }
+        }
+    })
+
+    lib.registerContext({
+        id = 'hud_layouts',
+        title = 'HUD_LAYOUTS',
+        menu = 'oasis_hud_settings',
+        options = {
+            { title = 'Standard (Bars)', onSelect = function() SendNUIMessage({type = "setLayout", layout = "standard"}) end },
+            { title = 'Minimal (Icons)', onSelect = function() SendNUIMessage({type = "setLayout", layout = "minimal"}) end },
+            { title = 'Tactical (Crosshair Arcs)', onSelect = function() 
+                SendNUIMessage({type = "setLayout", layout = "tactical"}) 
+                ExecuteCommand('crosshair tactical') -- Sync with crosshair script
+            end },
         }
     })
 

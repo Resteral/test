@@ -1,1029 +1,579 @@
+let isPhoneOpen = false;
+let isLocked = true;
 let currentApp = null;
-let radioFrequency = 0.0;
+let isEditMode = false;
+
+// State management
+let installedApps = ['phone', 'messages', 'banking', 'settings', 'appstore'];
+let availableApps = [
+    { id: 'syndicate', label: 'Syndicate', icon: 'fas fa-users-viewfinder', color: '#e74c3c' },
+    { id: 'darkweb', label: 'Darkweb', icon: 'fas fa-spider', color: '#1a1a1a' },
+    { id: 'housing', label: 'Housing', icon: 'fas fa-house-chimney-window', color: '#5856d6' },
+    { id: 'instapixel', label: 'InstaPixel', icon: 'fab fa-instagram', color: '#e4405f' },
+    { id: 'birdy', label: 'Birdy', icon: 'fab fa-twitter', color: '#1da1f2' },
+    { id: 'contracts', label: 'Contracts', icon: 'fas fa-file-contract', color: '#8e44ad' },
+];
+
+let coreApps = [
+    { id: 'boot', label: 'Boot Menu', icon: 'fas fa-terminal', color: '#333' },
+    { id: 'phone', label: 'Calls', icon: 'fas fa-phone-flip', color: '#4cd964', dock: true },
+    { id: 'messages', label: 'Messages', icon: 'fas fa-message', color: '#007aff', dock: true },
+    { id: 'banking', label: 'Banking', icon: 'fas fa-building-columns', color: '#22c55e' },
+    { id: 'appstore', label: 'App Store', icon: 'fas fa-store', color: '#f59e0b' },
+    { id: 'settings', label: 'Settings', icon: 'fas fa-gear', color: '#8e8e93', dock: true },
+];
 
 window.addEventListener('message', (event) => {
     const data = event.data;
-
     if (data.action === 'openPhone') {
-        document.getElementById('phone-wrapper').classList.add('visible');
+        if (data.installedApps) installedApps = data.installedApps;
+        document.getElementById('phone-wrapper').classList.add('active');
+        isPhoneOpen = true;
         updateTime();
+        renderApps();
     } else if (data.action === 'closePhone') {
-        document.getElementById('phone-wrapper').classList.remove('visible');
-    } else if (data.action === 'updateSyndicate') {
-        if (currentApp === 'syndicate') {
-            renderSyndicate(data.payload);
-        } else if (currentApp === 'leaderboard') {
-            renderLeaderboard(data.payload.leaderboard);
-        }
-    } else if (data.action === 'startHackerGame') {
-        startHackerGame(data.type, data.difficulty);
-    }
-});
-
-function updateTime() {
-    const now = new Date();
-    const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-    document.getElementById('phone-time').innerText = timeStr;
-}
-setInterval(updateTime, 1000);
-
-// App Routing
-document.querySelectorAll('.app-icon').forEach(icon => {
-    icon.addEventListener('click', () => {
-        if (icon.classList.contains('folder')) {
-            const folder = icon.getAttribute('data-folder');
-            openFolder(folder);
-        } else {
-            const app = icon.getAttribute('data-app');
-            openApp(app);
-        }
-    });
-});
-
-const folderData = {
-    ops: {
-        name: 'OPERATIONS',
-        apps: [
-            { id: 'nexus', name: 'Ransom Hub', icon: 'microchip' },
-            { id: 'quests', name: 'Ransom Log', icon: 'book' },
-            { id: 'syndicate', name: 'Ransom Ops', icon: 'shield-halved' },
-            { id: 'leaderboard', name: 'Ranks', icon: 'trophy' },
-            { id: 'blackmarket', name: 'Ghost', icon: 'ghost' }
-        ]
-    },
-    social: {
-        name: 'SOCIAL_HUB',
-        apps: [
-            { id: 'phone', name: 'Comms', icon: 'phone' },
-            { id: 'birdy', name: 'Birdy', icon: 'crow' },
-            { id: 'messages', name: 'Signal', icon: 'message' },
-            { id: 'contacts', name: 'Intel', icon: 'address-book' }
-        ]
-    },
-    city: {
-        name: 'CITY_SERVICES',
-        apps: [
-            { id: 'banking', name: 'Finance', icon: 'bank' },
-            { id: 'housing', name: 'Oasis', icon: 'home' },
-            { id: 'jobs', name: 'Work', icon: 'briefcase' },
-            { id: 'nav', name: 'GPS', icon: 'location-arrow' }
-        ]
-    },
-    hardware: {
-        name: 'HARDWARE',
-        apps: [
-            { id: 'forge', name: 'Forge', icon: 'hammer' },
-            { id: 'radio', name: 'Link', icon: 'radio' },
-            { id: 'settings', name: 'Config', icon: 'cog' }
-        ]
-    }
-};
-
-function openFolder(folderId) {
-    const data = folderData[folderId];
-    const overlay = document.getElementById('folder-overlay');
-    const name = document.getElementById('folder-name');
-    const grid = document.getElementById('folder-app-grid');
-
-    name.innerText = data.name;
-    grid.innerHTML = '';
-
-    data.apps.forEach(app => {
-        const el = document.createElement('div');
-        el.className = 'app-icon';
-        el.innerHTML = `<div class="icon-inner"><i class="fas fa-${app.icon}"></i></div><span class="app-label">${app.name}</span>`;
-        el.onclick = () => {
-            overlay.style.display = 'none';
-            openApp(app.id);
-        };
-        grid.appendChild(el);
-    });
-
-    overlay.style.display = 'flex';
-}
-
-function closeFolder() {
-    document.getElementById('folder-overlay').style.display = 'none';
-}
-
-function openApp(app) {
-    currentApp = app;
-    const container = document.getElementById('app-container');
-    const content = document.getElementById('app-content');
-    const title = document.getElementById('app-title');
-
-    container.classList.add('active');
-    content.innerHTML = '<div style="text-align: center; margin-top: 50px;"><i class="fas fa-spinner fa-spin fa-2x" style="color: var(--accent)"></i></div>';
-
-    if (app === 'syndicate') {
-        title.innerText = 'Empire';
-        fetch(`https://${GetParentResourceName()}/getSyndicateData`, { method: 'POST' });
-    } else if (app === 'breach') {
-        title.innerText = 'Breach';
-        renderBreach();
-    } else if (app === 'jobs') {
-        title.innerText = 'Job Center';
-        renderJobs();
-    } else if (app === 'leaderboard') {
-        title.innerText = 'Ranking';
-        fetch(`https://${GetParentResourceName()}/getSyndicateData`, { method: 'POST' });
-    } else if (app === 'forge') {
-        title.innerText = 'Forge';
-        renderForge();
-    } else if (app === 'radio') {
-        title.innerText = 'Radio';
-        renderRadio();
-    } else if (app === 'quests') {
-        title.innerText = 'Nexus Hub';
-        renderQuests();
-    } else if (app === 'blackmarket') {
-        title.innerText = 'The Ghost';
-        renderBlackmarket();
-    } else if (app === 'settings') {
-        title.innerText = 'Pet Master';
-        renderPets();
-    } else if (app === 'notes') {
-        title.innerText = 'Cloud Notes';
-        renderNotes();
-    } else if (app === 'browser') {
-        title.innerText = 'Nexus Browser';
-        renderBrowser();
-    } else if (app === 'banking') {
-        fetch(`https://${GetParentResourceName()}/openBanking`, { method: 'POST' });
-    } else if (app === 'housing') {
-        fetch(`https://${GetParentResourceName()}/openHousing`, { method: 'POST' });
-    } else if (app === 'contacts') {
-        title.innerText = 'Contacts';
-        renderContacts();
-    } else if (app === 'messages') {
-        title.innerText = 'Messages';
-        renderMessages();
-    } else {
-        title.innerText = app.charAt(0).toUpperCase() + app.slice(1);
-        content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--text-dim)">
-            <i class="fas fa-tools fa-3x" style="margin-bottom: 20px;"></i>
-            <p>Application under maintenance.</p>
-        </div>`;
-    }
-}
-
-function closeApp() {
-    if (currentApp) {
-        document.getElementById('app-container').classList.remove('active');
-        currentApp = null;
-    } else {
         closePhone();
     }
+});
+
+function renderApps() {
+    const grid = document.getElementById('main-app-grid');
+    const dock = document.getElementById('dock-app-grid');
+    grid.innerHTML = '';
+    dock.innerHTML = '';
+
+    const allDisplayApps = [...coreApps, ...availableApps.filter(a => installedApps.includes(a.id))];
+
+    allDisplayApps.forEach((app, index) => {
+        const appHtml = `
+            <div class="app-icon ${isEditMode ? 'wobble' : ''}" 
+                 onclick="${isEditMode ? `moveAppPrompt(${index})` : `openApp('${app.id}', '${app.label}')`}">
+                <div class="icon-inner" style="background: ${app.color}">
+                    <i class="${app.icon}"></i>
+                </div>
+                ${app.dock ? '' : `<div class="app-label">${app.label}</div>`}
+            </div>
+        `;
+
+        if (app.dock) {
+            dock.innerHTML += appHtml;
+        } else {
+            grid.innerHTML += appHtml;
+        }
+    });
+
+    if (isEditMode) {
+        grid.innerHTML += `
+            <div class="app-icon" onclick="toggleEditMode()" style="grid-column: span 4; margin-top: 20px;">
+                <div class="phone-btn accent" style="width: 100%; border-radius: 10px;">FINISH EDITING</div>
+            </div>
+        `;
+    }
+}
+
+function openApp(id, label) {
+    currentApp = id;
+    document.getElementById('current-app-name').innerText = label.toUpperCase();
+    document.getElementById('app-container').classList.add('active');
+    const content = document.getElementById('app-content-area');
+    
+    if (id === 'banking') {
+        content.innerHTML = `
+            <div class="banking-app">
+                <div class="bank-card">
+                    <span class="label">SECURE_CREDITS (RC)</span>
+                    <span class="value" id="bank-balance">LOADING...</span>
+                </div>
+                <div class="bank-actions">
+                    <button class="phone-btn accent" onclick="depositBitcoin()">DEPOSIT_BITCOIN (ITEM)</button>
+                </div>
+                <div class="transaction-list" id="trans-list">
+                    <div class="transaction"><span>SYSTEM_SYNC</span><span class="pos">ONLINE</span></div>
+                </div>
+            </div>
+        `;
+        refreshBanking();
+    } else if (id === 'appstore') {
+        content.innerHTML = `
+            <div class="app-store">
+                <div class="store-featured">
+                    <span class="label">FEATURED_PROTOCOL</span>
+                    <h2>Syndicate Tactical</h2>
+                    <p>Advanced group management and heist tracking.</p>
+                </div>
+                <div class="store-section-label">AVAILABLE_UTILITIES</div>
+                <div class="store-list">
+                    ${availableApps.map(app => `
+                        <div class="store-card">
+                            <div class="card-icon" style="background: ${app.color}"><i class="${app.icon}"></i></div>
+                            <div class="card-info">
+                                <div class="card-title">${app.label}</div>
+                                <div class="card-meta">Tactical Suite v1.4 • Secure</div>
+                            </div>
+                            <div class="card-action">
+                                ${installedApps.includes(app.id) ? 
+                                    '<button class="phone-btn" disabled><i class="fas fa-check"></i></button>' : 
+                                    `<button class="phone-btn accent" onclick="installApp('${app.id}')">GET</button>`
+                                }
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+ else if (id === 'darkweb') {
+        content.innerHTML = `
+            <div class="darkweb-app">
+                <div class="dw-banner">ONYX_ANONYMOUS_MARKET</div>
+                <div class="dw-item"><span>THERMITE_CHARGE</span><span>5.0 RC</span><button class="phone-btn" onclick="buyItem('thermite', 5)">BUY</button></div>
+                <div class="dw-item"><span>HACKING_LAPTOP</span><span>25.0 RC</span><button class="phone-btn" onclick="buyItem('hacking_laptop', 25)">BUY</button></div>
+                <div class="dw-item"><span>BLACK_SITE_KEY</span><span>50.0 RC</span><button class="phone-btn" onclick="buyItem('black_site_keycard', 50)">BUY</button></div>
+            </div>
+        `;
+    } else if (id === 'messages') {
+        content.innerHTML = `
+            <div class="messages-app">
+                <div class="message-thread" onclick="openChat('The Ghost')">
+                    <div class="thread-info"><b>The Ghost</b><span>Intel on the jewelry store?</span></div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="message-thread" onclick="openChat('System')">
+                    <div class="thread-info"><b>System</b><span>New app available: Syndicate Tactical</span></div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+        `;
+    } else if (id === 'phone') {
+        content.innerHTML = `
+            <div class="phone-app">
+                <div class="dialpad">
+                    <input type="text" id="dial-number" placeholder="ENTER_CODE" readonly>
+                    <div class="dial-grid">
+                        ${[1,2,3,4,5,6,7,8,9,'*',0,'#'].map(n => `<div class="dial-btn" onclick="dial('${n}')">${n}</div>`).join('')}
+                    </div>
+                    <button class="call-btn" onclick="initiateCall()"><i class="fas fa-phone"></i></button>
+                </div>
+            </div>
+        `;
+    } else if (id === 'business') {
+        content.innerHTML = `
+            <div class="business-app">
+                <div class="store-section-label">COMMERCIAL_ASSETS</div>
+                <div class="store-list" id="business-list"></div>
+            </div>
+        `;
+        fetchBusiness();
+    } else if (id === 'birdy') {
+        content.innerHTML = `
+            <div class="birdy-app">
+                <div class="birdy-post-box">
+                    <textarea id="birdy-tweet-input" placeholder="What's happening in the grid?"></textarea>
+                    <button class="phone-btn accent" onclick="postTweet()">BROADCAST</button>
+                </div>
+                <div class="birdy-feed" id="birdy-feed">
+                    <div class="msg received">Syncing global feed...</div>
+                </div>
+            </div>
+        `;
+        fetchTweets();
+    } else if (id === 'housing') {
+        content.innerHTML = `
+            <div class="housing-app">
+                <div class="store-section-label">OASIS_REAL_ESTATE</div>
+                <div class="store-list" id="housing-list">
+                    <div class="msg received">Locating available sectors...</div>
+                </div>
+            </div>
+        `;
+        fetchHousing();
+    } else if (id === 'contracts') {
+        content.innerHTML = `
+            <div class="contracts-app">
+                <div class="app-banner">ACTIVE_CONTRACTS: <span id="contract-count">0</span></div>
+                <div id="contract-list" class="contract-container">
+                    <div class="msg received">Awaiting transmission from The Architect...</div>
+                </div>
+            </div>
+        `;
+        fetchContracts();
+    } else if (id === 'syndicate') {
+        content.innerHTML = `
+            <div class="syndicate-app">
+                <div class="faction-info-topleft" id="faction-intel">
+                    <span class="label">FACTION_INTEL</span>
+                    <h2 id="faction-name">SYNCING...</h2>
+                    <div class="faction-meta-row">
+                        <span id="faction-xp">0 XP</span> • <span id="faction-members">0 OPS</span>
+                    </div>
+                </div>
+                <div id="group-list" class="group-container"></div>
+                <button class="phone-btn accent" onclick="createGroup()">FORM_SYNDICATE</button>
+            </div>
+        `;
+        fetchGroups();
+    } else {
+        content.innerHTML = `<div style="text-align: center; padding-top: 100px; opacity: 0.5;"><h2>${label}</h2><p>Establishing Secure Link...</p></div>`;
+    }
+}
+
+function installApp(id) {
+    if (installedApps.includes(id)) return;
+    installedApps.push(id);
+    fetch(`https://${GetParentResourceName()}/installApp`, {
+        method: 'POST',
+        body: JSON.stringify({ id: id })
+    });
+    openApp('appstore', 'App Store');
+    renderApps();
+}
+
+function depositBitcoin() {
+    fetch(`https://${GetParentResourceName()}/depositBitcoin`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            if (data.success) {
+                refreshBanking();
+                const list = document.getElementById('trans-list');
+                list.innerHTML += `<div class="transaction"><span>BTC_DEPOSIT</span><span class="pos">+${data.amount} RC</span></div>`;
+            }
+        });
+}
+
+function buyItem(item, price) {
+    fetch(`https://${GetParentResourceName()}/darkwebBuy`, { 
+        method: 'POST', 
+        body: JSON.stringify({ item: item, price: price }) 
+    }).then(resp => resp.json()).then(data => {
+        if (data.success) refreshBanking();
+    });
+}
+
+function refreshBanking() {
+    fetch(`https://${GetParentResourceName()}/getBankData`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => { 
+            if (data.balance) document.getElementById('bank-balance').innerText = `${data.balance.toFixed(2)} RC`; 
+        });
+}
+
+function fetchBusiness() {
+    fetch(`https://${GetParentResourceName()}/getBusinessData`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            const list = document.getElementById('business-list');
+            if (!list) return;
+            list.innerHTML = data.map(biz => `
+                <div class="store-card">
+                    <div class="card-icon" style="background: #4cd964"><i class="fas fa-building"></i></div>
+                    <div class="card-info">
+                        <div class="card-title">${biz.name}</div>
+                        <div class="card-meta">Type: ${biz.type} • Income: $${biz.income}/hr</div>
+                    </div>
+                    <div class="card-action">
+                        <button class="phone-btn accent" onclick="buyBusiness(${biz.id})">$${biz.price.toLocaleString()}</button>
+                    </div>
+                </div>
+            `).join('');
+        });
+}
+
+function buyBusiness(id) {
+    fetch(`https://${GetParentResourceName()}/buyBusiness`, {
+        method: 'POST',
+        body: JSON.stringify({ id: id })
+    }).then(() => fetchBusiness());
+}
+
+function fetchHousing() {
+    fetch(`https://${GetParentResourceName()}/getHousingData`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            const list = document.getElementById('housing-list');
+            if (!list) return;
+            list.innerHTML = data.map(house => `
+                <div class="store-card">
+                    <div class="card-icon" style="background: #2979ff"><i class="fas fa-home"></i></div>
+                    <div class="card-info">
+                        <div class="card-title">${house.label}</div>
+                        <div class="card-meta">Interior: ${house.type}</div>
+                    </div>
+                    <div class="card-action">
+                        <button class="phone-btn accent" onclick="buyHousing(${house.id})">$${house.price.toLocaleString()}</button>
+                    </div>
+                </div>
+            `).join('');
+        });
+}
+
+function buyHousing(id) {
+    fetch(`https://${GetParentResourceName()}/buyHousing`, {
+        method: 'POST',
+        body: JSON.stringify({ id: id })
+    }).then(() => fetchHousing());
+}
+
+function fetchGroups() {
+    fetch(`https://${GetParentResourceName()}/getMyGroupData`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            const list = document.getElementById('group-list');
+            if (!list) return;
+
+            if (data.group) {
+                document.getElementById('faction-name').innerText = data.group.name.toUpperCase();
+                document.getElementById('faction-xp').innerText = data.group.xp + " XP";
+                document.getElementById('faction-members').innerText = data.group.members + " OPS";
+                
+                list.innerHTML = `
+                    <div class="my-group-card">
+                        <div class="group-header">
+                            <div class="group-icon-large" style="color: var(--accent)"><i class="${data.group.icon || 'fas fa-users-viewfinder'}"></i></div>
+                            <div class="group-meta">
+                                <h3>OPERATIVE_RECORDS</h3>
+                                <span>RANK: ${data.group.rank == 2 ? 'COMMANDER' : 'OPERATIVE'}</span>
+                            </div>
+                        </div>
+                        <div class="group-stats">
+                            <div class="stat"><span>FACTION_STANDING</span><b>LEVEL ${Math.floor(data.group.xp / 1000)}</b></div>
+                            <div class="stat"><span>CELL_STRENGTH</span><b>${data.group.members}</b></div>
+                        </div>
+                        <div class="group-actions">
+                            <button class="phone-btn accent" onclick="openApp('appstore', 'Manage Group')">RECORDS</button>
+                            <button class="phone-btn" onclick="showLeaderboard()">RANKINGS</button>
+                            <button class="phone-btn" style="border-color: #ff3b30; color: #ff3b30;">DISCONNECT</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('faction-name').innerText = "NO_CELL_FOUND";
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 40px 0;">
+                        <i class="fas fa-satellite-dish" style="font-size: 40px; opacity: 0.2; margin-bottom: 20px;"></i>
+                        <p style="opacity: 0.5; font-size: 12px;">NO_ACTIVE_SYNDICATE_FOUND</p>
+                        <button class="phone-btn accent" onclick="createGroup()" style="margin-top: 20px;">REGISTER_NEW_CELL</button>
+                    </div>
+                `;
+            }
+        });
+}
+
+function showLeaderboard() {
+    const content = document.getElementById('app-content-area');
+    content.innerHTML = `
+        <div class="leaderboard-app">
+            <div class="lb-header">TOP_DOMINANCE_UNITS</div>
+            <div class="lb-list" id="lb-list">
+                <div class="msg received">Fetching global records...</div>
+            </div>
+        </div>
+    `;
+    
+    fetch(`https://${GetParentResourceName()}/getLeaderboard`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            const list = document.getElementById('lb-list');
+            list.innerHTML = data.map((g, i) => `
+                <div class="lb-item ${i < 3 ? 'top-rank' : ''}">
+                    <div class="rank">#${i+1}</div>
+                    <div class="lb-icon"><i class="${g.icon || 'fas fa-users'}"></i></div>
+                    <div class="lb-info">
+                        <b>${g.name}</b>
+                        <span>XP: ${g.xp}</span>
+                    </div>
+                    ${i == 0 ? '<i class="fas fa-crown" style="color: #ffd700;"></i>' : ''}
+                </div>
+            `).join('');
+        });
+}
+
+function createGroup() {
+    const name = prompt("Enter Syndicate Name:");
+    if (name) {
+        fetch(`https://${GetParentResourceName()}/createGroup`, {
+            method: 'POST',
+            body: JSON.stringify({ name: name })
+        }).then(() => fetchGroups());
+    }
+}
+
+function openChat(name) {
+    const content = document.getElementById('app-content-area');
+    content.innerHTML = `
+        <div class="chat-container">
+            <div class="chat-history" id="chat-hist">
+                <div class="msg received">Establishing secure line with ${name}...</div>
+                <div class="msg received">Operative status: ACTIVE</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="ENCRYPT_MESSAGE">
+                <button class="phone-btn accent" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    `;
+    document.getElementById('current-app-name').innerText = name.toUpperCase();
+}
+
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    if (!input.value) return;
+    const hist = document.getElementById('chat-hist');
+    hist.innerHTML += `<div class="msg sent">${input.value}</div>`;
+    
+    fetch(`https://${GetParentResourceName()}/sendMessage`, {
+        method: 'POST',
+        body: JSON.stringify({ message: input.value })
+    });
+    
+    input.value = '';
+    hist.scrollTop = hist.scrollHeight;
+}
+
+function dial(n) {
+    const el = document.getElementById('dial-number');
+    if (el.value.length < 10) el.value += n;
+}
+
+function initiateCall() {
+    const num = document.getElementById('dial-number').value;
+    if (!num) return;
+    const content = document.getElementById('app-content-area');
+    content.innerHTML = `
+        <div class="active-call">
+            <div class="call-avatar"><i class="fas fa-user-ninja"></i></div>
+            <div class="call-info">
+                <h2>${num}</h2>
+                <span>ENCRYPTED_LINK_ESTABLISHED</span>
+            </div>
+            <div class="call-actions">
+                <button class="phone-btn danger" onclick="openApp('phone', 'Calls')" style="background: #ff3b30;"><i class="fas fa-phone-slash"></i></button>
+            </div>
+        </div>
+    `;
 }
 
 function closePhone() {
+    document.getElementById('phone-wrapper').classList.remove('active');
+    isPhoneOpen = false;
+    isLocked = true;
+    document.getElementById('lock-screen').classList.remove('unlocked');
     fetch(`https://${GetParentResourceName()}/closePhone`, { method: 'POST' });
-    document.getElementById('phone-wrapper').classList.remove('visible');
-    currentApp = null;
-    document.getElementById('app-container').classList.remove('active');
 }
 
-// Renderers
-function renderBreach() {
-    const targets = [
-        { name: 'PDM Showroom', security: 'High', status: 'Ready', reward: '+$150k' },
-        { name: 'Paleto Bank', security: 'Maximum', status: 'Locked', reward: '+$500k' },
-        { name: 'Casino Vault', security: 'Elite', status: 'In Progress', reward: '+$1.2M' }
-    ];
-
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="border-left: 4px solid var(--accent);">
-            <div style="font-size: 11px; color: var(--text-dim);">NETWORK STATUS</div>
-            <div style="font-size: 18px; font-weight: 800; color: var(--success);">ONLINE_SECURE</div>
-        </div>
-
-        ${targets.map(t => `
-            <div class="syndicate-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <div style="font-weight: 800; color: white;">${t.name}</div>
-                    <div style="font-size: 10px; padding: 4px 8px; background: ${t.status === 'Ready' ? 'var(--success)' : 'var(--danger)'}; border-radius: 5px; color: black; font-weight: 800;">${t.status}</div>
-                </div>
-                <div class="stat-row"><span>Security</span><span style="color: var(--accent)">${t.security}</span></div>
-                <div class="stat-row"><span>Est. Payoff</span><span style="color: var(--success)">${t.reward}</span></div>
-                <button class="btn-action" style="margin-top: 10px; font-size: 11px; height: 35px;">Analyze Target</button>
-            </div>
-        `).join('')}
-    `;
+function closeApp() { currentApp = null; document.getElementById('app-container').classList.remove('active'); }
+function handleHomePress() { if (currentApp) closeApp(); else closePhone(); }
+function unlockPhone() {
+    isLocked = false;
+    document.getElementById('lock-screen').classList.add('unlocked');
+    // Visual feedback for biometric
+    const hint = document.querySelector('.lock-hint i');
+    hint.style.color = '#4cd964';
+    hint.style.transform = 'scale(1.5)';
+    setTimeout(() => {
+        hint.style.color = 'white';
+        hint.style.transform = 'scale(1)';
+    }, 500);
 }
 
-function renderWork() {
-    const content = document.getElementById('app-content');
-    const jobs = [
-        { id: 'window_wash', label: 'Window Washing', pay: '$250/Site', stat: 'Stamina', icon: 'broom' },
-        { id: 'heavy_lift', label: 'Warehouse Lifting', pay: '$15/Crate', stat: 'Strength', icon: 'box-open' },
-        { id: 'delivery', label: 'Parcel Delivery', pay: '$500/Drop', stat: 'Stamina', icon: 'truck' }
-    ];
-
-    content.innerHTML = `
-        <div class="syndicate-card" style="text-align: center; background: linear-gradient(rgba(255,255,255,0.05), transparent);">
-            <i class="fas fa-briefcase fa-2x" style="color: var(--accent); margin-bottom: 10px;"></i>
-            <h3>Employment_Center</h3>
-            <p style="font-size: 11px; opacity: 0.5;">Available legal opportunities in Los Santos.</p>
-        </div>
-
-        ${jobs.map(j => `
-            <div class="syndicate-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <div style="font-weight: 800; color: white;"><i class="fas fa-${j.icon}" style="margin-right: 10px; color: var(--accent);"></i>${j.label}</div>
-                    <div style="font-size: 10px; padding: 4px 8px; background: rgba(0,255,163,0.1); border-radius: 5px; color: var(--accent); font-weight: 800;">+${j.stat}</div>
-                </div>
-                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 15px;">Est. Pay: ${j.pay}</div>
-                <button class="btn-action" style="height: 35px; font-size: 11px;" onclick="startJob('${j.id}')">START_SHIFT</button>
-            </div>
-        `).join('')}
-    `;
-}
-
-window.startJob = (jobId) => {
-    fetch(`https://${GetParentResourceName()}/startJob`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: jobId })
-    });
-};
-
-function renderSyndicate(payload) {
-    const content = document.getElementById('app-content');
-    if (!payload.group) {
-        content.innerHTML = `
-            <div style="text-align: center; padding: 40px 10px;">
-                <i class="fas fa-users-slash" style="font-size: 48px; color: var(--text-dim); margin-bottom: 20px;"></i>
-                <h3>Unassociated</h3>
-                <p style="color: var(--text-dim); font-size: 13px; margin-top: 10px;">Establish your own organization to unlock Syndicate features.</p>
-            </div>
-        `;
-        return;
-    }
-    content.innerHTML = `
-        <div class="syndicate-card" style="background: linear-gradient(135deg, rgba(175, 82, 222, 0.2), transparent);">
-            <h2 style="font-weight: 800; letter-spacing: -1px; font-size: 24px;">${payload.group.name}</h2>
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button class="btn-action" style="height: 30px; font-size: 10px;" onclick="renderSyndicateView('stats')">Empire</button>
-                <button class="btn-action" style="height: 30px; font-size: 10px;" onclick="renderSyndicateView('leaderboard')">Ranks</button>
-            </div>
-        </div>
-
-        <div id="syndicate-view-content">
-            <div class="stat-row"><span>Influence Points</span><span style="color: var(--accent)">${payload.group.points}</span></div>
-            <div class="stat-row"><span>Controlled Turfs</span><span>${payload.stats.turfCount}</span></div>
-            <div class="stat-row"><span>Weekly Credits</span><span style="color: var(--success)">+$${payload.stats.profit.toLocaleString()}</span></div>
-        </div>
-
-        ${payload.hideout ? `
-            <h4 style="font-size: 11px; margin: 20px 0 10px; color: var(--text-dim); letter-spacing: 2px;">HQ_LOCATION</h4>
-            <div class="syndicate-card">
-                <div style="font-weight: 800; color: white; margin-bottom: 5px;">${payload.hideout.label}</div>
-                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 15px;">Secure frequency locked to this sector.</div>
-                <button class="btn-action" style="background: var(--accent); height: 40px;" onclick="setGPS(${payload.hideout.coords.x}, ${payload.hideout.coords.y}, '${payload.hideout.label}')">SET_GPS_COORDS</button>
-            </div>
-        ` : ''}
-
-        <h4 style="font-size: 11px; margin: 20px 0 10px; color: var(--text-dim); letter-spacing: 2px;">LAUNDRY_SITES</h4>
-        <div id="biz-list">
-            ${payload.businesses.map(b => `
-                <div class="syndicate-card" style="display: flex; justify-content: space-between; align-items: center; border-left: 2px solid var(--accent);">
-                    <div>
-                        <div style="font-size: 14px; font-weight: 800; color: white;">${b.name}</div>
-                        <div style="font-size: 11px; color: var(--text-dim);">$${b.accumulated.toLocaleString()} Pending</div>
-                    </div>
-                    ${b.accumulated > 0 ? `<button onclick="collectFromPhone('${b.id}')" style="background: var(--success); border: none; padding: 6px 10px; border-radius: 6px; color: black; font-size: 10px; cursor: pointer; font-weight: 800;">WASH</button>` : ''}
-                </div>
-            `).join('')}
-        </div>
-    `;
-}
-
-window.renderSyndicateView = (view) => {
-    const viewContent = document.getElementById('syndicate-view-content');
-    if (view === 'leaderboard') {
-        viewContent.innerHTML = `
-            <div class="stat-row" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 10px;">
-                <span style="font-weight: 800;">TOP SYNDICATES</span>
-                <span style="color: var(--accent)">PROFIT</span>
-            </div>
-            <div class="stat-row"><span>1. The Lost</span><span style="color: var(--success)">$1.2M</span></div>
-            <div class="stat-row"><span>2. Vagos Intl</span><span style="color: var(--success)">$850k</span></div>
-            <div class="stat-row"><span>3. Ballas Elite</span><span style="color: var(--success)">$420k</span></div>
-        `;
-    } else {
-        viewContent.innerHTML = `
-            <div class="stat-row"><span>Influence Points</span><span style="color: var(--accent)">DATA_SECURE</span></div>
-            <div class="stat-row"><span>Controlled Turfs</span><span>4</span></div>
-            <div class="stat-row"><span>Weekly Credits</span><span style="color: var(--success)">+$25,000</span></div>
-        `;
-    }
-}
-
-// Job Center App
-function renderJobs() {
-    const jobs = [
-        { id: 'unemployed', label: 'Unemployed', icon: 'fa-user-slash', color: 'var(--text-dim)' },
-        { id: 'taxi', label: 'Taxi Driver', icon: 'fa-taxi', color: '#f1c40f' },
-        { id: 'garbage', label: 'Sanitation (Scavenging)', icon: 'fa-trash', color: '#2ecc71' },
-        { id: 'tow', label: 'Towing Service', icon: 'fa-truck-pickup', color: '#e67e22' },
-        { id: 'trucker', label: 'Logistics', icon: 'fa-truck', color: '#3498db' }
-    ];
-
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="text-align: center; border-bottom: 2px solid var(--accent);">
-            <h4 style="margin-bottom: 5px;">Employment Hub</h4>
-            <p style="color: var(--text-dim); font-size: 11px;">Select a vocation to begin earning legal tender.</p>
-        </div>
-
-        ${jobs.map(j => `
-            <div class="syndicate-card" style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: ${j.color}; font-size: 18px;">
-                        <i class="fas ${j.icon}"></i>
-                    </div>
-                    <div>
-                        <div style="font-weight: 800; color: white;">${j.label}</div>
-                        <div style="font-size: 10px; color: var(--text-dim);">City Contract Available</div>
-                    </div>
-                </div>
-                <button class="btn-action" onclick="setJob('${j.id}')" style="width: auto; padding: 6px 12px; font-size: 10px;">APPLY</button>
-            </div>
-        `).join('')}
-    `;
-}
-
-window.setJob = (jobId) => {
-    fetch(`https://${GetParentResourceName()}/setJob`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: jobId })
-    });
-};
-
-function renderRadio() {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="radio-display">
-            <i class="fas fa-broadcast-tower" style="font-size: 40px; color: var(--text-dim); margin-bottom: 20px;"></i>
-            <div class="freq-box" id="radio-freq">${radioFrequency.toFixed(1)}</div>
-            <div style="color: var(--text-dim); font-size: 12px; letter-spacing: 2px;">MEGAHERTZ</div>
-        </div>
-
-        <div class="dial-controls">
-            <div class="dial-btn" onclick="changeFreq(-1.0)"><i class="fas fa-minus"></i></div>
-            <div class="dial-btn" onclick="changeFreq(1.0)"><i class="fas fa-plus"></i></div>
-        </div>
-
-        <div style="margin-top: 50px;">
-            <button class="btn-action" onclick="setRadioFreq()" style="background: ${radioFrequency > 0 ? 'var(--success)' : 'var(--accent)'}">
-                ${radioFrequency > 0 ? 'DISCONNECT' : 'CONNECT'}
-            </button>
-        </div>
-
-        <div style="margin-top: 30px; text-align: center; font-size: 11px; color: var(--text-dim);">
-            Encrypted Radio: Active
-        </div>
-    `;
-}
-
-window.changeFreq = (amt) => {
-    radioFrequency = Math.max(0, Math.min(999, radioFrequency + amt));
-    document.getElementById('radio-freq').innerText = radioFrequency.toFixed(1);
-};
-
-window.setRadioFreq = () => {
-    fetch(`https://${GetParentResourceName()}/setRadioFreq`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ freq: radioFrequency })
-    });
-    renderRadio();
-};
-
-
-function renderForge() {
-    const recipes = [
-        { id: 'lockpick', label: 'Lockpick', cost: '5x Scrap' },
-        { id: 'thermite', label: 'Thermite Charge', cost: '5x Scrap, 2x Prec' },
-        { id: 'hacking_laptop', label: 'Hacking Laptop', cost: '20x Elec, 5x Plas' },
-        { id: 'master_keycard', label: 'Master Keycard', cost: '50x Elec, 1x Laptop' },
-        { id: 'gps_tracker', label: 'GPS Tracker', cost: '15x Elec, 5x Plas' }
-    ];
-
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="background: var(--warning); color: #333; font-weight: 600; text-align: center;">
-            <i class="fas fa-triangle-exclamation"></i> DO NOT REVEAL SCHEMATICS
-        </div>
-        ${recipes.map(r => `
-            <div class="syndicate-card">
-                <div style="font-weight: 700; margin-bottom: 5px;">${r.label}</div>
-                <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 12px;">Requires: ${r.cost}</div>
-                <div style="background: rgba(255,255,255,0.05); padding: 5px; border-radius: 4px; font-size: 9px; text-align: center; color: var(--accent);">USE PHYSICAL WORKBENCH</div>
-            </div>
-        `).join('')}
-    `;
-}
-
-// Nexus Quests App
-function renderNotes() {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
-            <div style="font-size: 14px; font-weight: 800;">ENCRYPTED_LOGS</div>
-            <button class="btn-action" style="width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" onclick="createNewNote()"><i class="fas fa-plus"></i></button>
-        </div>
-        <div id="notes-container" style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;">
-            <div class="syndicate-card">
-                <div style="font-weight: 800; color: white;">Drop Location: Boneyard</div>
-                <div style="font-size: 11px; opacity: 0.5;">Shared by: The Ghost</div>
-                <button class="btn-action" style="margin-top: 10px; height: 30px; font-size: 10px;" onclick="shareNote(1)">SHARE_CONTACT</button>
-            </div>
-        </div>
-    `;
-}
-function renderQuests() {
-    const quests = [
-        { id: 1, title: 'The Silent Partner', desc: 'Find the contact at the docks.', reward: '+$5,000', status: 'Active' },
-        { id: 2, title: 'Data Extraction', desc: 'Hack the FIB terminal in the city.', reward: '+$12,500', status: 'Locked' }
-    ];
-
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="border-left: 4px solid var(--success);">
-            <div style="font-size: 11px; color: var(--text-dim);">SYSTEM_MESSAGE</div>
-            <div style="font-size: 15px; font-weight: 700;">Incoming transmissions found.</div>
-        </div>
-
-        ${quests.map(q => `
-            <div class="syndicate-card" style="opacity: ${q.status === 'Locked' ? '0.5' : '1'}">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <div style="font-weight: 800; color: var(--accent);">${q.title}</div>
-                    <div style="font-size: 10px; color: var(--text-dim);">${q.status}</div>
-                </div>
-                <div style="font-size: 12px; margin-bottom: 12px; color: white;">${q.desc}</div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="color: var(--success); font-weight: 800; font-size: 12px;">${q.reward}</div>
-                    ${q.status === 'Active' ? `<button class="btn-action" style="width: auto; padding: 6px 12px; font-size: 10px;">TRACK</button>` : ''}
-                </div>
-            </div>
-        `).join('')}
-    `;
-}
-
-// The Ghost (Blackmarket) App
-function renderBlackmarket() {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="text-align: center; border: 1px solid var(--danger); background: rgba(255,51,102,0.05);">
-            <i class="fas fa-user-secret fa-3x" style="color: var(--danger); margin-bottom: 15px;"></i>
-            <h4 style="color: var(--danger);">THE GHOST</h4>
-            <p style="font-size: 11px; color: var(--text-dim); margin-top: 5px;">"The shadows move when you stop looking."</p>
-        </div>
-
-        <div class="syndicate-card">
-            <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 5px;">CURRENT_LOCATION</div>
-            <div style="font-weight: 800; color: white; letter-spacing: 1px;" id="ghost-loc">SEARCHING_SIGNAL...</div>
-            <div style="font-size: 10px; color: var(--accent); margin-top: 5px;">Signal Decrypted: 12.5%</div>
-        </div>
-
-        <button class="btn-action" style="background: var(--danger); margin-top: 10px;" onclick="trackGhost()">PING_SIGNAL</button>
-        
-        <div style="margin-top: 30px; padding: 0 10px;">
-            <div style="font-size: 10px; color: var(--text-dim); margin-bottom: 15px;">ENCRYPTED_MESSAGE</div>
-            <p style="font-size: 13px; font-style: italic; color: white;">"Meet me where the ships go to die. I have the hardware you need."</p>
-        </div>
-    `;
+function updateTime() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeStr = `${hours}:${minutes}`;
     
-    fetch(`https://${GetParentResourceName()}/getGhostStatus`, { method: 'POST' });
-}
-
-window.trackGhost = () => {
-    fetch(`https://${GetParentResourceName()}/trackGhost`, { method: 'POST' });
-    lib.notify({ title: 'Signal Sent', description: 'Attempting to triangulate Ghost position...', type: 'inform' });
-};
-
-// Settings & Customization
-function renderSettings() {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card">
-            <h4 style="margin-bottom: 15px;">Display Appearance</h4>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
-                <div class="color-swatch" style="background: #af52de;" onclick="setAccent('#af52de')"></div>
-                <div class="color-swatch" style="background: #34c759;" onclick="setAccent('#34c759')"></div>
-                <div class="color-swatch" style="background: #007aff;" onclick="setAccent('#007aff')"></div>
-                <div class="color-swatch" style="background: #ff9500;" onclick="setAccent('#ff9500')"></div>
-                <div class="color-swatch" style="background: #f1c40f;" onclick="setAccent('#f1c40f')"></div>
-                <div class="color-swatch" style="background: #00ffcc;" onclick="setAccent('#00ffcc')"></div>
-                <div class="color-swatch" style="background: #e74c3c;" onclick="setAccent('#e74c3c')"></div>
-                <div class="color-swatch" style="background: #ffffff;" onclick="setAccent('#ffffff')"></div>
-            </div>
-        </div>
-
-        <div class="syndicate-card">
-            <h4 style="margin-bottom: 15px;">Wallpapers</h4>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div class="wp-thumb" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200');" onclick="setWallpaper('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800')"></div>
-                <div class="wp-thumb" style="background-image: url('https://images.unsplash.com/photo-1635776062127-d379bfcba9f8?w=200');" onclick="setWallpaper('https://images.unsplash.com/photo-1635776062127-d379bfcba9f8?w=800')"></div>
-            </div>
-        </div>
-
-        <div style="text-align: center; color: var(--text-dim); font-size: 11px; margin-top: 20px;">
-            Software Version: ZH-OS 2.1<br>
-            Serial Number: ZX-99120
-        </div>
-    `;
-}
-
-window.setAccent = (color) => {
-    document.documentElement.style.setProperty('--accent', color);
-    localStorage.setItem('phone-accent', color);
-};
-
-window.setWallpaper = (url) => {
-    document.getElementById('phone-wrapper').style.backgroundImage = `url('${url}')`;
-    localStorage.setItem('phone-wallpaper', url);
-};
-
-// Pet Master App
-function renderPets() {
-    const pets = [
-        { id: 'parrot', label: 'Shoulder Parrot', type: 'Premium' },
-        { id: 'monkey', label: 'Shoulder Monkey', type: 'Elite' },
-        { id: 'dog', label: 'German Shepherd', type: 'Follower' },
-        { id: 'cat', label: 'Stray Cat', type: 'Follower' }
-    ];
-
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="syndicate-card" style="text-align: center;">
-            <i class="fas fa-paw fa-3x" style="color: var(--accent); margin-bottom: 15px;"></i>
-            <h4 style="margin-bottom: 5px;">Active Companion</h4>
-            <p style="color: var(--text-dim); font-size: 12px;">Manage your active pets here.</p>
-        </div>
-
-        ${pets.map(p => `
-            <div class="syndicate-card" style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-weight: 600;">${p.label}</div>
-                    <div style="font-size: 11px; color: var(--text-dim);">${p.type}</div>
-                </div>
-                <button class="btn-action" onclick="spawnPet('${p.id}')" style="width: auto; padding: 8px 15px; font-size: 12px;">Summon</button>
-            </div>
-        `).join('')}
-
-        <button class="btn-action" onclick="removePets()" style="background: var(--danger); margin-top: 20px;">Dismiss All Pets</button>
-    `;
-}
-
-window.spawnPet = (id) => {
-    fetch(`https://${GetParentResourceName()}/spawnPet`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
-    });
-};
-
-window.removePets = () => {
-    fetch(`https://${GetParentResourceName()}/removePets`, { method: 'POST' });
-};
-
-// Initialization
-const savedAccent = localStorage.getItem('phone-accent');
-if (savedAccent) document.documentElement.style.setProperty('--accent', savedAccent);
-
-const savedWP = localStorage.getItem('phone-wallpaper');
-if (savedWP) document.getElementById('phone-wrapper').style.backgroundImage = `url('${savedWP}')`;
-
-// Minigame Logic
-let simonSequence = [];
-let playerSequence = [];
-
-function startHackerGame(type, difficulty) {
-    document.getElementById('hack-container').style.display = 'flex';
-    document.getElementById('home-screen').style.display = 'none';
+    const smallTime = document.getElementById('phone-time-small');
+    const bgClock = document.getElementById('bg-clock');
+    const lockTime = document.getElementById('lock-time');
     
-    const seqDisplay = document.getElementById('hack-sequence');
-    const input = document.getElementById('hack-input');
-    const grid = document.getElementById('hack-grid');
+    if (smallTime) smallTime.innerText = timeStr;
+    if (bgClock) bgClock.innerText = timeStr;
+    if (lockTime) lockTime.innerText = timeStr;
 
-    seqDisplay.style.display = 'none';
-    input.style.display = 'none';
-    grid.style.display = 'none';
-
-    if (type === 'memory') {
-        const sequence = Math.floor(1000 + Math.random() * 9000).toString();
-        seqDisplay.style.display = 'block';
-        seqDisplay.innerText = sequence;
-        
-        setTimeout(() => {
-            seqDisplay.innerText = '****';
-            input.style.display = 'block';
-            input.value = '';
-            input.focus();
-        }, 2000);
-        
-        input.onkeydown = (e) => {
-            if (e.key === 'Enter') finishHackerGame(input.value === sequence);
-        };
-    } else if (type === 'simon') {
-        grid.style.display = 'grid';
-        simonSequence = [];
-        playerSequence = [];
-        for(let i=0; i<4; i++) simonSequence.push(Math.floor(1 + Math.random() * 9));
-        playSimonSequence();
-    }
+    // Date Update
+    const options = { weekday: 'long', month: 'long', day: 'numeric' };
+    const dateStr = now.toLocaleDateString('en-US', options);
+    const dateEl = document.getElementById('lock-date');
+    if (dateEl) dateEl.innerText = dateStr;
 }
-
-async function playSimonSequence() {
-    for (let id of simonSequence) {
-        await new Promise(r => setTimeout(r, 600));
-        const btn = document.querySelector(`.hack-btn[data-id="${id}"]`);
-        btn.classList.add('active');
-        await new Promise(r => setTimeout(r, 400));
-        btn.classList.remove('active');
-    }
-}
-
-document.querySelectorAll('.hack-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const id = parseInt(btn.getAttribute('data-id'));
-        btn.classList.add('active');
-        setTimeout(() => btn.classList.remove('active'), 200);
-        playerSequence.push(id);
-        if (playerSequence[playerSequence.length-1] !== simonSequence[playerSequence.length-1]) finishHackerGame(false);
-        else if (playerSequence.length === simonSequence.length) finishHackerGame(true);
-    });
-});
-
-function finishHackerGame(success) {
-    document.getElementById('hack-container').style.display = 'none';
-    document.getElementById('home-screen').style.display = 'flex';
-    fetch(`https://${GetParentResourceName()}/hackerGameResult`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ success })
-    });
-}
-
-function craftItem(id) {
-    fetch(`https://${GetParentResourceName()}/craftItem`, { method: 'POST', body: JSON.stringify({ id }) });
-}
-
-function collectFromPhone(id) {
-    fetch(`https://${GetParentResourceName()}/collectBusiness`, { method: 'POST', body: JSON.stringify({ id }) });
-}
-
-// Call Logic
-window.toggleSpeaker = () => {
-    const btn = document.getElementById('btn-speaker');
-    btn.classList.toggle('active');
-    fetch(`https://${GetParentResourceName()}/toggleSpeaker`, { method: 'POST' });
-};
-
-window.toggleRadioMute = () => {
-    const btn = document.getElementById('btn-mute-radio');
-    btn.classList.toggle('active');
-    fetch(`https://${GetParentResourceName()}/toggleRadioMute`, { method: 'POST' });
-};
-
-window.toggleCallMute = () => {
-    const btn = document.getElementById('btn-mute-call');
-    btn.classList.toggle('active');
-    fetch(`https://${GetParentResourceName()}/toggleCallMute`, { method: 'POST' });
-};
-
-window.acceptCall = () => {
-    document.getElementById('call-status').innerText = '00:01';
-    fetch(`https://${GetParentResourceName()}/acceptCall`, { method: 'POST' });
-};
-
-window.endCall = () => {
-    document.getElementById('call-overlay').style.display = 'none';
-    fetch(`https://${GetParentResourceName()}/endCall`, { method: 'POST' });
-};
-
-// Browser App Logic
-function renderBrowser(url = '') {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="browser-wrapper">
-            <div class="browser-url-bar">
-                <i class="fas fa-lock" style="font-size: 10px; color: var(--success); margin-right: 10px;"></i>
-                <input type="text" id="browser-url" placeholder="Enter URL..." value="${url}">
-                <button onclick="navigateBrowser()"><i class="fas fa-arrow-right"></i></button>
-            </div>
-            <div id="browser-content" class="browser-body">
-                ${url ? getBrowserPage(url) : `
-                    <div style="text-align: center; margin-top: 50px; color: var(--text-dim);">
-                        <i class="fas fa-search fa-3x" style="margin-bottom: 20px;"></i>
-                        <h3>Nexus Search</h3>
-                        <p style="font-size: 12px; margin-top: 10px;">Securely browsing the underworld.</p>
-                        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 30px;">
-                            <div class="syndicate-card" onclick="renderBrowser('/recipes')" style="cursor: pointer;">/recipes</div>
-                            <div class="syndicate-card" onclick="renderBrowser('/help')" style="cursor: pointer;">/help</div>
-                            <div class="syndicate-card" onclick="renderBrowser('/schematics')" style="cursor: pointer;">/schematics</div>
-                        </div>
+function fetchTweets() {
+    fetch(`https://${GetParentResourceName()}/getBirdyTweets`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            const feed = document.getElementById('birdy-feed');
+            if (!feed) return;
+            feed.innerHTML = data.map(tweet => `
+                <div class="birdy-tweet">
+                    <div class="tweet-header">
+                        <span class="author">${tweet.author}</span>
+                        <span class="time">${new Date(tweet.time * 1000).toLocaleTimeString()}</span>
                     </div>
-                `}
-            </div>
-        </div>
-    `;
-
-    document.getElementById('browser-url').onkeydown = (e) => {
-        if (e.key === 'Enter') navigateBrowser();
-    };
-}
-
-window.navigateBrowser = () => {
-    const url = document.getElementById('browser-url').value;
-    renderBrowser(url);
-};
-
-function getBrowserPage(url) {
-    if (url === '/recipes') {
-        return `
-            <div class="syndicate-card">
-                <h4 style="color: var(--accent); margin-bottom: 10px;">CRIMINAL RECIPES</h4>
-                <div class="stat-row"><span>Lockpick</span><span>5x Scrap</span></div>
-                <div class="stat-row"><span>Thermite</span><span>10x Scrap, 2x Chemical</span></div>
-                <div class="stat-row"><span>Drill Bit</span><span>15x Metal, 5x Rubber</span></div>
-                <div class="stat-row"><span>Signal Jammer</span><span>20x Electronics</span></div>
-            </div>
-        `;
-    } else if (url === '/help') {
-        return `
-            <div class="syndicate-card">
-                <h4 style="color: var(--success); margin-bottom: 10px;">OASIS SUPPORT</h4>
-                <p style="font-size: 12px; margin-bottom: 10px;">Welcome to Oasis. Use your hub to track XP and VIP status.</p>
-                <div style="font-size: 11px; opacity: 0.7;">
-                    • Press [K] for Main Hub<br>
-                    • Use Hacking Laptop at Digital Den<br>
-                    • Visit Black Market for high-tier USBs<br>
-                    • <span style="color: var(--accent);">SCAVENGING:</span> Search city bins while on Garbage Shift to find rare mechanic parts.
+                    <div class="tweet-content">${tweet.message}</div>
                 </div>
-            </div>
-        `;
-    } else if (url === '/schematics') {
-        return `
-            <div class="syndicate-card" style="border: 1px solid var(--warning);">
-                <h4 style="color: var(--warning); margin-bottom: 10px;">CLASSIFIED SCHEMATICS</h4>
-                <p style="font-size: 11px; margin-bottom: 15px; opacity: 0.8;">Hacking USB Tier Progression:</p>
-                <div class="stat-row"><span>USB Mk.I</span><span>2 Slots // ATM/GPS</span></div>
-                <div class="stat-row"><span>USB Mk.II</span><span>4 Slots // Vault/Radio</span></div>
-                <div class="stat-row"><span>USB Mk.III</span><span>8 Slots // Military/Full</span></div>
-            </div>
-        `;
-    } else {
-        return `
-            <div style="text-align: center; margin-top: 50px;">
-                <i class="fas fa-exclamation-triangle fa-2x" style="color: var(--danger); margin-bottom: 10px;"></i>
-                <p>404: Signal Not Found</p>
-                <button onclick="renderBrowser('')" class="btn-action" style="margin-top: 20px;">Return Home</button>
-            </div>
-        `;
-    }
-}
-
-document.onkeydown = (e) => { if (e.key === 'Escape') closeApp(); };
-
-function renderContacts() {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div class="browser-url-bar" style="margin-bottom: 15px;">
-            <i class="fas fa-search" style="font-size: 10px; color: var(--text-dim); margin-right: 10px;"></i>
-            <input type="text" id="contact-search" placeholder="Search contacts..." onkeyup="searchContacts()">
-        </div>
-        <div id="contacts-list" style="display: flex; flex-direction: column; gap: 8px;">
-            <div class="syndicate-card" style="display: flex; align-items: center; gap: 15px;">
-                <div style="width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: black;">G</div>
-                <div>
-                    <div style="font-weight: 700;">The Ghost</div>
-                    <div style="font-size: 10px; color: var(--text-dim);">ENCRYPTED_SIGNAL</div>
-                </div>
-            </div>
-            <div class="syndicate-card" style="display: flex; align-items: center; gap: 15px;">
-                <div style="width: 35px; height: 35px; background: #34c759; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: black;">D</div>
-                <div>
-                    <div style="font-weight: 700;">Downtown Cab Co</div>
-                    <div style="font-size: 10px; color: var(--text-dim);">555-0100</div>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function renderMessages() {
-    const content = document.getElementById('app-content');
-    content.innerHTML = `
-        <div id="messages-list" style="display: flex; flex-direction: column; gap: 10px;">
-            <div class="syndicate-card" style="border-left: 3px solid var(--accent);">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                    <span style="font-weight: 800; color: var(--accent);">The Ghost</span>
-                    <span style="font-size: 9px; color: var(--text-dim);">14:02</span>
-                </div>
-                <p style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Meet me at the boneyard. Bring the hardware.</p>
-            </div>
-            <div class="syndicate-card">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                    <span style="font-weight: 800;">Maze Bank</span>
-                    <span style="font-size: 9px; color: var(--text-dim);">Yesterday</span>
-                </div>
-                <p style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Your daily transaction report is available.</p>
-            </div>
-        </div>
-    `;
-}
-
-function openApp(appId) {
-    currentApp = appId;
-    const screens = document.querySelectorAll('.app-screen');
-    screens.forEach(s => s.classList.remove('active'));
-    
-    const target = document.getElementById(`app-${appId}`);
-    if (target) {
-        target.classList.add('active');
-        document.getElementById('home-screen').style.display = 'none';
-    } else {
-        document.getElementById('home-screen').style.display = 'block';
-    }
-
-    if (appId === 'birdy') {
-        renderBirdy();
-    } else if (appId === 'nexus') {
-        renderNexusHub();
-    } else if (appId === 'quests') {
-        renderQuestlog();
-    } else if (appId === 'leaderboard') {
-        renderLeaderboard();
-    } else if (appId === 'syndicate') {
-        $.post('https://zh-phone-elite/getSyndicateData');
-    }
-}
-
-function renderQuestlog() {
-    const container = document.getElementById('app-birdy');
-    container.innerHTML = `
-        <div class="birdy-container">
-            <div class="birdy-header">
-                <span>RANSOM_OBJECTIVES</span>
-            </div>
-            <div class="birdy-feed">
-                <div class="birdy-tweet">
-                    <div class="tweet-user">INDUSTRIAL_INITIATION</div>
-                    <div class="tweet-content">Task: Extract 10x Gold Ore from the Quarry.<br>Reward: 500 XP, $5,000</div>
-                </div>
-                <div class="birdy-tweet">
-                    <div class="tweet-user">CYBER_WARFARE_BASICS</div>
-                    <div class="tweet-content">Task: Successfully siphon 1x Bitcoin Miner.<br>Reward: 1000 XP, Hacking USB</div>
-                </div>
-                <div class="birdy-tweet">
-                    <div class="tweet-user">SYNDICATE_ENFORCER</div>
-                    <div class="tweet-content">Task: Complete 1x Convenience Store Robbery.<br>Reward: 750 XP, Tier 1 Gloves</div>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function renderNexusHub() {
-    const container = document.getElementById('app-birdy'); // Using same viewport for now
-    container.innerHTML = `
-        <div class="birdy-container">
-            <div class="birdy-header">
-                <span>NEXUS MASTER HUB</span>
-            </div>
-            <div class="birdy-feed">
-                <div class="birdy-tweet" onclick="ExecuteNexus('guide')">
-                    <div class="tweet-user"><i class="fas fa-book"></i> GUIDEBOOK</div>
-                    <div class="tweet-content">Full Operational Intelligence & City Manuals.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('spawnnpc')">
-                    <div class="tweet-user"><i class="fas fa-users"></i> PED_MANAGER</div>
-                    <div class="tweet-content">Spawn and save persistent NPCs city-wide.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('clothing')">
-                    <div class="tweet-user"><i class="fas fa-shirt"></i> CLOTHING_EDITOR</div>
-                    <div class="tweet-content">Manage shop stock and chain accessories.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('pos')">
-                    <div class="tweet-user"><i class="fas fa-cash-register"></i> POS_SYSTEMS</div>
-                    <div class="tweet-content">Monitor and configure business checkout terminals.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('casino')">
-                    <div class="tweet-user"><i class="fas fa-clover"></i> CASINO_CONTROL</div>
-                    <div class="tweet-content">Toggle gambling tables and payout rates.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('market')">
-                    <div class="tweet-user"><i class="fas fa-city"></i> PROPERTY_MARKET</div>
-                    <div class="tweet-content">View and navigate to all available houses and businesses.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('coords')">
-                    <div class="tweet-user"><i class="fas fa-location-crosshairs"></i> SPATIAL_ANALYSIS</div>
-                    <div class="tweet-content">Extract current coordinates and heading for development.</div>
-                </div>
-                <div class="birdy-tweet" onclick="ExecuteNexus('props')">
-                    <div class="tweet-user"><i class="fas fa-box"></i> PROP_CONSTRUCTION</div>
-                    <div class="tweet-content">Spawn and position permanent physical props.</div>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function renderPropertyMarket() {
-    const container = document.getElementById('app-birdy');
-    container.innerHTML = `
-        <div class="birdy-container">
-            <div class="birdy-header">
-                <span>OASIS MARKET TRACKER</span>
-            </div>
-            <div class="market-list" id="market-feed">
-                <!-- Data will be injected here -->
-                <div class="no-item" style="padding: 20px;">Scanning for active listings...</div>
-            </div>
-            <div class="action-footer" style="padding: 10px;">
-                <button class="btn" onclick="ExecuteNexus('add_house')">ADD_HOUSE</button>
-                <button class="btn" onclick="ExecuteNexus('add_biz')">ADD_BUSINESS</button>
-            </div>
-        </div>
-    `;
-    $.post('https://zh-phone-elite/getPropertyData');
-}
-
-function ExecuteNexus(action) {
-    if (action === 'guide') {
-        $.post('https://zh-phone-elite/closePhone');
-        setTimeout(() => { TriggerEvent('zh-nexus:client:openGuide'); }, 500);
-    } else if (action === 'spawnnpc') {
-        $.post('https://zh-phone-elite/closePhone');
-        setTimeout(() => { ExecuteCommand('buildnpc'); }, 500);
-    } else if (action === 'market') {
-        renderPropertyMarket();
-    } else if (action === 'add_house') {
-        $.post('https://zh-phone-elite/closePhone');
-        setTimeout(() => { ExecuteCommand('createlisting'); }, 500);
-    } else if (action === 'add_biz') {
-        $.post('https://zh-phone-elite/closePhone');
-        setTimeout(() => { ExecuteCommand('createbiz'); }, 500);
-    } else if (action === 'coords') {
-        $.post('https://zh-phone-elite/closePhone');
-        setTimeout(() => { ExecuteCommand('coords'); }, 500);
-    } else if (action === 'props') {
-        $.post('https://zh-phone-elite/closePhone');
-        setTimeout(() => { ExecuteCommand('spawnprop'); }, 500);
-    } else {
-        fetch('https://zh-phone-elite/nexusAction', {
-            method: 'POST',
-            body: JSON.stringify({ action: action })
+            `).join('');
         });
-    }
 }
 
-function renderBirdy() {
-    const container = document.getElementById('app-birdy');
-    container.innerHTML = `
-        <div class="birdy-container">
-            <div class="birdy-header">
-                <span>BIRDY</span>
-                <i class="fas fa-search"></i>
-            </div>
-            <div id="birdy-feed" class="birdy-feed">
-                <!-- Feed loaded dynamically -->
-            </div>
-            <div class="birdy-post-btn" onclick="postBirdy()">
-                <i class="fas fa-plus"></i>
-            </div>
-        </div>
-    `;
-
-    $.post('https://zh-phone-elite/getBirdyTweets', JSON.stringify({}), function(tweets) {
-        const feed = document.getElementById('birdy-feed');
-        if (tweets && tweets.length > 0) {
-            feed.innerHTML = '';
-            tweets.forEach(t => {
-                const el = document.createElement('div');
-                el.className = 'birdy-tweet';
-                el.innerHTML = `
-                    <div class="tweet-user">${t.author} ${t.verified ? '<i class="fas fa-check-circle"></i>' : ''}</div>
-                    <div class="tweet-content">${t.message}</div>
-                `;
-                feed.appendChild(el);
-            });
-        } else {
-            feed.innerHTML = '<p style="text-align:center; margin-top:20px; font-size:12px; color:var(--text-dim);">No one is talking right now...</p>';
-        }
+function postTweet() {
+    const input = document.getElementById('birdy-tweet-input');
+    if (!input.value) return;
+    fetch(`https://${GetParentResourceName()}/postBirdy`, {
+        method: 'POST', 
+        body: JSON.stringify({ message: input.value }) 
+    }).then(() => {
+        input.value = '';
+        fetchTweets();
     });
 }
 
-function postBirdy() {
-    const msg = prompt("What's happening?");
-    if (msg) {
-        $.post('https://zh-phone-elite/postBirdy', JSON.stringify({ message: msg }), function() {
-            renderBirdy();
+function showNotification(title, msg) {
+    const island = document.querySelector('.dynamic-island');
+    island.innerHTML = `<div style="font-size: 8px; font-weight: 900; color: var(--accent); padding: 0 10px; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${title.toUpperCase()}: ${msg}</div>`;
+    island.style.width = '260px';
+    island.style.height = '40px';
+    island.style.background = 'rgba(0,0,0,0.9)';
+    
+    setTimeout(() => {
+        island.style.width = '80px';
+        island.style.height = '22px';
+        island.style.background = '#000';
+        island.innerHTML = '';
+    }, 5000);
+}
+
+setInterval(updateTime, 1000);
+updateTime();
+
+document.onkeydown = function(data) {
+    if (data.which == 27) { if (currentApp) closeApp(); else closePhone(); }
+};
+
+function fetchContracts() {
+    fetch(`https://${GetParentResourceName()}/getContracts`, { method: 'POST' })
+        .then(resp => resp.json())
+        .then(data => {
+            const list = document.getElementById('contract-list');
+            if (!list) return;
+            if (data.length === 0) {
+                list.innerHTML = '<div style="text-align:center; padding-top:40px; opacity:0.5;">NO_ACTIVE_CONTRACTS</div>';
+                return;
+            }
+            list.innerHTML = data.map(contract => `
+                <div class="contract-card ${contract.status}">
+                    <div class="contract-header">
+                        <b>${contract.title}</b>
+                        <span class="status-tag">${contract.status.toUpperCase()}</span>
+                    </div>
+                    <p>${contract.description}</p>
+                    <div class="contract-reward">REWARD: ${contract.reward} RC</div>
+                    ${contract.status === 'pending' ? `<button class="phone-btn accent" onclick="acceptContract('${contract.id}')">ACCEPT</button>` : ''}
+                </div>
+            `).join('');
         });
-    }
+}
+
+function acceptContract(id) {
+    fetch(`https://${GetParentResourceName()}/acceptContract`, {
+        method: 'POST',
+        body: JSON.stringify({ id: id })
+    }).then(() => fetchContracts());
 }

@@ -213,3 +213,18 @@ function RaidAssets(entity, type)
         lib.notify({title = 'Assets Seized', description = 'Evidence has been secured.', type = 'success'})
     end
 end
+
+-- EXPORTS
+exports('IsNearAnyHouse', function()
+    local ped = cache.ped
+    local coords = GetEntityCoords(ped)
+    local houses = lib.callback.await('zh-housing:server:getHouses', false)
+    
+    for _, data in pairs(houses) do
+        local dist = #(coords - vec3(data.entrance.x, data.entrance.y, data.entrance.z))
+        if dist < 10.0 then
+            return true
+        end
+    end
+    return false
+end)

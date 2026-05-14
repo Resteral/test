@@ -51,13 +51,13 @@ end)
 -- Receive Radio Text from Server
 RegisterNetEvent('zh-radio-sync:client:receiveRadioText', function(sender, frequency, message)
     if currentFrequency == frequency and hasBluetooth then
-        SendNUIMessage({
-            action = "addChatMessage",
-            sender = sender,
-            message = message,
-            type = "radio"
+        TriggerEvent('chat:addMessage', {
+            color = { 255, 165, 0 },
+            multiline = true,
+            args = { "[Radio: " .. frequency .. "MHz]", sender .. ": " .. message }
         })
         -- Audible alert
         PlaySoundFrontend(-1, "PIN_BUTTON", "ATM_SOUNDS", 1)
     end
+
 end)

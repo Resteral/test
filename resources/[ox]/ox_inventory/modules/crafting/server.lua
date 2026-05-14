@@ -198,7 +198,33 @@ lib.callback.register('ox_inventory:craftItem', function(source, id, index, reci
 				toSlot = toSlot,
 			}) then return false end
 
-			local success = lib.callback.await('ox_inventory:startCrafting', source, id, recipeId)
+            -- Apply Crafting Bonuses (Gloves, etc.)
+            local multiplier = 1.0
+            local speedBonus = 1.0
+            local gloves = Inventory.Search(left, 'count', { 'crafting_gloves_t1', 'crafting_gloves_t2', 'crafting_gloves_t3' }) or {}
+            
+            if (gloves['crafting_gloves_t3'] or 0) > 0 then
+                multiplier = 1.3
+                speedBonus = 0.7
+            elseif (gloves['crafting_gloves_t2'] or 0) > 0 then
+                multiplier = 1.15
+                speedBonus = 0.85
+            elseif (gloves['crafting_gloves_t1'] or 0) > 0 then
+                multiplier = 1.05
+            end
+
+            local duration = (recipe.duration or 5000) * speedBonus
+            local metadata = table.deepclone(recipe.metadata or {})
+
+            -- Apply Weapon Quality Scaling
+            if recipe.name:sub(1, 7) == 'weapon_' then
+                metadata.quality = math.random(50, 100) * multiplier
+                metadata.damage_bonus = math.floor((metadata.quality - 100) / 2)
+                if metadata.damage_bonus < 0 then metadata.damage_bonus = 0 end
+            end
+
+			local success = lib.callback.await('ox_inventory:startCrafting', source, id, recipeId, duration)
+
 
 			if success then
 				for name, needs in pairs(recipe.ingredients) do

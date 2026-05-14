@@ -1,16 +1,13 @@
 fx_version 'cerulean'
 game 'gta5'
 
-description 'Oasis Unified NPC & Static Ped Manager'
+description 'Oasis Tactical Peds & Merchants'
 author 'Antigravity'
 
-client_scripts {
-    '@ox_lib/init.lua',
-    'config.lua',
-    'client.lua'
-}
+client_script 'client.lua'
 
 dependencies {
     'ox_lib',
-    'ox_target'
+    'ox_target',
+    'ox_inventory'
 }

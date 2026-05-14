@@ -3,19 +3,24 @@ local inventory = exports.ox_inventory
 
 RegisterNetEvent('zh-heists:server:spawnAirportGuards', function()
     local src = source
-    -- Spawn Tactical AI Guards (Placeholder coords)
-    local guardCoords = {
-        vec4(-1245.0, -3400.0, 14.0, 90.0),
-        vec4(-1235.0, -3415.0, 14.0, 180.0),
-        vec4(-1250.0, -3420.0, 14.0, 270.0)
-    }
+    -- Use the tactical guard engine from guards.lua
+    TriggerClientEvent('zh-heists:client:spawnAirportGuards', -1)
+end)
 
-    for _, coords in ipairs(guardCoords) do
-        -- Logic to spawn a hostile NPC (Requires custom AI resource or simple ped spawn)
-        -- Using a notification for now to simulate the spawn
+RegisterNetEvent('zh-heists:server:airportAlarm', function()
+    -- Trigger global police alert
+    if exports['zh-police-dispatch'] then
+        exports['zh-police-dispatch']:TriggerAlarm('LSIA Hangar 13', 'Unauthorized Hangar Breach')
     end
-    
-    exports.qbx_core:Notify(src, "SECURITY ALERT: Tactical response units deployed at LSIA.", "error")
+
+    -- Notify MRPD
+    local players = exports.qbx_core:GetPlayers()
+    for _, playerId in ipairs(players) do
+        local player = exports.qbx_core:GetPlayer(playerId)
+        if player and player.PlayerData.job.name == 'police' then
+            TriggerClientEvent('qbx_core:client:Notify', playerId, "AIRPORT BREACH: LSIA Hangar 13 grid compromised. Cameras ONLINE.", "inform")
+        end
+    end
 end)
 
 RegisterNetEvent('zh-heists:server:spawnGetawayPlane', function(coords)
@@ -32,12 +37,16 @@ RegisterNetEvent('zh-heists:server:finishCargoGetaway', function()
     -- Delete Plane
     DeleteEntity(playerVeh)
     
-    -- Reward: Premium Payout (10-15 Briefcases)
+    -- Reward: Premium Payout (10-15 Briefcases) + Rare T3 Parts
     local count = math.random(10, 15)
-    if inventory:AddItem(src, 'cash_briefcase', count) then
-        exports.qbx_core:Notify(src, "Air Shipment Delivered. The organization is pleased.", "success")
-        -- Significant Syndicate Profit
-    else
-        exports.qbx_core:Notify(src, "Deliver failed. Cargo lost in transit.", "error")
+    inventory:AddItem(src, 'cash_briefcase', count)
+    
+    -- Rare T3 Parts (High chance in Airport)
+    local partChance = math.random(1, 100)
+    if partChance > 70 then
+        local t3Items = {'servo_module_t3', 'shoe_sole_t3', 'glove_mesh_t3'}
+        inventory:AddItem(src, t3Items[math.random(1, #t3Items)], 1)
     end
+
+    exports.qbx_core:Notify(src, "Air Shipment Delivered. The organization is pleased.", "success")
 end)

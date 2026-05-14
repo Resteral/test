@@ -14,6 +14,7 @@ client_scripts {
 }
 
 server_scripts {
+    '@ox_lib/init.lua',
     'server/main.lua',
     'server/espionage.lua',
     'server/usb_hacks.lua'

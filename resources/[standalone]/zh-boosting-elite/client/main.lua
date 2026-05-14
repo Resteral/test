@@ -4,11 +4,11 @@ local boostBlip = nil
 
 -- Tiered Vehicle Configuration
 local boostVehicles = {
-    ['D'] = { models = {'panto', 'blista', 'asbo'}, label = "Tier D: Urban Compacts", speed = 1.0, handling = 1.0 },
-    ['C'] = { models = {'dominator', 'gauntlet', 'sabregt'}, label = "Tier C: Muscle Class", speed = 1.2, handling = 1.0 },
-    ['B'] = { models = {'coquette', 'banshee', 'comet2'}, label = "Tier B: Sport Class", speed = 1.4, handling = 1.2 },
-    ['A'] = { models = {'zentorno', 'entityxf', 't20'}, label = "Tier A: Super Class", speed = 1.8, handling = 1.5 },
-    ['S'] = { models = {'pariah', 'italirsx', 'krieger'}, label = "Tier S: Nexus Elite", speed = 2.2, handling = 2.0 }
+    ['D'] = { models = {'panto', 'blista', 'asbo'}, label = "Tier D: Urban Compacts", speed = 1.0, handling = 1.0, difficulty = {'easy'} },
+    ['C'] = { models = {'dominator', 'gauntlet', 'sabregt'}, label = "Tier C: Muscle Class", speed = 1.2, handling = 1.0, difficulty = {'easy', 'medium'} },
+    ['B'] = { models = {'coquette', 'banshee', 'comet2'}, label = "Tier B: Sport Class", speed = 1.4, handling = 1.2, difficulty = {'medium', 'medium'} },
+    ['A'] = { models = {'zentorno', 'entityxf', 't20'}, label = "Tier A: Super Class", speed = 1.8, handling = 1.5, difficulty = {'medium', 'hard'} },
+    ['S'] = { models = {'pariah', 'italirsx', 'krieger'}, label = "Tier S: Nexus Elite", speed = 2.2, handling = 2.0, difficulty = {'hard', 'hard', 'hard'} }
 }
 
 -- Open Boosting App (via Command for now)
@@ -81,26 +81,78 @@ function ApplyVehicleBuffs(veh, tier)
     SetVehicleEnginePowerMultiplier(veh, 1.0 * data.speed)
 end
 
--- Disable Tracker Minigame
+-- Initial Breach & Unlock
+exports.ox_target:addGlobalVehicle({
+    {
+        name = 'boost_entry',
+        icon = 'fas fa-wifi',
+        label = 'Clone Rolling Code (Scanner)',
+        items = 'signal_scanner',
+        canInteract = function(entity)
+            return currentBoost and VehToNet(entity) == currentBoost.vehNet and GetVehicleDoorLockStatus(entity) > 1
+        end,
+        onSelect = function(data)
+            local scanner = exports.ox_inventory:Search('slots', 'signal_scanner')
+            local hasSoftware = false
+            for _, slot in ipairs(scanner) do
+                if slot.metadata.software == 'signal_clone' then
+                    hasSoftware = true
+                    break
+                end
+            end
+
+            if not hasSoftware then
+                exports.qbx_core:Notify("Scanner lacks the 'signal_clone' software.", "error")
+                return
+            end
+
+            local difficulty = boostVehicles[currentBoost.tier].difficulty
+            if lib.skillCheck(difficulty, {'w', 'a', 's', 'd'}) then
+                TriggerServerEvent('zh-boosting:server:unlockBoostVehicle', currentBoost.vehNet)
+                exports.qbx_core:Notify("Signal Cloned. Alarm Suppressed.", "success")
+            else
+                exports.qbx_core:Notify("Handshake failed. Alarm triggered!", "error")
+                SetVehicleAlarm(data.entity, true)
+                StartVehicleAlarm(data.entity)
+            end
+        end
+    }
+})
+
+-- Tracker Disabling Loop
 CreateThread(function()
     while true do
+        Wait(5000)
         local ped = PlayerPedId()
         local veh = GetVehiclePedIsIn(ped, false)
         
         if currentBoost and veh ~= 0 and VehToNet(veh) == currentBoost.vehNet then
             if not currentBoost.trackerDisabled then
-                exports.qbx_core:Notify("TRACKER ACTIVE: POLICE ARE PINPOINTING YOUR LOCATION", "error")
-                Wait(5000)
+                exports.qbx_core:Notify("TRACKER ACTIVE: EXFILTRATION SIGNAL DETECTED", "error")
                 
-                -- Hacking Minigame
-                if lib.skillCheck({'medium', 'hard'}, {'w', 'a', 's', 'd'}) then
-                    currentBoost.trackerDisabled = true
-                    RemoveBlip(boostBlip)
-                    exports.qbx_core:Notify("TRACKER DISABLED: SIGNAL LOST", "success")
-                    TriggerEvent('zh-nexus:client:updateQuest', "Tracker offline. Deliver the asset to the Terminal Scrapyard.")
-                end
+                -- Progressive Tracker Hacking
+                exports.ox_target:addLocalEntity(veh, {
+                    {
+                        name = 'disable_tracker',
+                        icon = 'fas fa-satellite-dish',
+                        label = 'Deactivate GPS Tracker (Scanner)',
+                        items = 'signal_scanner',
+                        onSelect = function()
+                            local difficulty = boostVehicles[currentBoost.tier].difficulty
+                            if lib.skillCheck(difficulty, {'w', 'a', 's', 'd'}) then
+                                currentBoost.trackerDisabled = true
+                                RemoveBlip(boostBlip)
+                                TriggerServerEvent('zh-boosting:server:trackerOffline', currentBoost.vehNet)
+                                exports.qbx_core:Notify("Tracker Offline. Signal Lost.", "success")
+                                TriggerEvent('zh-nexus:client:updateQuest', "Deliver the asset to the drop-off.")
+                            else
+                                exports.qbx_core:Notify("Interference detected. Signal strengthened!", "error")
+                            end
+                        end
+                    }
+                })
+                break -- Exit thread and wait for re-entry or manual trigger if needed
             end
         end
-        Wait(5000)
     end
 end)

@@ -4,6 +4,14 @@ local GroupAccounts = {} -- { [groupId] = { balance = 0, leader = cid, managers 
 -- Load group accounts from DB on startup
 CreateThread(function()
     Wait(1000)
+    MySQL.query([[
+        CREATE TABLE IF NOT EXISTS `zh_group_accounts` (
+            `group_id` VARCHAR(50) PRIMARY KEY,
+            `balance` INT DEFAULT 0,
+            `leader_cid` VARCHAR(50) DEFAULT NULL,
+            `managers` LONGTEXT DEFAULT '[]'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    ]])
     local results = MySQL.query.await('SELECT * FROM zh_group_accounts')
     if results then
         for _, row in ipairs(results) do

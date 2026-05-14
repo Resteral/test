@@ -46,6 +46,11 @@ exports.ox_target:addSphereZone({
             onSelect = function()
                 TriggerEvent('illenium-appearance:client:openOutfitMenu')
             end,
+            job = 'police'
+        }
+    }
+})
+
 -- Weapon Bench (Tactical Room)
 local benchCoords = vec3(461.5, -986.5, 30.7)
 exports.ox_target:addSphereZone({
@@ -96,3 +101,20 @@ function OpenWeaponBench()
     })
     lib.showContext('leo_weapon_bench')
 end
+
+-- Bank Surveillance Terminal (Dispatch Area)
+local cameraTerminalCoords = vec3(448.4, -995.1, 30.7)
+exports.ox_target:addSphereZone({
+    coords = cameraTerminalCoords,
+    radius = 1.0,
+    options = {
+        {
+            label = "Monitor Bank Cameras",
+            icon = "fas fa-video",
+            onSelect = function()
+                TriggerEvent('zh-heists:client:showCameraFeed', 'pacific_internal')
+            end,
+            job = 'police'
+        }
+    }
+})

@@ -1,0 +1,2 @@
+-- ZH Syndicate HQ: Server Logic
+-- Placeholder for permission checks and operations

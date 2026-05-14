@@ -121,10 +121,54 @@ RegisterNetEvent('zh-turfs:server:exitHideout', function()
     SetEntityCoords(GetPlayerPed(src), group.hideout.x, group.hideout.y, group.hideout.z)
 end)
 
+function GetGroupData(groupId)
+    return groups[groupId]
+end
+
+function GetGroupLeaderboard()
+    local list = {}
+    for id, g in pairs(groups) do
+        table.insert(list, {
+            id = id,
+            name = g.name,
+            points = g.points or 0,
+            members = 0 -- Count members
+        })
+        for _ in pairs(g.members) do list[#list].members = list[#list].members + 1 end
+    end
+    table.sort(list, function(a, b) return a.points > b.points end)
+    return list
+end
+
 exports('GetPlayerGroup', GetPlayerGroup)
 exports('AddGroupPoints', AddGroupPoints)
+exports('GetGroupData', GetGroupData)
+exports('GetGroupLeaderboard', GetGroupLeaderboard)
 
 -- NUI Callbacks
+RegisterNetEvent('zh-turfs:server:renameGroup', function(newName)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local groupId, group = GetPlayerGroup(player.PlayerData.citizenid)
+    if not groupId or group.members[player.PlayerData.citizenid] ~= 'Leader' then
+        exports.qbx_core:Notify(src, 'Only the leader can rename the group!', 'error')
+        return
+    end
+
+    if #newName < 3 or #newName > 20 then
+        exports.qbx_core:Notify(src, 'Group name must be between 3 and 20 characters.', 'error')
+        return
+    end
+
+    groups[groupId].name = newName
+    MySQL.update('UPDATE zh_turf_groups SET name = ? WHERE id = ?', { newName, groupId })
+    
+    exports.qbx_core:Notify(src, 'Group renamed to ' .. newName, 'success')
+    TriggerClientEvent('zh-turfs:client:updateUI', -1) -- Update for everyone to see new name on turfs
+end)
+
 RegisterNetEvent('zh-turfs:server:createGroup', function(name)
     local src = source
     local player = exports.qbx_core:GetPlayer(src)
@@ -142,6 +186,7 @@ RegisterNetEvent('zh-turfs:server:createGroup', function(name)
     groups[id] = {
         name = name,
         leader = cid,
+        points = 0,
         members = { [cid] = 'Leader' }
     }
 

@@ -152,28 +152,3 @@ return {
     },
 }
 
--- Global Crafting Modifier Logic
-AddEventHandler('ox_inventory:startCrafting', function(data)
-    local src = data.source
-    local multiplier = 1.0
-    local speedBonus = 1.0
-
-    if exports.ox_inventory:Search(src, 'count', 'crafting_gloves_t3') > 0 then
-        multiplier = 1.3
-        speedBonus = 0.7
-    elseif exports.ox_inventory:Search(src, 'count', 'crafting_gloves_t2') > 0 then
-        multiplier = 1.15
-        speedBonus = 0.85
-    elseif exports.ox_inventory:Search(src, 'count', 'crafting_gloves_t1') > 0 then
-        multiplier = 1.05
-    end
-
-    data.duration = data.duration * speedBonus
-    -- Quality/Metadata handling for guns
-    if data.item:sub(1, 7) == 'weapon_' then
-        data.metadata = data.metadata or {}
-        data.metadata.quality = math.random(50, 100) * multiplier
-        data.metadata.damage_bonus = math.floor((data.metadata.quality - 100) / 2)
-        if data.metadata.damage_bonus < 0 then data.metadata.damage_bonus = 0 end
-    end
-end)

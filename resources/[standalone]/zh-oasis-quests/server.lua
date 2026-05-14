@@ -45,7 +45,34 @@ RegisterNetEvent('zh-quests:server:checkQuest', function(questId)
         questData[questId] = progress + 1
         player.Functions.SetMetaData('oasis_quests', questData)
         exports.qbx_core:Notify(src, "Objective Complete: " .. quest.title, "success")
+        
+        -- Refresh Phone if open
+        TriggerClientEvent('zh-phone:client:refreshQuests', src)
     else
         exports.qbx_core:Notify(src, "Come back when you have the required items.", "error")
     end
+end)
+
+lib.callback.register('zh-quests:server:getQuestData', function(source)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return {} end
+
+    local questData = player.PlayerData.metadata['oasis_quests'] or {}
+    local formattedQuests = {}
+
+    for id, quest in pairs(Config.Quests) do
+        local progress = questData[id] or 0
+        local status = progress >= quest.stages and 'Completed' or 'Active'
+        local progressPct = math.floor((progress / quest.stages) * 100)
+
+        table.insert(formattedQuests, {
+            id = id,
+            title = quest.title,
+            desc = quest.description,
+            progress = progressPct,
+            status = status
+        })
+    end
+
+    return formattedQuests
 end)

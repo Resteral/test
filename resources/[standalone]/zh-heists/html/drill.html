@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        #drill-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 100px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #555;
+            border-radius: 10px;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+        #heat-bar-bg {
+            width: 100%;
+            height: 20px;
+            background: #222;
+            margin-top: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        #heat-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to right, #4ade80, #facc15, #ef4444);
+            transition: width 0.1s;
+        }
+        #instructions { font-size: 14px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="drill-container">
+        <div id="instructions">HOLD [SPACE] TO DRILL // RELEASE TO COOL</div>
+        <div id="heat-bar-bg">
+            <div id="heat-bar"></div>
+        </div>
+        <div id="progress" style="margin-top: 10px; font-size: 12px; text-align: right;">PROGRESS: 0%</div>
+    </div>
+    <script>
+        let heat = 0;
+        let progress = 0;
+        let active = false;
+        let isSpacePressed = false;
+
+        window.addEventListener('message', (event) => {
+            if (event.data.action === 'start') {
+                document.getElementById('drill-container').style.display = 'flex';
+                active = true;
+                heat = 0;
+                progress = 0;
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') isSpacePressed = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') isSpacePressed = false;
+        });
+
+        setInterval(() => {
+            if (!active) return;
+
+            if (isSpacePressed) {
+                heat += 1.5;
+                progress += 0.5;
+            } else {
+                heat = Math.max(0, heat - 2);
+            }
+
+            if (heat >= 100) {
+                active = false;
+                fetch(`https://${window.GetParentResourceName()}/drillResult`, {
+                    method: 'POST',
+                    body: JSON.stringify({ success: false, reason: 'overheat' })
+                });
+                document.getElementById('drill-container').style.display = 'none';
+            }
+
+            if (progress >= 100) {
+                active = false;
+                fetch(`https://${window.GetParentResourceName()}/drillResult`, {
+                    method: 'POST',
+                    body: JSON.stringify({ success: true })
+                });
+                document.getElementById('drill-container').style.display = 'none';
+            }
+
+            document.getElementById('heat-bar').style.width = heat + '%';
+            document.getElementById('progress').innerText = 'PROGRESS: ' + Math.floor(progress) + '%';
+        }, 100);
+    </script>
+</body>
+</html>

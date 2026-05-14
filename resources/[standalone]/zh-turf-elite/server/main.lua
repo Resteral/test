@@ -43,9 +43,11 @@ lib.callback.register('zh-turfs:server:getUIData', function(source)
             profit = totalProfit
         },
         leaderboard = exports['zh-turf-elite']:GetGroupLeaderboard(),
-        businesses = exports['zh-turf-elite']:GetGroupBusinesses(groupId)
+        businesses = exports['zh-turf-elite']:GetGroupBusinesses(groupId),
+        hideout = exports['zh-housing-lite']:GetPlayerHideout(src)
     }
 end)
+
 
 RegisterNetEvent('zh-turfs:server:heistUpdate', function(heist, status)
     local src = source

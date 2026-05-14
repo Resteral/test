@@ -1,33 +1,124 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;800;900&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Inter', sans-serif; background: transparent; color: white; }
-        .guide-app { width: 1000px; height: 750px; background: rgba(5, 5, 5, 0.98); border: 2px solid #ff8c00; padding: 50px; box-shadow: 0 0 100px rgba(255, 140, 0, 0.2); backdrop-filter: blur(30px); display: none; flex-direction: column; }
-        .header { font-size: 32px; font-weight: 900; letter-spacing: 5px; margin-bottom: 40px; border-bottom: 2px solid #ff8c00; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; font-style: italic; }
-        .accent { color: #ff8c00; text-shadow: 0 0 15px rgba(255, 140, 0, 0.8); }
-        .guide-content { display: grid; grid-template-columns: 250px 1fr; gap: 40px; flex: 1; overflow: hidden; }
-        .nav-list { display: flex; flex-direction: column; gap: 15px; border-right: 1px solid rgba(255, 140, 0, 0.2); }
-        .nav-item { padding: 15px; background: rgba(255, 140, 0, 0.05); cursor: pointer; font-weight: 800; letter-spacing: 1px; transition: 0.3s; text-transform: uppercase; }
-        .nav-item:hover, .nav-item.active { background: #ff8c00; color: black; }
-        .view-panel { overflow-y: auto; padding-right: 20px; line-height: 1.6; font-size: 15px; }
-        .view-panel h2 { color: #ff8c00; text-transform: uppercase; border-bottom: 1px solid rgba(255, 140, 0, 0.3); padding-bottom: 10px; }
-        .view-panel p { margin-bottom: 20px; color: rgba(255, 255, 255, 0.8); }
+        :root {
+            --accent: #f97316;
+            --bg: rgba(5, 5, 5, 0.9);
+            --text: #e2e8f0;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(249, 115, 22, 0.2);
+            --grid: radial-gradient(circle, rgba(249, 115, 22, 0.05) 1px, transparent 1px);
+        }
+        body { 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            font-family: 'Inter', sans-serif; 
+            background: transparent; 
+            color: var(--text);
+            background-size: 30px 30px;
+            background-image: var(--grid);
+        }
+        .guide-app { 
+            width: 1100px; 
+            height: 850px; 
+            background: var(--bg); 
+            border-radius: 25px; 
+            padding: 50px; 
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8), inset 0 0 50px rgba(0,0,0,0.5); 
+            backdrop-filter: blur(20px); 
+            display: none; 
+            flex-direction: column; 
+            overflow: hidden; 
+            border: 1px solid var(--border);
+        }
+        .header { 
+            font-size: 32px; 
+            font-weight: 900; 
+            margin-bottom: 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 2px solid var(--border); 
+            padding-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .guide-content { display: grid; grid-template-columns: 260px 1fr; gap: 40px; flex: 1; overflow: hidden; }
+        .nav-list { display: flex; flex-direction: column; gap: 8px; }
+        .nav-item { 
+            padding: 16px 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.2s ease; 
+            color: #94a3b8; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            background: var(--glass);
+            border: 1px solid transparent;
+        }
+        .nav-item i { font-size: 16px; width: 20px; }
+        .nav-item:hover { background: rgba(249, 115, 22, 0.1); color: #fff; border-color: var(--border); }
+        .nav-item.active { 
+            background: rgba(249, 115, 22, 0.2); 
+            color: var(--accent); 
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.1);
+        }
+        .view-panel { 
+            overflow-y: auto; 
+            padding-right: 20px; 
+            line-height: 1.6; 
+            font-size: 15px; 
+        }
+        .view-panel h2 { color: #fff; font-size: 28px; font-weight: 900; margin-bottom: 25px; letter-spacing: 1px; }
+        .info-card { 
+            background: rgba(255, 255, 255, 0.02); 
+            padding: 25px; 
+            border-radius: 15px; 
+            margin-bottom: 20px; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s;
+        }
+        .info-card:hover { border-color: var(--border); transform: translateX(5px); }
+        .info-card h3 { 
+            margin-top: 0; 
+            font-size: 16px; 
+            color: var(--accent); 
+            font-family: 'Courier New', Courier, monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
     </style>
 </head>
 <body>
     <div class="guide-app" id="guide-container">
         <div class="header">
-            <span>RANSOM <span class="accent">GUIDEBOOK</span></span>
-            <span style="font-size: 14px; opacity: 0.5;">// OPERATIONAL_INTELLIGENCE_v4.2</span>
+            <span>RANSOM <span style="color: var(--accent);">GUIDEBOOK</span></span>
+            <span style="font-size: 14px; opacity: 0.3;">v4.2.0 // ELITE_CORE</span>
         </div>
         <div class="guide-content">
             <div class="nav-list">
-                <div class="nav-item active" onclick="showSection('industrial')">Industrial</div>
-                <div class="nav-item" onclick="showSection('cyber')">Cyber Warfare</div>
-                <div class="nav-item" onclick="showSection('tactical')">Tactical Ops</div>
-                <div class="nav-item" onclick="showSection('mystic')">Mystic Arts</div>
-                <div class="nav-item" onclick="showSection('elite')">Elite Assets</div>
+                <div class="nav-item" onclick="showSection('essentials', this)"><i class="fas fa-keyboard"></i> Essentials</div>
+                <div class="nav-item active" onclick="showSection('heists', this)"><i class="fas fa-mask"></i> Heists & Ops</div>
+                <div class="nav-item" onclick="showSection('cyber', this)"><i class="fas fa-microchip"></i> Cyber Exploits</div>
+                <div class="nav-item" onclick="showSection('strategy', this)"><i class="fas fa-chess-knight"></i> Empire Strategy</div>
+                <div class="nav-item" onclick="showSection('apparel', this)"><i class="fas fa-shirt"></i> Apparel & Gear</div>
+                <div class="nav-item" style="color: #4ade80; border-color: rgba(74, 222, 128, 0.3);" onclick="triggerAction('groups')"><i class="fas fa-users"></i> Grouping System</div>
+                <div class="nav-item" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);" onclick="triggerAction('battlepass')"><i class="fas fa-star"></i> Battle Pass</div>
+                <div class="nav-item" style="color: #8b5cf6; border-color: rgba(139, 92, 246, 0.3);" onclick="triggerAction('store')"><i class="fas fa-cart-shopping"></i> Elite Store</div>
+                <div class="nav-item" onclick="showSection('rules', this)"><i class="fas fa-scale-balanced"></i> Global Rules</div>
+                <div class="nav-item" onclick="showSection('hud', this)"><i class="fas fa-sliders"></i> HUD Calibration</div>
+
             </div>
             <div class="view-panel" id="section-content">
                 <!-- Content injected here -->
@@ -36,54 +127,149 @@
     </div>
     <script>
         const sections = {
-            industrial: `
-                <h2>Industrial & Homesteading</h2>
-                <p><b>Mining:</b> Extract Gold, Iron, and Steel from the Davis Quarry. Use for Weapon Manufacturing.</p>
-                <p><b>Farming:</b> Harvest Milk and Eggs from Cows and Chickens. Base for Alchemy.</p>
-                <p><b>Warehouses:</b> Bulk storage at Elysian Island. Deploy automated workers and security details.</p>
+            essentials: `
+                <h2>City Essentials & Hints</h2>
+                <div class="info-card">
+                    <h3>Tactical Interaction</h3>
+                    <p><b>HOLD G:</b> Opens the Tactical Radial Menu. Use this for quick-actions like Mask on/off, Siphoning, and Grouping.</p>
+                    <p><b>NUMPAD 4:</b> Opens the Nexus Hub (Global Navigation & Admin).</p>
+                    <p><b>TAB:</b> Opens Pocket Inventory. <b>M:</b> Opens Tactical Phone.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Newbie Suggestion</h3>
+                    <p>Head to a <b>Binco Clothing</b> store. Sell your 'Thrifted Apparel' for $25 a piece to get some starting cash. Buy a Sandwich and Water to keep your vitals stable.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Pawning Valuables</h3>
+                    <p>Don't sell high-end jewelry at a thrift shop. Take it to the <b>Pawn Shop</b> (F1 -> Nexus -> Important Locations) for 10x the profit.</p>
+                </div>
+            `,
+            heists: `
+                <h2>Operational Intel: Heists</h2>
+                <div class="info-card">
+                    <h3 style="color: #f1c40f;">LUXURY SHOE HEIST</h3>
+                    <p><b>LOCATION:</b> Rockford Hills Boutique (-710, -153).</p>
+                    <p><b>REQUIRED:</b> Crowbar.</p>
+                    <p><b>TACTIC:</b> Smash the luxury displays. Be prepared for immediate Tactical Guard response. High-tier "Masterwork Soles" can be recovered here.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color: #e67e22;">BANK TRUCK BREACH</h3>
+                    <p><b>TARGET:</b> Armored Stockade Trucks.</p>
+                    <p><b>REQUIRED:</b> Thermite & Hacking Laptop.</p>
+                    <p><b>TACTIC:</b> Set a thermite charge on the rear doors. Once breached, bypass the internal terminal via Voltlab. Guards are heavily armed.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color: #9b59b6;">SYNDICATE AIRDROPS</h3>
+                    <p><b>INTEL:</b> Requested via Syndicate Terminals.</p>
+                    <p><b>WARNING:</b> A global signal is sent to ALL operatives. The drop zone will be a hotzone. Secure the crate and search for high-tier weaponry.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color: #c0392b;">BLACK-SITES (RAIDZONES)</h3>
+                    <p><b>REQUIRED:</b> Black-Site Keycard.</p>
+                    <p><b>TACTIC:</b> Locate secret hatches (Sector-X). Inside, you'll find Elite Synthesis Benches for 100% purity drug production. These zones are high-risk.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color: #27ae60;">SCAVENGE: CAR ACCIDENTS</h3>
+                    <p><b>INTEL:</b> Random world events marked by smoking wreckage.</p>
+                    <p><b>TACTIC:</b> Scavenge the wreckage for Scrap and Electronic Parts. Occasionally, rare "Hotzone" rewards are found in trunks.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color: #34495e;">CARGO INTERCEPTION</h3>
+                    <p><b>INTEL:</b> Part of Smuggling Ops. Shipments move via truck or drone.</p>
+                    <p><b>TACTIC:</b> Intercept the shipment, neutralize guards, and secure the Cargo Crate. Rewards include industrial components and illicit tech.</p>
+                </div>
+            `,
+            rules: `
+                <h2>Syndicate Code (City Rules)</h2>
+                <div class="info-card">
+                    <h3>1. THE NO-FLOP POLICY (No RDM)</h3>
+                    <p>Violence must have an RP reason. You cannot execute citizens without a prior interaction or tactical contract.</p>
+                </div>
+                <div class="info-card">
+                    <h3>2. SURRENDER PROTOCOL (Fear RP)</h3>
+                    <p>If a weapon is drawn on you and you are unprepared, you must value your life. Comply with the aggressor.</p>
+                </div>
+                <div class="info-card">
+                    <h3>3. NEXUS STABILITY (No Powergaming)</h3>
+                    <p>Do not perform actions that are physically impossible. Using the UI to gain an unfair advantage (e.g., searching peds through walls) is a breach of the code.</p>
+                </div>
+            `,
+            strategy: `
+                <h2>City Mechanics</h2>
+                <div class="info-card">
+                    <h3>Housing Spawn</h3>
+                    <p>Open your phone (M) -> Housing App -> <b>Spawn Property</b> to instantly materialize your hideout in the world.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Chain Snatching</h3>
+                    <p>Downed enemies wearing visible chains can be robbed using the Interaction Menu (Alt/E). Snatched chains sell for $5k at the pawn shop.</p>
+                </div>
             `,
             cyber: `
-                <h2>Cyber Warfare & Bitcoin</h2>
-                <p><b>Bitcoin Mining:</b> Utilize Hacking Laptops to siphon Bitcoin from remote nodes. Requires secure interior.</p>
-                <p><b>Card Hacking:</b> Decrypt intercepted financial cards for liquid cash drains.</p>
-                <p><b>Darkweb:</b> Access the Onion Network for specialized digital exploits and signal cloners.</p>
+                <h2>Command Manual</h2>
+                <div class="info-card">
+                    <h3>Global Commands</h3>
+                    <p><b>/nexus:</b> Opens the Nexus Hub (TP/Customizer).</p>
+                    <p><b>/hud:</b> Opens HUD Settings & Layouts.</p>
+                    <p><b>/crosshair:</b> Calibrates tactical reticles.</p>
+                    <p><b>/postal [num]:</b> Sets GPS to specified sector.</p>
+                    <p><b>/fixui:</b> Reset NUI focus if stuck.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Operational Commands</h3>
+                    <p><b>/bank:</b> Access financial terminal.</p>
+                    <p><b>/giveitem [id] [amt]:</b> Transfer gear to nearest operative.</p>
+                    <p><b>/buildped:</b> Open Syndicate Ped DNA tool (Nexus).</p>
+                </div>
             `,
-            tactical: `
-                <h2>Tactical Ops & Laundering</h2>
-                <p><b>Heists:</b> Rob Banks and Convenience Stores. Yields Dirty Money (2m Wash).</p>
-                <p><b>Robbery:</b> Eliminate and harvest players for Blood Money (15m Wash).</p>
-                <p><b>Laundry:</b> Convert illicit gains into clean cash through industrial washing cycles.</p>
+            apparel: `
+                <h2>Crafting & Logistics</h2>
+                <div class="info-card">
+                    <h3 style="color: #f97316;">HEIST TOOL SCHEMATICS</h3>
+                    <p><b>HEAVY CROWBAR:</b> 10x Scrap Metal + 2x Industrial Tape.</p>
+                    <p><b>THERMITE CHARGE:</b> 5x Aluminum Powder + 5x Iron Oxide.</p>
+                    <p><b>HACKING LAPTOP:</b> 10x Electronic Scrap + 1x High-Tier GPU.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color: #4ade80;">MATERIAL SOURCING</h3>
+                    <p><b>SCRAP & ELECTRONICS:</b> Salvage car accidents or recycle metal at the scrapyard.</p>
+                    <p><b>ALUMINUM & IRON OXIDE:</b> Extracted from mining nodes or scavenged from industrial hotzones.</p>
+                    <p><b>HIGH-TIER COMPONENTS (GPU/SSD):</b> Recovered from Luxury Car Trunks, Airdrops, or Executive Safes.</p>
+                </div>
             `,
-            mystic: `
-                <h2>Mystic Arts & Alchemy</h2>
-                <p><b>Alchemy:</b> Brew potent Elixirs for Stamina, Fortune, and Strength buffs.</p>
-                <p><b>Witchcraft:</b> (Female Exclusive) Perform Shadow-Rites at ritual circles for supernatural advantages.</p>
-            `,
-            elite: `
-                <h2>Elite Assets & Housing</h2>
-                <p><b>Executive Housing:</b> Luxury Penthouses with Helipads and Private Garages.</p>
-                <p><b>Military Fleet:</b> Acquire Insurgents, Technicals, and Attack Choppers via Syndicate Procurement.</p>
-                <p><b>Safehouses:</b> Low-profile sanctuaries for Heat dissipation and asset storage.</p>
-            `
+            groups: `<h2>Syndicate Groups</h2><div class="info-card"><h3>Formation Protocol</h3><p>Use your phone (M) -> Syndicate App to form a squad. Members of your group share tactical GPS data and heist rewards.</p></div>`,
+            hud: `<h2>HUD Layouts</h2><div class="info-card"><h3>Calibration</h3><p>Use /hud to switch between Standard, Minimal, and Tactical Arcs. Tactical Arcs center your vitals around your reticle for combat focus.</p></div>`
         };
+;
 
-        function showSection(id) {
+        function showSection(id, el) {
             document.getElementById('section-content').innerHTML = sections[id];
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            event.target.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (el) el.classList.add('active');
+            else {
+                const navItem = Array.from(document.querySelectorAll('.nav-item')).find(item => item.getAttribute('onclick').includes(id));
+                if (navItem) navItem.classList.add('active');
+            }
+        }
+
+        function triggerAction(action) {
+            fetch(`https://${window.GetParentResourceName()}/triggerAction`, {
+                method: 'POST',
+                body: JSON.stringify({ action: action })
+            });
         }
 
         window.addEventListener('message', (event) => {
             if (event.data.action === 'show') {
                 document.getElementById('guide-container').style.display = 'flex';
-                showSection('industrial');
+                showSection(event.data.section || 'heists');
             } else if (event.data.action === 'hide') {
                 document.getElementById('guide-container').style.display = 'none';
             }
         });
 
         document.onkeyup = function(data) {
-            if (data.which == 27) { fetch('https://zh-global-guide/close', { method: 'POST' }); }
+            if (data.which == 27) { fetch(`https://${window.GetParentResourceName()}/close`, { method: 'POST' }); }
         };
     </script>
 </body>
