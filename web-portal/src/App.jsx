@@ -293,10 +293,10 @@ const App = () => {
                       <Database className="w-4 h-4" /> System Variables
                     </h3>
                     <ul className="space-y-3 font-mono text-[10px] text-white/50 uppercase">
-                      <li className="flex justify-between"><span>Status:</span> <span className="text-green-400">Online</span></li>
-                      <li className="flex justify-between"><span>Encryption:</span> <span>AES-256</span></li>
-                      <li className="flex justify-between"><span>Threat Level:</span> <span className="text-red-400">Elevated</span></li>
-                      <li className="flex justify-between"><span>Last Sync:</span> <span>Just Now</span></li>
+                      <li className="flex justify-between"><span>Module Status:</span> <span className="text-green-400">Online</span></li>
+                      <li className="flex justify-between"><span>Signal Origin:</span> <span className="text-cyan-400">GPS COORDINATES</span></li>
+                      <li className="flex justify-between"><span>LATITUDE (X):</span> <span>{(selectedDossier.name.length * 42.5 - 1200).toFixed(2)}</span></li>
+                      <li className="flex justify-between"><span>LONGITUDE (Y):</span> <span>{((selectedDossier.name.charCodeAt(0) * 15.3) - 500).toFixed(2)}</span></li>
                     </ul>
                   </div>
                 </div>
@@ -310,7 +310,7 @@ const App = () => {
       <nav className="fixed top-0 w-full z-50 glass border-t-0 rounded-t-none px-8 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <Activity className="w-8 h-8 text-cyan-400" />
-          <span className="font-display text-2xl font-black tracking-tighter neon-text">RANSOM NEXUS</span>
+          <span className="font-display text-2xl font-black tracking-tighter neon-text">CITY UNDERGROUND</span>
         </div>
         <div className="flex gap-8 font-semibold text-[10px] uppercase tracking-[0.2em]">
           {['home', 'nexus', 'tactical', 'puzzles', 'intel', 'cctv'].map((section) => (
@@ -355,7 +355,7 @@ const App = () => {
                    Operational Tactical Infrastructure
                 </div>
                 <h1 className={`text-9xl mb-6 font-black tracking-tighter ${glitch ? 'skew-x-12 blur-[2px]' : ''} transition-all`}>
-                  RANSOM <span className="neon-text">NEXUS</span>
+                  CITY <span className="neon-text">UNDERGROUND</span>
                 </h1>
                 <p className="text-xl text-white/40 max-w-2xl mx-auto mb-16 leading-relaxed">
                   The ultimate tactical industrial environment. A hyper-connected 
@@ -383,11 +383,11 @@ const App = () => {
               <div className="flex justify-between items-end mb-12">
                 <div>
                   <h2 className="text-6xl font-black mb-2 uppercase">City Manifest</h2>
-                  <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">Everything within the Ransom ecosystem</p>
+                  <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">Everything within the Underground ecosystem</p>
                 </div>
                 <div className="glass px-4 py-2 flex items-center gap-3 text-xs font-bold text-white/60">
                    <Database className="w-4 h-4 text-cyan-400" />
-                   RANSOM_CORE_SYNCHRONIZED
+                   CITY_UNDERGROUND_SYNCHRONIZED
                 </div>
               </div>
 
@@ -706,7 +706,7 @@ const App = () => {
       {/* Footer */}
       <footer className="py-20 border-t border-white/5 text-center mt-20">
         <p className="text-white/10 text-[10px] uppercase font-black tracking-[0.5em]">
-          &copy; 2026 RANSOM CITY NEXUS // TACTICAL INDUSTRIAL INFRASTRUCTURE
+          &copy; 2026 CITY UNDERGROUND // TACTICAL INDUSTRIAL INFRASTRUCTURE
         </p>
       </footer>
     </div>

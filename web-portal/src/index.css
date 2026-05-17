@@ -5,13 +5,13 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #020202;
-  --bg-card: rgba(10, 0, 0, 0.85);
+  --bg-main: #141416;
+  --bg-card: rgba(30, 30, 35, 0.85);
   --accent-primary: #ff003c;
-  --accent-secondary: #00f2ff;
+  --accent-secondary: #c0c0c0;
   --text-primary: #f0f0f0;
-  --text-secondary: #888888;
-  --glass-border: rgba(255, 0, 60, 0.2);
+  --text-secondary: #a0a0a0;
+  --glass-border: rgba(192, 192, 192, 0.15);
   --gradient-neon: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
   --font-body: 'Inter', sans-serif;
   --font-display: 'Outfit', sans-serif;
