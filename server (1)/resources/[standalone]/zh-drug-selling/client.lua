@@ -2,7 +2,7 @@ local drugTypes = {
     { id = 'weed_bud', name = 'Weed' },
     { id = 'meth_bag', name = 'Meth' },
     { id = 'coke_bag', name = 'Cocaine' },
-    { id = 'ransom_drug', name = 'Ransom X' }
+    { id = 'concealed_ransom', name = 'Concealed Ransom X' }
 }
 
 -- Generate a consistent favorite drug for each ped based on their coordinates/entity ID
@@ -119,11 +119,11 @@ function OpenPedDialog(entity)
     -- Option 2: Offer Other Drugs (Generic)
     options[#options+1] = {
         title = 'Push Different Product',
-        description = 'Try to sell them a Ransom X pack instead.',
+        description = 'Try to sell them a Concealed Ransom X pack.',
         icon = 'fas fa-pills',
         onSelect = function()
             lib.hideTextUI()
-            AttemptSellDrug(entity, 'ransom_drug', false)
+            AttemptSellDrug(entity, 'concealed_ransom', false)
         end
     }
 
@@ -162,14 +162,6 @@ end
 function AttemptSellDrug(entity, drugId, isFavorite)
     local hasDrug = exports.ox_inventory:Search('count', drugId)
     
-    if drugId == 'ransom_drug' then
-        local hasBloodMoney = exports.ox_inventory:Search('count', 'blood_money')
-        if hasBloodMoney < 1 then
-            lib.notify({title = 'Missing Concealment', description = 'You need Blood Money to wrap the Ransom X for this high-profile sale.', type = 'error'})
-            return
-        end
-    end
-
     if hasDrug > 0 then
         -- Face each other
         TaskTurnPedToFaceEntity(cache.ped, entity, 2000)

@@ -29,6 +29,20 @@ const ITEM_ICONS = {
     // Tools
     // Valuables
     cash: '💵', gold_bar: '🏆', diamond: '💎',
+    // Gloves
+    latex_gloves: '🧤', sales_gloves: '🤝', hacking_gloves: '⌨️',
+    graverobbing_gloves: '💀', black_market_gloves: '🖤', ghost_gloves: '👻',
+    // Gadgets
+    usb_hack_tool: '💾', advanced_hack_tool: '🔓', signal_jammer: '📡',
+    thermal_scanner: '🔍', digital_scale: '⚖️', burner_phone: '📵',
+    gps_tracker: '📍', emp_device: '⚡', night_vision: '🌙',
+    // Lockpicks
+    advanced_lockpick: '🔑', electronic_lockpick: '🔐',
+    // Bags
+    duffel_bag: '👜', military_backpack: '🎒',
+    // Graverobbing
+    shovel: '⛏️', ancient_ring: '💍', cursed_amulet: '🔮',
+    bone_fragment: '🦴', burial_jewelry: '👑', grave_dirt: '🪦',
 };
 
 // ============================================

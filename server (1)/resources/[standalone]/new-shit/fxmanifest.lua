@@ -21,6 +21,4 @@ files {
     'stream/**',
 }
 
-data_files {
-    'DLC_ITYP_REQUEST "stream/crafting_bench.ytyp"',
-}
+data_file 'DLC_ITYP_REQUEST' 'stream/crafting_bench.ytyp'

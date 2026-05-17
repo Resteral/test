@@ -2879,4 +2879,11 @@ return {
 		description = 'Freshly harvested marijuana bud.',
 	},
 
+    ['concealed_ransom'] = {
+        label = 'Concealed Ransom X',
+        weight = 200,
+        stack = true,
+        description = 'Ransom X cleverly wrapped and rubber-banded inside a roll of dirty blood money. Ready for high-profile street sales.',
+        client = { image = 'concealed_ransom.png' }
+    },
 }

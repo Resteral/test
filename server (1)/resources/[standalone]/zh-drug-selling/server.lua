@@ -2,27 +2,36 @@ local drugPrices = {
     ['weed_bud'] = { min = 50, max = 100 },
     ['meth_bag'] = { min = 150, max = 300 },
     ['coke_bag'] = { min = 200, max = 400 },
-    ['ransom_drug'] = { min = 500, max = 1000 }
+    ['concealed_ransom'] = { min = 500, max = 1000 }
 }
+
+exports('WrapRansom', function(event, item, inventory, slot, data)
+    if event == 'usingItem' then
+        local src = inventory.id
+        local hasBloodMoney = exports.ox_inventory:GetItemCount(src, 'blood_money')
+        if hasBloodMoney > 0 then
+            if exports.ox_inventory:RemoveItem(src, 'ransom_drug', 1) then
+                if exports.ox_inventory:RemoveItem(src, 'blood_money', 1) then
+                    exports.ox_inventory:AddItem(src, 'concealed_ransom', 1)
+                    exports.qbx_core:Notify(src, "You wrapped Ransom X in Blood Money to conceal it.", "success")
+                else
+                    -- Refund if blood money removal failed
+                    exports.ox_inventory:AddItem(src, 'ransom_drug', 1)
+                end
+            end
+        else
+            exports.qbx_core:Notify(src, "You need Blood Money to wrap and conceal this drug.", "error")
+        end
+        return false -- false prevents ox_inventory from consuming raw drug automatically
+    end
+end)
 
 RegisterNetEvent('zh-drugs:server:sellToNPC', function(drugId, isFavorite)
     local src = source
     local player = exports.qbx_core:GetPlayer(src)
     if not player then return end
 
-    if drugId == 'ransom_drug' then
-        local hasBloodMoney = exports.ox_inventory:GetItemCount(src, 'blood_money')
-        if hasBloodMoney < 1 then
-            exports.qbx_core:Notify(src, "You need Blood Money to wrap the Ransom X.", "error")
-            return
-        end
-    end
-
     if exports.ox_inventory:RemoveItem(src, drugId, 1) then
-        if drugId == 'ransom_drug' then
-            exports.ox_inventory:RemoveItem(src, 'blood_money', 1)
-        end
-
         local priceConfig = drugPrices[drugId] or { min = 10, max = 50 }
         local payout = math.random(priceConfig.min, priceConfig.max)
         
@@ -38,7 +47,7 @@ RegisterNetEvent('zh-drugs:server:sellToNPC', function(drugId, isFavorite)
         
         player.Functions.AddMoney('cash', payout, "Street Drug Sale")
         
-        if drugId == 'ransom_drug' then
+        if drugId == 'concealed_ransom' then
             TriggerEvent('zh-turfs:server:addRep', src, 25)
         end
     end
