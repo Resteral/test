@@ -233,3 +233,52 @@ exports('GetHouseProps', function(houseId)
     end
     return result
 end)
+
+-- ─────────────────────────────────────────────────
+-- WEED GROWTH & HARVESTING
+-- ─────────────────────────────────────────────────
+RegisterNetEvent('new-shit:server:upgradeWeed', function(propId, currentStage)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local prop = placedProps[propId]
+    if not prop or prop.item ~= currentStage then return end
+
+    local nextStage = (currentStage == 'weed_stage1') and 'weed_stage2' or 'weed_stage3'
+
+    -- Update DB
+    MySQL.update.await('UPDATE house_props SET item_name = ? WHERE id = ?', { nextStage, propId })
+    
+    -- Update Memory
+    prop.item = nextStage
+    
+    -- Tell clients to delete old prop and spawn new one
+    TriggerClientEvent('new-shit:client:deleteProp', -1, propId)
+    Wait(100)
+    TriggerClientEvent('new-shit:client:spawnProp', -1, prop)
+
+    TriggerClientEvent('ox_lib:notify', src, { title = 'Crop Tended', description = 'The plant has grown into ' .. nextStage, type = 'success' })
+end)
+
+RegisterNetEvent('new-shit:server:harvestWeed', function(propId)
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local prop = placedProps[propId]
+    if not prop or prop.item ~= 'weed_stage3' then return end
+
+    -- Give yield
+    local yield = math.random(3, 6)
+    exports.ox_inventory:AddItem(src, 'weed_brick', yield)
+    
+    -- Remove from DB
+    MySQL.query('DELETE FROM house_props WHERE id = ?', { propId })
+    placedProps[propId] = nil
+
+    -- Tell clients
+    TriggerClientEvent('new-shit:client:deleteProp', -1, propId)
+
+    TriggerClientEvent('ox_lib:notify', src, { title = 'Harvest Complete', description = 'Yielded ' .. yield .. 'x Weed Bricks.', type = 'success' })
+end)

@@ -3,7 +3,7 @@ local carryingItem = nil
 
 -- List of heavy items and their prop models
 local heavyProps = {
-    ['bitcoin_miner'] = `v_res_tre_serverrack`,
+    ['bitcoin_miner'] = `bitcoin_miner`,
     ['heavy_crate'] = `prop_box_wood02a_pu`,
     ['industrial_tire'] = `prop_wheel_tyre`,
     ['money_laundry_machine'] = `prop_washer_01`,

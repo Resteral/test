@@ -2,7 +2,7 @@ local qbx = exports.qbx_core
 
 -- Bitcoin Miner Interaction
 CreateThread(function()
-    exports.ox_target:addModel(`v_res_tre_serverrack`, {
+    exports.ox_target:addModel(`bitcoin_miner`, {
         {
             name = 'manage_miner',
             icon = 'fab fa-bitcoin',

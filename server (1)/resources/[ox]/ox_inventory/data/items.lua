@@ -3,16 +3,8 @@ return {
     ['custom_business_card'] = { label = 'Business Card', weight = 1, stack = true, description = 'A printed card with contact information.' },
     ['standard_wallet'] = { label = 'Leather Wallet', weight = 100, stack = false, description = 'A standard bi-fold wallet for storing identification and cash.' },
     ['gun_photo'] = { label = 'Weapon Blueprint Photo', weight = 10, stack = false, description = 'A polaroid photo detailing the schematic breakdown of a firearm.', client = { image = 'evidence.png' } },
-    ['usb_tier1'] = { label = 'Basic USB Drive (Tier 1)', weight = 50, stack = true, description = 'A standard USB loaded with basic network intrusion scripts.', client = { image = 'usb_device.png' } },
-    ['usb_tier2'] = { label = 'Encrypted USB (Tier 2)', weight = 50, stack = true, description = 'A secure USB containing advanced brute-force algorithms.', client = { image = 'encrypted_usb.png' } },
-    ['usb_tier3'] = { label = 'Syndicate USB (Tier 3)', weight = 50, stack = true, description = 'A military-grade USB loaded with ghost-protocol hacking tools.', client = { image = 'hacking_usb.png' } },
-    ['burner_phone'] = { label = 'Burner Phone', weight = 150, stack = false, description = 'A cheap disposable phone. Untraceable.', client = { image = 'phone.png' } },
     ['smartphone'] = { label = 'Smartphone', weight = 200, stack = false, description = 'A modern mobile device. Connects to the local cell towers.', client = { image = 'iphone.png' } },
     ['tactical_phone'] = { label = 'Encrypted Tactical Phone', weight = 250, stack = false, description = 'A hardened mobile device running a secure OS. Immune to standard tracking.', client = { image = 'samsungphone.png' } },
-    ['money_laundry_machine'] = { label = 'Industrial Washer (Money Laundry)', weight = 25000, stack = false, description = 'An industrial-grade washing machine modified for chemical currency washing.', client = { export = 'zh-oasis-core.useHeavyItem', image = 'repairkit.png' } },
-    ['bitcoin_miner'] = { label = 'BTC Mining Rack', weight = 15000, stack = false, consume = 0, description = 'A high-performance GPU rack for digital asset mining.', client = { export = 'zh-oasis-core.useHeavyItem', image = 'bitcoin_miner.png' } },
-    ['crafting_bench'] = { label = 'Industrial Crafting Bench', weight = 20000, stack = false, description = 'A heavy industrial bench for manufacturing weapons and gear. [CARRY_REQUIRED]', client = { export = 'zh-oasis-core.useHeavyItem' } },
-    ['drug_table'] = { label = 'Portable Drug Lab', weight = 15000, stack = false, description = 'A folding table equipped with chemistry gear for narcotic production. [CARRY_REQUIRED]', client = { export = 'zh-oasis-core.useHeavyItem' } },
     ['ransom_wrapped'] = {
         label = 'Ransom Wrapped Brick',
         weight = 200,
@@ -23,15 +15,11 @@ return {
             image = 'ransom_wrapped.png',
         }
     },
-    ['usb_adapter'] = { label = 'Forensic USB Adapter', weight = 150, stack = true, description = 'High-speed physical interface for mobile forensic exfiltration.' },
     ['crypto_wallet_card'] = { label = 'Hardware Crypto Wallet', weight = 100, stack = false, description = 'A rugged secure cold storage card. Shows active cryptocurrency balance in metadata.', client = { image = 'crypto_wallet_card.png' } },
     ['security_usb'] = { label = 'Encrypted Security USB', weight = 50, stack = true, description = 'A blank forensic drive. Requires hacking protocols to be flashed.' },
     ['data_pack'] = { label = 'Exfiltrated Data Pack', weight = 100, stack = true, description = 'Encrypted mobile data. Highly valuable to the Syndicate.' },
-    ['syndicate_wallet'] = { label = 'Syndicate Wallet', weight = 500, stack = false, description = 'A encrypted leather wallet for holding physical tender and credit cards.' },
     ['visa_card'] = { label = 'Visa Credit Card', weight = 10, stack = true, description = 'A standard financial instrument. Linked to your banking application.' },
     ['backpack'] = { label = 'Tactical Backpack', weight = 1000, stack = false, close = true, client = { export = 'zh-oasis-core.useApparel' } },
-    ['crafting_bench'] = { label = 'Industrial Crafting Bench', weight = 20000, stack = false, description = 'A heavy industrial bench for manufacturing weapons and gear. [CARRY_REQUIRED]', client = { export = 'zh-physical-acts.placeBench' } },
-    ['drug_table'] = { label = 'Portable Drug Lab', weight = 15000, stack = false, description = 'A folding table equipped with chemistry gear for narcotic production. [CARRY_REQUIRED]', client = { export = 'zh-physical-acts.placeTable' } },
     
     -- Intrusion & Tagging
     ['encrypted_usb'] = { label = 'Encrypted USB', weight = 50, stack = false, description = 'Contains aggressive hacking protocols for breaking electronic deadbolts and sabotaging CCTV networks.' },
@@ -2753,7 +2741,8 @@ return {
 		weight = 25000,
 		description = 'Heavy industrial washing tumbler to wash black/dirty bills.',
 		client = {
-			image = 'money_laundry_machine.png'
+			image = 'money_laundry_machine.png',
+			export = 'zh-oasis-core.useHeavyItem'
 		}
 	},
 	['drug_table'] = {
@@ -2761,7 +2750,8 @@ return {
 		weight = 15000,
 		description = 'A specialized table with glassware to process chemical compounds.',
 		client = {
-			image = 'drug_table.png'
+			image = 'drug_table.png',
+			export = 'zh-oasis-core.useHeavyItem'
 		}
 	},
 	['crafting_bench'] = {
@@ -2769,7 +2759,8 @@ return {
 		weight = 30000,
 		description = 'A workstation for crafting tactical armor and customizing weapon parts.',
 		client = {
-			image = 'crafting_bench.png'
+			image = 'crafting_bench.png',
+			export = 'zh-oasis-core.useHeavyItem'
 		}
 	},
 	['bitcoin_miner'] = {
@@ -2777,7 +2768,8 @@ return {
 		weight = 12000,
 		description = 'An advanced GPU computing node to mine crypto assets.',
 		client = {
-			image = 'bitcoin_miner.png'
+			image = 'bitcoin_miner.png',
+			export = 'zh-oasis-core.useHeavyItem'
 		}
 	}
 ,
@@ -2999,12 +2991,12 @@ return {
         description = 'Canvas duffel bag. +10 inventory slots when equipped.',
         client = { image = 'duffel_bag.png' }
     },
-    ['military_backpack'] = {
-        label = 'Military Backpack',
+    ['tactical_backpack'] = {
+        label = 'Tactical Backpack',
         weight = 2000,
         stack = false,
-        description = 'Tactical MOLLE pack. +20 slots and +30kg weight capacity.',
-        client = { image = 'military_backpack.png' }
+        description = 'Tactical MOLLE pack. +20 slots and +35kg weight capacity.',
+        client = { image = 'tactical_backpack.png' }
     },
     ['ancient_ring'] = {
         label = 'Ancient Ring',
@@ -3041,4 +3033,29 @@ return {
         description = 'Dirt from a disturbed grave. Used in occult rituals... or fertilizer.',
         client = { image = 'grave_dirt.png' }
     },
+    ['shovel'] = { label = 'Shovel', weight = 2500, description = 'A sturdy shovel. Useful for digging.', stack = false, client = { export = 'zh-oasis-core.useShovel' } },
+    ['bone_fragment'] = { label = 'Bone Fragment', weight = 100, description = 'A piece of human bone.' },
+    ['ancient_ring'] = { label = 'Ancient Ring', weight = 50, description = 'An old, valuable ring.' },
+    ['cursed_amulet'] = { label = 'Cursed Amulet', weight = 200, description = 'An amulet that emits a strange aura.' },
+    ['graverobbing_gloves'] = { label = 'Gravedigger Gloves', weight = 100, description = 'Gloves suited for exhuming dirt.' },
+    ['digital_scale'] = { label = 'Digital Scale', weight = 500, description = 'Used for weighing narcotics accurately.', client = { export = 'zh-oasis-core.useDigitalScale' } },
+    ['weed_stage1'] = { label = 'Weed Seedling', weight = 200, description = 'A small weed seedling.', stack = false, client = { export = 'zh-oasis-core.placeWeed' } },
+    ['weed_stage2'] = { label = 'Growing Weed', weight = 500, description = 'A partially grown weed plant.' },
+    ['weed_stage3'] = { label = 'Mature Weed', weight = 1000, description = 'A fully grown weed plant ready for harvest.', client = { export = 'zh-oasis-core.harvestWeed' } },
+    ['emp_device'] = { label = 'EMP Device', weight = 4000, description = 'Emits an electromagnetic pulse to disable electronics.', stack = false, client = { export = 'zh-oasis-core.useEMPGrenade' } },
+    ['signal_jammer'] = { label = 'Signal Jammer', weight = 3000, description = 'Blocks incoming and outgoing communications.', stack = false, client = { export = 'zh-oasis-core.use_signal_jammer' } },
+    ['gps_tracker'] = { label = 'GPS Tracker', weight = 200, description = 'Can be attached to a vehicle to track its location.', client = { export = 'zh-oasis-core.useGPSTracker' } },
+    ['thermal_scanner'] = { label = 'Thermal Scanner', weight = 1500, description = 'Provides thermal vision capabilities.', stack = false, client = { export = 'zh-oasis-core.use_thermal_goggles' } },
+    ['night_vision'] = { label = 'Night Vision Goggles', weight = 1200, description = 'Allows you to see in the dark.', stack = false, client = { export = 'zh-oasis-core.useNightVision' } },
+    ['electronic_lockpick'] = { label = 'Electronic Lockpick', weight = 500, description = 'Advanced tool for hacking electronic locks.', client = { export = 'zh-oasis-core.useElectronicLockpick' } },
+    ['advanced_lockpick'] = { label = 'Advanced Lockpick', weight = 300, description = 'A durable lockpick for tough mechanical locks.', client = { export = 'zh-oasis-core.useAdvancedLockpick' } },
+    ['usb_hack_tool'] = { label = 'USB Hack Tool', weight = 100, description = 'Preloaded with scripts for bypassing security systems.' },
+    ['burner_phone'] = { label = 'Burner Phone', weight = 150, description = 'An untraceable prepaid mobile device.' },
+    ['tactical_backpack'] = { label = 'Tactical Backpack', weight = 2000, description = 'A large capacity backpack for operatives.', client = { image = 'tactical_backpack.png' } },
+    ['duffel_bag'] = { label = 'Duffel Bag', weight = 1500, description = 'A sturdy bag for carrying large amounts of cash or loot.' },
+    ['latex_gloves'] = { label = 'Latex Gloves', weight = 50, description = 'Prevents leaving fingerprints.' },
+    ['sales_gloves'] = { label = 'Sales Gloves', weight = 100, description = 'Tactical gloves for handling product.' },
+    ['ghost_gloves'] = { label = 'Ghost Gloves', weight = 100, description = 'Specialized infiltration gloves.' },
+    ['hacking_gloves'] = { label = 'Hacking Gloves', weight = 100, description = 'Anti-static gloves for digital warfare.' },
+    ['black_market_gloves'] = { label = 'Black Market Gloves', weight = 100, description = 'Premium underground gear.' },
 }

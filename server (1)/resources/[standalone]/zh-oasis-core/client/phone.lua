@@ -167,6 +167,8 @@ RegisterNUICallback('triggerApp', function(data, cb)
         SetNuiFocus(true, true)
     elseif app == 'logistics' then
         OpenBrokerMenu()
+    elseif app == 'contracts' then
+        TriggerEvent('zh-oasis:client:openFixerDialogue')
     elseif app == 'hacker' then
         OpenHackerMenu()
     elseif app == 'admin_core' then

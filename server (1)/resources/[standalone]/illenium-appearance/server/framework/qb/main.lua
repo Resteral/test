@@ -1,9 +1,7 @@
 if not Framework.QBCore() then return end
 
 local QBCore = nil
-if GetResourceState('qbx_core') == 'started' then
-    QBCore = exports['qbx_core']
-elseif GetResourceState('qb-core') == 'started' then
+if GetResourceState('qb-core') == 'started' then
     local success, result = pcall(function()
         return exports["qb-core"]:GetCoreObject()
     end)

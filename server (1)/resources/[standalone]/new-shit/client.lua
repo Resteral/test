@@ -31,7 +31,7 @@ local PROP_DEFS = {
         }
     },
     bitcoin_miner = {
-        model  = `v_res_tre_serverrack`,
+        model  = `bitcoin_miner`,
         label  = 'Bitcoin Miner',
         targets = {
             {
@@ -98,6 +98,95 @@ local PROP_DEFS = {
                 name  = 'ns_pickup_drug_table',
                 icon  = 'fas fa-hand-holding',
                 label = 'Pick Up Table',
+                onSelect = function(data)
+                    PickupPersistentProp(data.entity)
+                end
+            }
+        }
+    },
+    weed_stage1 = {
+        model = `weed_stage1`,
+        label = 'Weed Seedling',
+        targets = {
+            {
+                name = 'ns_water_weed',
+                icon = 'fas fa-droplet',
+                label = 'Water Seedling',
+                onSelect = function(data)
+                    local propId = GetPropIdFromEntity(data.entity)
+                    if lib.progressBar({ duration = 5000, label = 'Watering Seedling...', anim = { dict = 'amb@world_human_gardener_plant@male@base', clip = 'base' }}) then
+                        TriggerServerEvent('new-shit:server:upgradeWeed', propId, 'weed_stage1')
+                    end
+                end
+            },
+            {
+                name = 'ns_pickup_weed1',
+                icon = 'fas fa-hand-holding',
+                label = 'Uproot Seedling',
+                onSelect = function(data)
+                    PickupPersistentProp(data.entity)
+                end
+            }
+        }
+    },
+    weed_stage2 = {
+        model = `weed_stage2`,
+        label = 'Growing Weed',
+        targets = {
+            {
+                name = 'ns_fertilize_weed',
+                icon = 'fas fa-flask',
+                label = 'Apply Fertilizer',
+                onSelect = function(data)
+                    local propId = GetPropIdFromEntity(data.entity)
+                    if lib.progressBar({ duration = 5000, label = 'Fertilizing Crop...', anim = { dict = 'amb@world_human_gardener_plant@male@base', clip = 'base' }}) then
+                        TriggerServerEvent('new-shit:server:upgradeWeed', propId, 'weed_stage2')
+                    end
+                end
+            },
+            {
+                name = 'ns_pickup_weed2',
+                icon = 'fas fa-hand-holding',
+                label = 'Uproot Plant',
+                onSelect = function(data)
+                    PickupPersistentProp(data.entity)
+                end
+            }
+        }
+    },
+    weed_stage3 = {
+        model = `weed_stage3`,
+        label = 'Mature Weed',
+        targets = {
+            {
+                name = 'ns_harvest_weed',
+                icon = 'fas fa-scissors',
+                label = 'Harvest Crop',
+                onSelect = function(data)
+                    local propId = GetPropIdFromEntity(data.entity)
+                    if lib.progressBar({ duration = 8000, label = 'Harvesting Buds...', anim = { dict = 'amb@world_human_gardener_plant@male@base', clip = 'base' }}) then
+                        TriggerServerEvent('new-shit:server:harvestWeed', propId)
+                    end
+                end
+            }
+        }
+    },
+    digital_scale = {
+        model = `digital_scale`,
+        label = 'Digital Scale',
+        targets = {
+            {
+                name = 'ns_use_scale',
+                icon = 'fas fa-weight-scale',
+                label = 'Weigh Narcotics',
+                onSelect = function(data)
+                    exports['zh-oasis-core']:useDigitalScale()
+                end
+            },
+            {
+                name = 'ns_pickup_scale',
+                icon = 'fas fa-hand-holding',
+                label = 'Pick Up Scale',
                 onSelect = function(data)
                     PickupPersistentProp(data.entity)
                 end

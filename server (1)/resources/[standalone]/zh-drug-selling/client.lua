@@ -48,6 +48,7 @@ function AssignStreetTask()
     isDoingTask = true
     
     lib.notify({ title = 'New Job: Dead Drop', description = '"Take this package. Stash it at the marked location. Don\'t get caught."', type = 'success', duration = 8000 })
+    TriggerEvent('zh-phone:client:birdyNotification', 'STREET_CONTACT', 'GPS details uploaded. Deliver the package to the marked dead drop location. Do not get caught.')
     
     currentTaskBlip = AddBlipForCoord(dropCoords.x, dropCoords.y, dropCoords.z)
     SetBlipSprite(currentTaskBlip, 514)
@@ -79,6 +80,7 @@ function AssignStreetTask()
                         exports.ox_target:removeZone(currentTaskZone)
                         isDoingTask = false
                         
+                        TriggerEvent('zh-phone:client:birdyNotification', 'STREET_CONTACT', 'Package secured. Payment synchronized to your crypto wallet.')
                         TriggerServerEvent('zh-drugs:server:completeTask')
                     else
                         lib.notify({title = 'Cancelled', description = 'You stopped stashing the package.', type = 'error'})
@@ -92,14 +94,18 @@ end
 function OpenPedDialog(entity)
     local pedFav = GetPedFavoriteDrug(entity)
     
-    -- Show a floating UI text next to the ped
-    lib.showTextUI('**Local Resident**  \n"Man, I could really go for some **' .. pedFav.name .. '** right now..."', {
+    -- Show a premium floating UI dialogue box next to the ped with native, clean styling
+    lib.showTextUI('**LOCAL RESIDENT // CLIENT INTERACTION**  \n*"Hey... you got any of that ' .. pedFav.name .. '? I\'m looking to buy."*', {
         position = 'right-center',
         icon = 'user-secret',
+        iconColor = '#10b981',
         style = {
-            borderRadius = 5,
-            backgroundColor = '#1e1e24',
-            color = '#f8f9fa'
+            backgroundColor = 'rgba(18, 18, 24, 0.95)',
+            borderLeft = '5px solid #10b981',
+            borderRadius = '8px',
+            color = '#f4f4f5',
+            padding = '16px',
+            boxShadow = '0 10px 30px rgba(0, 0, 0, 0.6)'
         }
     })
 
@@ -107,9 +113,10 @@ function OpenPedDialog(entity)
 
     -- Option 1: Offer Favorite Drug
     options[#options+1] = {
-        title = 'Offer ' .. pedFav.name .. ' (Favorite)',
-        description = 'Supply them with exactly what they want.',
+        title = '🟢 Deal Favorite: ' .. pedFav.name,
+        description = 'Supply them with their favorite product for peak reputation.',
         icon = 'fas fa-hand-holding-dollar',
+        iconColor = '#10b981',
         onSelect = function()
             lib.hideTextUI()
             AttemptSellDrug(entity, pedFav.id, true)
@@ -118,9 +125,10 @@ function OpenPedDialog(entity)
 
     -- Option 2: Offer Other Drugs (Generic)
     options[#options+1] = {
-        title = 'Push Different Product',
-        description = 'Try to sell them a Concealed Ransom X pack.',
-        icon = 'fas fa-pills',
+        title = '🔵 Sell Concealed Ransom X',
+        description = 'Push high-tier wrapped ransom product for maximum profit.',
+        icon = 'fas fa-box-open',
+        iconColor = '#3b82f6',
         onSelect = function()
             lib.hideTextUI()
             AttemptSellDrug(entity, 'concealed_ransom', false)
@@ -129,19 +137,33 @@ function OpenPedDialog(entity)
 
     -- Option 3: Questlines / Client
     options[#options+1] = {
-        title = 'Ask for Information / Jobs',
-        description = 'See if they have any local street tasks.',
-        icon = 'fas fa-clipboard-question',
+        title = '🟡 Inquire about Street Work',
+        description = 'Receive a local dead drop or cargo run coordinate.',
+        icon = 'fas fa-map-marker-alt',
+        iconColor = '#eab308',
         onSelect = function()
             lib.hideTextUI()
             AssignStreetTask()
         end
     }
+
+    -- Option 3.5: Clandestine Syndicate Contract
+    options[#options+1] = {
+        title = '🟣 Access Clandestine Syndicate Net',
+        description = 'Decrypt high-stakes syndicate operations from their terminal profile.',
+        icon = 'fas fa-fingerprint',
+        iconColor = '#a855f7',
+        onSelect = function()
+            lib.hideTextUI()
+            TriggerEvent('zh-oasis:client:approachNPC', entity)
+        end
+    }
     
     -- Option 4: Leave
     options[#options+1] = {
-        title = 'Leave',
+        title = '🔴 Terminate Interaction',
         icon = 'fas fa-person-walking-arrow-right',
+        iconColor = '#ef4444',
         onSelect = function()
             lib.hideTextUI()
         end
@@ -149,7 +171,7 @@ function OpenPedDialog(entity)
 
     lib.registerContext({
         id = 'ped_dialog_menu',
-        title = 'Conversation',
+        title = '🤝 Street Interaction Protocol',
         options = options,
         onExit = function()
             lib.hideTextUI()
