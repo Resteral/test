@@ -1,7 +1,14 @@
 local QBCore = nil
 if GetResourceState('qb-core') == 'started' then
-    QBCore = exports['qb-core']:GetCoreObject()
-else
+    local success, result = pcall(function()
+        return exports['qb-core']:GetCoreObject()
+    end)
+    if success then
+        QBCore = result
+    end
+end
+
+if not QBCore then
     QBCore = {
         Functions = {
             Notify = function(msg, type)

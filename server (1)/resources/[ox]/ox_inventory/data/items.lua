@@ -2664,7 +2664,7 @@ return {
             usetime = 5000,
             notification = 'A masterpiece of culinary excellence.'
         }
-    }
+    },
 
 	['mechanic_tablet'] = {
 		label = 'OBD Diagnostic Tablet',

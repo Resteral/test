@@ -10,13 +10,21 @@ function setMode(mode) {
     clearCanvas();
 }
 
+function drawHandMockup() {
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+        ctx.strokeRect(50 + (i * 100), 150, 60, 100);
+    }
+}
+
 function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // Draw context mockup
     ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
     ctx.lineWidth = 2;
     if (currentMode === 'nails') {
-        for(let i=0; i<5; i++) ctx.strokeRect(50 + (i * 100), 150, 60, 100);
+        drawHandMockup();
     } else if (currentMode === 'makeup') {
         ctx.beginPath();
         ctx.arc(300, 200, 100, 0, Math.PI * 2); // Face Mockup
