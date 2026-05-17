@@ -132,3 +132,42 @@ RegisterNetEvent('zh-oasis:server:withdrawCashWallet', function(amount)
         TriggerClientEvent('zh-oasis:client:updateWalletBalance', src, updatedCash, updatedCrypto)
     end
 end)
+
+-- Retrieve Dynamic Holographic Wallet Credentials (stolen card logic & housing)
+RegisterNetEvent('zh-oasis:server:getWalletData', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local cid = player.PlayerData.citizenid
+    local dob = player.PlayerData.charinfo.birthdate or "12/29/1995"
+    local gender = player.PlayerData.charinfo.gender == 0 and "M" or "F"
+    
+    -- Check physical items in inventory (able to be stolen)
+    local hasID = exports.ox_inventory:GetItemCount(src, 'driver_license') > 0
+    if not hasID then
+        hasID = exports.ox_inventory:GetItemCount(src, 'id_card') > 0
+    end
+    
+    local hasDebit = exports.ox_inventory:GetItemCount(src, 'debit_card') > 0
+
+    -- Query house address from database (zh-housing-oasis label)
+    local address = "No Registered Address"
+    local success, result = pcall(function()
+        return MySQL.single.await('SELECT label FROM zh_houses WHERE owner_cid = ? LIMIT 1', { cid })
+    end)
+    if success and result and result.label then
+        address = result.label
+    end
+
+    TriggerClientEvent('zh-oasis:client:receiveWalletData', src, {
+        name = player.PlayerData.charinfo.firstname .. " " .. player.PlayerData.charinfo.lastname,
+        cid = cid,
+        rank = player.PlayerData.metadata['zh_syndicate_rank'] or "INITIATE",
+        dob = dob,
+        gender = gender,
+        hasID = hasID,
+        hasDebit = hasDebit,
+        address = address
+    })
+end)

@@ -392,39 +392,111 @@
                     <div onclick="closeWallet()" style="cursor:pointer; color:rgba(255,255,255,0.5); font-size:18px;"><i class="fas fa-times"></i></div>
                 </div>
 
-                <!-- Card 1: Primary Card -->
-                <div style="
-                    width:100%; height:200px;
-                    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
-                    border-radius:20px;
-                    padding:28px;
-                    position:relative;
-                    overflow:hidden;
-                    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
-                    margin-bottom:14px;
-                ">
-                    <!-- Card shimmer -->
-                    <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%);border-radius:50%;"></div>
-                    <div style="position:absolute;bottom:-80px;left:-40px;width:220px;height:220px;background:radial-gradient(circle,rgba(99,179,237,0.08) 0%,transparent 70%);border-radius:50%;"></div>
+                <!-- Card Tabs Selector -->
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <button onclick="switchWalletTab('debit')" id="tab-btn-debit" style="flex:1; background:rgba(0,122,255,0.15); border:1px solid rgba(0,122,255,0.3); color:#007aff; font-size:9px; font-weight:900; padding:8px; border-radius:10px; cursor:pointer; letter-spacing:1px; outline:none; transition: all 0.2s ease;">
+                        <i class="fas fa-credit-card" style="margin-right:6px;"></i> DEBIT CARD
+                    </button>
+                    <button onclick="switchWalletTab('id')" id="tab-btn-id" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.6); font-size:9px; font-weight:900; padding:8px; border-radius:10px; cursor:pointer; letter-spacing:1px; outline:none; transition: all 0.2s ease;">
+                        <i class="fas fa-id-card" style="margin-right:6px;"></i> CITIZEN ID
+                    </button>
+                </div>
 
-                    <!-- Card chip -->
-                    <div style="width:42px;height:32px;background:linear-gradient(135deg,#d4a843,#f5cc6e,#b8922e);border-radius:6px;margin-bottom:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.3);"></div>
+                <!-- Card 1: Primary Debit Card -->
+                <div id="wallet-debit-card-view" style="position:relative; margin-bottom:14px;">
+                    <div style="
+                        width:100%; height:200px;
+                        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+                        border-radius:20px;
+                        padding:28px;
+                        position:relative;
+                        overflow:hidden;
+                        box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+                    ">
+                        <!-- Card shimmer -->
+                        <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%);border-radius:50%;"></div>
+                        <div style="position:absolute;bottom:-80px;left:-40px;width:220px;height:220px;background:radial-gradient(circle,rgba(99,179,237,0.08) 0%,transparent 70%);border-radius:50%;"></div>
 
-                    <!-- Card number -->
-                    <div style="font-size:15px;font-weight:500;letter-spacing:4px;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;margin-bottom:18px;">•••• •••• •••• <span id="wallet-last4" style="color:white;">4242</span></div>
+                        <!-- Card chip -->
+                        <div style="width:42px;height:32px;background:linear-gradient(135deg,#d4a843,#f5cc6e,#b8922e);border-radius:6px;margin-bottom:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.3);"></div>
 
-                    <!-- Card bottom row -->
-                    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
-                        <div>
-                            <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:3px;">CARD HOLDER</div>
-                            <div id="wallet-card-name" style="font-size:13px;font-weight:700;color:white;letter-spacing:2px;text-transform:uppercase;">LOADING...</div>
+                        <!-- Card number -->
+                        <div style="font-size:15px;font-weight:500;letter-spacing:4px;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;margin-bottom:18px;">•••• •••• •••• <span id="wallet-last4" style="color:white;">4242</span></div>
+
+                        <!-- Card bottom row -->
+                        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                            <div>
+                                <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:3px;">CARD HOLDER</div>
+                                <div id="wallet-card-name" style="font-size:13px;font-weight:700;color:white;letter-spacing:2px;text-transform:uppercase;">LOADING...</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:3px;">EXPIRES</div>
+                                <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);">12/29</div>
+                            </div>
+                            <!-- Visa-style logo -->
+                            <div style="font-size:20px;font-weight:900;font-style:italic;color:rgba(255,255,255,0.7);letter-spacing:-2px;">RANSOM</div>
                         </div>
-                        <div style="text-align:right;">
-                            <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:3px;">EXPIRES</div>
-                            <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);">12/29</div>
+                    </div>
+                    <!-- Stolen Overlay -->
+                    <div id="debit-card-stolen-overlay" style="display:none; position:absolute; inset:0; background:rgba(10,10,12,0.92); border:1px solid rgba(255,0,60,0.3); border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; z-index:10; box-shadow:inset 0 0 20px rgba(255,0,60,0.15);">
+                        <i class="fas fa-triangle-exclamation" style="color:#ff003c; font-size:32px; margin-bottom:10px;"></i>
+                        <div style="font-size:11px; font-weight:900; color:white; letter-spacing:2px; text-transform:uppercase;">DEBIT CARD STOLEN / MISSING</div>
+                        <div style="font-size:7px; color:rgba(255,255,255,0.4); margin-top:6px; letter-spacing:1px;">BANK TRANSFER INTERFACES TERMINATED</div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Biometric ID Card -->
+                <div id="wallet-id-card-view" style="position:relative; margin-bottom:14px; display:none;">
+                    <div style="
+                        width:100%; height:200px;
+                        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+                        border-radius:20px;
+                        padding:20px;
+                        position:relative;
+                        overflow:hidden;
+                        box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+                    ">
+                        <!-- Holographic state shield background -->
+                        <div style="position:absolute; bottom:-10px; right:10px; font-size:120px; opacity:0.03; color:white;"><i class="fas fa-shield-halved"></i></div>
+
+                        <div style="display:flex; gap:16px; height:100%;">
+                            <!-- Holographic Photo silhouette -->
+                            <div style="width:100px; height:100%; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+                                <i class="fas fa-user-secret" style="font-size:42px; color:rgba(255,255,255,0.25);"></i>
+                                <div style="position:absolute; bottom:0; width:100%; background:rgba(255,149,0,0.15); font-size:7px; color:var(--ransom-amber); text-align:center; font-weight:900; letter-spacing:1px; padding:4px 0; border-top:1px solid rgba(255,149,0,0.2);">BIOMETRIC_OK</div>
+                            </div>
+
+                            <!-- ID Details -->
+                            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                                <div>
+                                    <div style="font-size:7px; color:var(--ransom-amber); letter-spacing:2px; font-weight:900; margin-bottom:2px; text-transform:uppercase;">STATE IDENTIFICATION CARD</div>
+                                    <div id="id-card-fullname" style="font-size:13px; font-weight:900; color:white; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:230px;">LOADING...</div>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:8px; font-family:'JetBrains Mono',monospace;">
+                                    <div>
+                                        <div style="color:rgba(255,255,255,0.4); font-size:7px; letter-spacing:0.5px;">SEX / DOB</div>
+                                        <div id="id-card-dob" style="color:white; font-weight:700; margin-top:2px;">M // --/--/----</div>
+                                    </div>
+                                    <div>
+                                        <div style="color:rgba(255,255,255,0.4); font-size:7px; letter-spacing:0.5px;">CITIZEN ID</div>
+                                        <div id="id-card-cid" style="color:white; font-weight:700; margin-top:2px;">-------</div>
+                                    </div>
+                                </div>
+
+                                <!-- House address requested by user -->
+                                <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:6px; font-family:'JetBrains Mono',monospace; margin-top:4px;">
+                                    <div style="font-size:7px; color:rgba(255,255,255,0.4); letter-spacing:0.5px;">REGISTERED RESIDENCE</div>
+                                    <div id="id-card-address" style="font-size:9px; font-weight:700; color:var(--ransom-amber); text-transform:uppercase; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:230px;">APARTMENTS // UNKNOWN</div>
+                                </div>
+                            </div>
                         </div>
-                        <!-- Visa-style logo -->
-                        <div style="font-size:20px;font-weight:900;font-style:italic;color:rgba(255,255,255,0.7);letter-spacing:-2px;">RANSOM</div>
+                    </div>
+                    <!-- Stolen Overlay -->
+                    <div id="id-card-stolen-overlay" style="display:none; position:absolute; inset:0; background:rgba(10,10,12,0.92); border:1px solid rgba(255,0,60,0.3); border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; z-index:10; box-shadow:inset 0 0 20px rgba(255,0,60,0.15);">
+                        <i class="fas fa-id-card" style="color:#ff003c; font-size:32px; margin-bottom:10px;"></i>
+                        <div style="font-size:11px; font-weight:900; color:white; letter-spacing:2px; text-transform:uppercase;">ID CARD STOLEN / MISSING</div>
+                        <div style="font-size:7px; color:rgba(255,255,255,0.4); margin-top:6px; letter-spacing:1px;">CITIZEN IDENTITY RETRIEVAL DISRUPTED</div>
                     </div>
                 </div>
 

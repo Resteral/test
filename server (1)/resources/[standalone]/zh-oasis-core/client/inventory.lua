@@ -99,14 +99,13 @@ RegisterKeyMapping('open_ransom_inv', 'Open Ransom Inventory', 'keyboard', 'TAB'
 
 -- NOTE: closeUI NUI callback handled centrally in phone.lua to avoid duplicate registration
 exports('useWallet', function(data, slot)
-    local player = exports.qbx_core:GetPlayerData()
+    TriggerServerEvent('zh-oasis:server:getWalletData')
+end)
+
+RegisterNetEvent('zh-oasis:client:receiveWalletData', function(data)
     SendNUIMessage({
         action = 'openWallet',
-        payload = {
-            name = player.charinfo.firstname .. " " .. player.charinfo.lastname,
-            cid = player.citizenid,
-            rank = player.metadata['zh_syndicate_rank'] or "INITIATE"
-        }
+        payload = data
     })
     SetNuiFocus(true, true)
 end)
@@ -138,17 +137,7 @@ end)
 RegisterNUICallback('openWalletFromInv', function(data, cb)
     isInventoryOpen = false
     SendNUIMessage({ action = 'closeUI', ui = 'inventory' })
-    
-    local player = exports.qbx_core:GetPlayerData()
-    SendNUIMessage({
-        action = 'openWallet',
-        payload = {
-            name = player.charinfo.firstname .. " " .. player.charinfo.lastname,
-            cid = player.citizenid,
-            rank = player.metadata['zh_syndicate_rank'] or "INITIATE"
-        }
-    })
-    SetNuiFocus(true, true)
+    TriggerServerEvent('zh-oasis:server:getWalletData')
     cb('ok')
 end)
 

@@ -722,8 +722,30 @@ function spawnOperativeBundle() {
 function openWallet(data) {
     document.getElementById('wallet-manifest').style.display = 'block';
     if(data) {
-        document.getElementById('wallet-card-name').innerText = data.name ? data.name.toUpperCase() : 'UNKNOWN';
-        document.getElementById('wallet-cid').innerText = data.cid || '-------';
+        // Debit card details
+        const cardNameEl = document.getElementById('wallet-card-name');
+        const cardCidEl = document.getElementById('wallet-cid');
+        if (cardNameEl) cardNameEl.innerText = data.name ? data.name.toUpperCase() : 'UNKNOWN';
+        if (cardCidEl) cardCidEl.innerText = data.cid || '-------';
+        
+        // ID card details
+        const idNameEl = document.getElementById('id-card-fullname');
+        const idDobEl = document.getElementById('id-card-dob');
+        const idCidEl = document.getElementById('id-card-cid');
+        const idAddressEl = document.getElementById('id-card-address');
+        if (idNameEl) idNameEl.innerText = data.name ? data.name.toUpperCase() : 'UNKNOWN';
+        if (idDobEl) idDobEl.innerText = (data.gender || 'M') + " // " + (data.dob || '--/--/----');
+        if (idCidEl) idCidEl.innerText = data.cid || '-------';
+        if (idAddressEl) idAddressEl.innerText = data.address || 'APARTMENTS // UNKNOWN';
+        
+        // Dynamic physical item stolen overlay toggles
+        const debitOverlay = document.getElementById('debit-card-stolen-overlay');
+        const idOverlay = document.getElementById('id-card-stolen-overlay');
+        if (debitOverlay) debitOverlay.style.display = data.hasDebit ? 'none' : 'flex';
+        if (idOverlay) idOverlay.style.display = data.hasID ? 'none' : 'flex';
+        
+        // Default to debit tab
+        switchWalletTab('debit');
     }
     fetch(`https://${GetParentResourceName()}/getBalance`, { method: 'POST', body: '{}' })
         .then(res => res.json()).then(bal => {
@@ -732,6 +754,43 @@ function openWallet(data) {
             if (elCash) elCash.innerText = "$" + (bal.cash || 0).toLocaleString();
             if (elRc) elRc.innerText = (bal.rc || 0) + " RC";
         });
+}
+
+function switchWalletTab(tab) {
+    const debitView = document.getElementById('wallet-debit-card-view');
+    const idView = document.getElementById('wallet-id-card-view');
+    const btnDebit = document.getElementById('tab-btn-debit');
+    const btnId = document.getElementById('tab-btn-id');
+    
+    if (tab === 'debit') {
+        if (debitView) debitView.style.display = 'block';
+        if (idView) idView.style.display = 'none';
+        
+        if (btnDebit) {
+            btnDebit.style.background = 'rgba(0,122,255,0.15)';
+            btnDebit.style.border = '1px solid rgba(0,122,255,0.3)';
+            btnDebit.style.color = '#007aff';
+        }
+        if (btnId) {
+            btnId.style.background = 'rgba(255,255,255,0.05)';
+            btnId.style.border = '1px solid rgba(255,255,255,0.1)';
+            btnId.style.color = 'rgba(255,255,255,0.6)';
+        }
+    } else {
+        if (debitView) debitView.style.display = 'none';
+        if (idView) idView.style.display = 'block';
+        
+        if (btnDebit) {
+            btnDebit.style.background = 'rgba(255,255,255,0.05)';
+            btnDebit.style.border = '1px solid rgba(255,255,255,0.1)';
+            btnDebit.style.color = 'rgba(255,255,255,0.6)';
+        }
+        if (btnId) {
+            btnId.style.background = 'rgba(0,122,255,0.15)';
+            btnId.style.border = '1px solid rgba(0,122,255,0.3)';
+            btnId.style.color = '#007aff';
+        }
+    }
 }
 
 function closeWallet() {
