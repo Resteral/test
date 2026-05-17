@@ -1450,27 +1450,140 @@ function toggleWorkbench(state, currentWeapon) {
 }
 
 function switchWeaponTab(tab) {
-    document.getElementById('tab-craft-btn').classList.remove('active');
-    document.getElementById('tab-mod-btn').classList.remove('active');
+    const craftBtn = document.getElementById('tab-craft-btn');
+    const modBtn = document.getElementById('tab-mod-btn');
+    
+    if (craftBtn) craftBtn.classList.remove('active', 'active-tab');
+    if (modBtn) modBtn.classList.remove('active', 'active-tab');
+    
     document.getElementById('weapon-craft-section').style.display = 'none';
     document.getElementById('weapon-mod-section').style.display = 'none';
     
     if (tab === 'craft') {
-        document.getElementById('tab-craft-btn').classList.add('active');
+        if (craftBtn) craftBtn.classList.add('active', 'active-tab');
         document.getElementById('weapon-craft-section').style.display = 'block';
     } else {
-        document.getElementById('tab-mod-btn').classList.add('active');
+        if (modBtn) modBtn.classList.add('active', 'active-tab');
         document.getElementById('weapon-mod-section').style.display = 'block';
     }
 }
 
+let currentStats = { damage: 72, recoil: 45, accuracy: 60 };
+
+function updateWorkbenchStats(dmg, rec, acc) {
+    currentStats = { damage: dmg, recoil: rec, accuracy: acc };
+    
+    const dmgFill = document.getElementById('stat-bar-damage');
+    const recFill = document.getElementById('stat-bar-recoil');
+    const accFill = document.getElementById('stat-bar-accuracy');
+    
+    const dmgVal = document.getElementById('stat-val-damage');
+    const recVal = document.getElementById('stat-val-recoil');
+    const accVal = document.getElementById('stat-val-accuracy');
+    
+    if (dmgFill) dmgFill.style.width = dmg + '%';
+    if (recFill) recFill.style.width = rec + '%';
+    if (accFill) accFill.style.width = acc + '%';
+    
+    if (dmgVal) dmgVal.innerText = dmg + '%';
+    if (recVal) recVal.innerText = rec + '%';
+    if (accVal) accVal.innerText = acc + '%';
+}
+
 function craftWeapon(id) {
-    fetch(`https://${GetParentResourceName()}/craftWeapon`, { method: 'POST', body: JSON.stringify({ id: id }) });
-    closeWorkbench();
+    const overlay = document.getElementById('calibration-overlay');
+    const calText = document.getElementById('calibration-text');
+    const calBar = document.getElementById('calibration-bar');
+    
+    if (overlay && calText && calBar) {
+        overlay.style.display = 'flex';
+        calText.innerText = 'MACHINING WEAPON RECEIVER...';
+        calBar.style.width = '0%';
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            calBar.style.width = progress + '%';
+            
+            if (progress === 30) {
+                calText.innerText = 'RIFLING BARREL SHROUD...';
+            } else if (progress === 65) {
+                calText.innerText = 'STABILIZING FIRING PIN PINCH...';
+            } else if (progress === 90) {
+                calText.innerText = 'FINALIZING RECEIVER DIAGNOSTICS...';
+            }
+            
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    fetch(`https://${GetParentResourceName()}/craftWeapon`, { method: 'POST', body: JSON.stringify({ id: id }) });
+                    closeWorkbench();
+                }, 400);
+            }
+        }, 120);
+    } else {
+        fetch(`https://${GetParentResourceName()}/craftWeapon`, { method: 'POST', body: JSON.stringify({ id: id }) });
+        closeWorkbench();
+    }
 }
 
 function toggleAttachment(id) {
-    fetch(`https://${GetParentResourceName()}/toggleAttachment`, { method: 'POST', body: JSON.stringify({ id: id }) });
+    const overlay = document.getElementById('calibration-overlay');
+    const calText = document.getElementById('calibration-text');
+    const calBar = document.getElementById('calibration-bar');
+    const weaponIcon = document.getElementById('blueprint-weapon-icon');
+    
+    let boostText = 'INSTALLING COMPONENT...';
+    let newDmg = currentStats.damage;
+    let newRec = currentStats.recoil;
+    let newAcc = currentStats.accuracy;
+    
+    if (id === 'suppressor') {
+        boostText = 'CALIBRATING COLLAR SUPPRESSOR...';
+        newRec += 15;
+        newDmg -= 5;
+    } else if (id === 'flashlight') {
+        boostText = 'WIRING BRACKET FLASHLIGHT...';
+        newAcc += 10;
+    } else if (id === 'extendedclip') {
+        boostText = 'EXTENDING ROTARY MAGAZINE SPRINGS...';
+        newDmg += 5;
+        newRec -= 8;
+    } else if (id === 'scope') {
+        boostText = 'SYNCHRONIZING ZERO OPTIC RETICLE...';
+        newAcc += 20;
+    }
+    
+    newDmg = Math.max(10, Math.min(100, newDmg));
+    newRec = Math.max(10, Math.min(100, newRec));
+    newAcc = Math.max(10, Math.min(100, newAcc));
+    
+    if (overlay && calText && calBar) {
+        overlay.style.display = 'flex';
+        calText.innerText = boostText;
+        calBar.style.width = '0%';
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            calBar.style.width = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    if (weaponIcon) {
+                        weaponIcon.style.color = '#00f5c4';
+                        setTimeout(() => weaponIcon.style.color = 'rgba(255,149,0,0.15)', 500);
+                    }
+                    updateWorkbenchStats(newDmg, newRec, newAcc);
+                    fetch(`https://${GetParentResourceName()}/toggleAttachment`, { method: 'POST', body: JSON.stringify({ id: id }) });
+                }, 400);
+            }
+        }, 80);
+    } else {
+        fetch(`https://${GetParentResourceName()}/toggleAttachment`, { method: 'POST', body: JSON.stringify({ id: id }) });
+    }
 }
 
 function closeWorkbench() {

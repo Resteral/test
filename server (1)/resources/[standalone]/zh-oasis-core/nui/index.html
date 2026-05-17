@@ -1044,6 +1044,130 @@
             </div>
         </div>
 
+        <!-- WEAPON WORKBENCH PANEL -->
+        <div id="weapon-workbench" class="ui-layer" style="display:none; background:rgba(10,12,18,0.95); backdrop-filter:blur(25px); font-family:'Outfit', sans-serif; overflow:hidden;">
+            <!-- Top Bar -->
+            <div style="position:absolute; top:35px; left:50px; right:50px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(255,255,255,0.08); padding-bottom:20px;">
+                <div>
+                    <div style="font-size:10px; font-weight:900; color:var(--ransom-amber); letter-spacing:4px; font-family:'JetBrains Mono', monospace;">TACTICAL ASSEMBLY & CALIBRATION</div>
+                    <h2 style="font-size:32px; font-weight:900; color:white; margin:5px 0 0 0; text-transform:uppercase; letter-spacing:2px;">WEAPON WORKBENCH</h2>
+                </div>
+                <div style="display:flex; gap:15px; font-family:'JetBrains Mono', monospace;">
+                    <button id="tab-craft-btn" class="inv-tab-btn active-tab" style="padding:10px 25px; font-size:11px;" onclick="switchWeaponTab('craft')">BLUEPRINTS</button>
+                    <button id="tab-mod-btn" class="inv-tab-btn" style="padding:10px 25px; font-size:11px;" onclick="switchWeaponTab('mod')">MODIFICATIONS</button>
+                </div>
+            </div>
+
+            <!-- Main Split Body -->
+            <div style="position:absolute; top:135px; bottom:30px; left:50px; right:50px; display:flex; gap:40px;">
+                <!-- Left: Control Panels -->
+                <div style="flex:1.2; display:flex; flex-direction:column; gap:20px; overflow-y:auto; padding-right:15px; font-family:'JetBrains Mono', monospace;">
+                    <!-- CRAFT SECTION -->
+                    <div id="weapon-craft-section" style="display:block;">
+                        <h3 style="font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:20px; letter-spacing:2px; font-weight:900;">SELECT BLUEPRINT</h3>
+                        <div id="blueprint-list" style="display:flex; flex-direction:column; gap:12px;">
+                            <!-- Populate via JS -->
+                        </div>
+                    </div>
+
+                    <!-- MOD SECTION -->
+                    <div id="weapon-mod-section" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                            <h3 id="mod-equipped-name" style="font-size:14px; color:#ff9500; margin:0; letter-spacing:2px; text-transform:uppercase; font-weight:900;">NO WEAPON EQUIPPED</h3>
+                        </div>
+                        <div id="attachment-list" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                            <!-- Populate via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Weapon Visualizing Blueprint & Stats -->
+                <div style="flex:1.8; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.05); border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; position:relative; overflow:hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+                    <!-- Grid background -->
+                    <div style="position:absolute; inset:0; background-image:radial-gradient(rgba(255,149,0,0.06) 1px, transparent 1px); background-size:24px 24px; pointer-events:none;"></div>
+                    
+                    <!-- Tech Stats Panel -->
+                    <div style="position:absolute; top:25px; left:25px; text-align:left; font-size:10px; opacity:0.4; font-family:'JetBrains Mono', monospace; line-height:1.6;">
+                        SYSTEM_STATUS: <span style="color:#00f5c4;">ONLINE</span><br>
+                        NEURAL_LINK: <span style="color:var(--ransom-amber);">SYNCHRONIZED</span>
+                    </div>
+
+                    <!-- Visual Tech Target Reticle -->
+                    <div style="position:absolute; top:25px; right:25px; font-size:24px; color:rgba(255,149,0,0.15); animation: pulse 2s infinite;">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    
+                    <!-- Calibration & Installation Overlay -->
+                    <div class="workbench-calibration-overlay" id="calibration-overlay" style="display:none; position:absolute; inset:0; background:rgba(10,12,18,0.98); z-index:100; flex-direction:column; align-items:center; justify-content:center; gap:25px; font-family:'JetBrains Mono', monospace;">
+                        <div class="cal-gear-container" style="position:relative; width:130px; height:130px; display:flex; align-items:center; justify-content:center;">
+                            <div style="position:absolute; inset:0; border:4px dashed var(--ransom-amber); border-radius:50%; animation:spinDrum 6s linear infinite; filter: drop-shadow(0 0 15px rgba(255,149,0,0.3));"></div>
+                            <div style="position:absolute; inset:12px; border:2px dashed rgba(0,245,196,0.3); border-radius:50%; animation:spinDrum 12s linear infinite reverse;"></div>
+                            <i class="fas fa-screwdriver-wrench" style="font-size:45px; color:var(--ransom-amber); filter: drop-shadow(0 0 10px rgba(255,149,0,0.5));"></i>
+                        </div>
+                        <div id="calibration-text" style="font-size:13px; color:white; font-weight:900; letter-spacing:3px; text-transform:uppercase;">SYNCHRONIZING INTERNAL BARREL...</div>
+                        <div style="width:240px; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; border:1px solid rgba(255,255,255,0.1);">
+                            <div id="calibration-bar" style="width:0%; height:100%; background:linear-gradient(90deg, var(--ransom-amber), #ff5e00); box-shadow:0 0 10px var(--ransom-amber);"></div>
+                        </div>
+                    </div>
+
+                    <!-- Holographic Weapon Silhouette -->
+                    <div style="position:relative; width:100%; height:260px; display:flex; align-items:center; justify-content:center; margin-bottom:25px;">
+                        <!-- Tech HUD circles -->
+                        <div style="position:absolute; width:340px; height:340px; border:1px solid rgba(255,149,0,0.04); border-radius:50%; animation:spinDrum 40s linear infinite; pointer-events:none;"></div>
+                        <div style="position:absolute; width:280px; height:280px; border:1px dashed rgba(0,245,196,0.03); border-radius:50%; animation:spinDrum 25s linear reverse; pointer-events:none;"></div>
+                        
+                        <!-- Glowing Weapon Render (SVG or high end neon path) -->
+                        <i id="blueprint-weapon-icon" class="fas fa-gun" style="font-size:160px; color:rgba(255,149,0,0.15); filter:drop-shadow(0 0 30px rgba(255,149,0,0.25)); transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);"></i>
+                        
+                        <!-- Visual Attachment Indicator Lines pointing to slots -->
+                        <div id="visual-attachments-layer" style="position:absolute; inset:0; pointer-events:none; font-family:'JetBrains Mono', monospace;">
+                            <!-- Dynamic annotation markers (Muzzle, Underbarrel, Optics, Magazine) -->
+                        </div>
+                    </div>
+
+                    <!-- Interactive Weapon Stats Panel -->
+                    <div style="width:100%; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); padding:25px; border-radius:20px; font-family:'JetBrains Mono', monospace;">
+                        <h4 style="font-size:11px; color:white; margin:0 0 18px 0; letter-spacing:2px; text-transform:uppercase; text-align:left; font-weight:900;">GUN PERFORMANCE METRICS</h4>
+                        
+                        <div style="display:flex; flex-direction:column; gap:15px;">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:9px; opacity:0.6; margin-bottom:5px;">
+                                    <span>MUZZLE VELOCITY (DAMAGE)</span>
+                                    <span id="stat-val-damage" style="color:var(--ransom-amber); font-weight:900;">72%</span>
+                                </div>
+                                <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+                                    <div id="stat-bar-damage" style="width:72%; height:100%; background:var(--ransom-amber); box-shadow:0 0 8px var(--ransom-amber); transition:width 0.5s ease;"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:9px; opacity:0.6; margin-bottom:5px;">
+                                    <span>RECOIL CONTROL</span>
+                                    <span id="stat-val-recoil" style="color:#00f5c4; font-weight:900;">45%</span>
+                                </div>
+                                <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+                                    <div id="stat-bar-recoil" style="width:45%; height:100%; background:#00f5c4; box-shadow:0 0 8px #00f5c4; transition:width 0.5s ease;"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:9px; opacity:0.6; margin-bottom:5px;">
+                                    <span>TARGET ACQUISITION (ACCURACY)</span>
+                                    <span id="stat-val-accuracy" style="color:#007aff; font-weight:900;">60%</span>
+                                </div>
+                                <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+                                    <div id="stat-bar-accuracy" style="width:60%; height:100%; background:#007aff; box-shadow:0 0 8px #007aff; transition:width 0.5s ease;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Close Button -->
+            <button class="phone-btn" style="position:absolute; bottom:35px; right:50px; background:rgba(255,255,255,0.06); color:white; font-family:'JetBrains Mono', monospace;" onclick="closeWorkbench()">DISCONNECT_TERMINAL</button>
+        </div>
+
     </div>
     <script src="script.js"></script>
 </body>
