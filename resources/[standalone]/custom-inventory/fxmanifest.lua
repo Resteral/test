@@ -14,6 +14,7 @@ client_scripts {
     'client/main.lua',
     'client/drops.lua',
     'client/hotbar.lua',
+    'client/backpack.lua',
 }
 
 server_scripts {
@@ -27,6 +28,7 @@ files {
     'html/index.html',
     'html/style.css',
     'html/inventory.js',
+    'html/backpack.js',
 }
 
 exports {
@@ -35,6 +37,9 @@ exports {
     'CloseInventory',
     'GetPlayerItems',
     'HasItem',
+    'GetEquippedBackpack',
+    'IsBackpackOpen',
+    'GetItemDef',
 }
 
 server_exports {
@@ -46,6 +51,7 @@ server_exports {
     'GetItemCount',
     'SetInventory',
     'ClearInventory',
+    'GetBackpackInventory',
 }
 
 lua54 'yes'

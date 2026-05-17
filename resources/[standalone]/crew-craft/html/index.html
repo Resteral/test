@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crew Craft</title>
+    <link rel="stylesheet" href="css/crafting.css">
+    <link rel="stylesheet" href="css/progression.css">
+    <link rel="stylesheet" href="css/crew.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <!-- ======================================== -->
+        <!-- NAVIGATION TABS                          -->
+        <!-- ======================================== -->
+        <div class="cc-container">
+            <div class="cc-nav">
+                <button class="nav-tab active" data-tab="crafting">
+                    <span class="tab-icon">&#9876;</span>
+                    <span class="tab-label">CRAFTING</span>
+                </button>
+                <button class="nav-tab" data-tab="stats">
+                    <span class="tab-icon">&#9733;</span>
+                    <span class="tab-label">STATS</span>
+                </button>
+                <button class="nav-tab" data-tab="crew">
+                    <span class="tab-icon">&#9812;</span>
+                    <span class="tab-label">CREW</span>
+                </button>
+                <button class="nav-tab" data-tab="gear">
+                    <span class="tab-icon">&#9881;</span>
+                    <span class="tab-label">GEAR</span>
+                </button>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- CRAFTING PANEL                           -->
+            <!-- ======================================== -->
+            <div class="tab-panel active" id="panel-crafting">
+                <div class="craft-layout">
+                    <!-- Category sidebar -->
+                    <div class="craft-categories">
+                        <button class="cat-btn active" data-cat="all">All</button>
+                        <button class="cat-btn" data-cat="gear">Gear</button>
+                        <button class="cat-btn" data-cat="clothing">Clothing</button>
+                        <button class="cat-btn" data-cat="gadgets">Gadgets</button>
+                        <button class="cat-btn" data-cat="tools">Tools</button>
+                    </div>
+
+                    <!-- Recipe grid -->
+                    <div class="craft-recipes">
+                        <div class="craft-header">
+                            <span class="craft-title">CRAFTING BENCH</span>
+                            <span class="craft-level" id="craft-level">LVL 1</span>
+                        </div>
+                        <div class="recipe-grid" id="recipe-grid">
+                            <!-- Recipes injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Recipe detail -->
+                    <div class="craft-detail" id="craft-detail">
+                        <div class="detail-placeholder">
+                            <span>Select a recipe</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Craft progress overlay -->
+                <div class="craft-progress hidden" id="craft-progress">
+                    <div class="progress-inner">
+                        <div class="progress-label">CRAFTING...</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="progress-bar"></div>
+                        </div>
+                        <div class="progress-time" id="progress-time">0s</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- STATS / PROGRESSION PANEL                -->
+            <!-- ======================================== -->
+            <div class="tab-panel" id="panel-stats">
+                <div class="stats-layout">
+                    <div class="stats-header">
+                        <span class="stats-title">PROGRESSION</span>
+                        <span class="stats-total" id="stats-total-xp">0 Total XP</span>
+                    </div>
+                    <div class="skills-grid" id="skills-grid">
+                        <!-- Skills injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- CREW PANEL                               -->
+            <!-- ======================================== -->
+            <div class="tab-panel" id="panel-crew">
+                <!-- No crew state -->
+                <div class="crew-no-crew" id="crew-no-crew">
+                    <div class="crew-empty-icon">&#9812;</div>
+                    <p class="crew-empty-text">You're not in a crew</p>
+                    <div class="crew-create-form">
+                        <input type="text" id="crew-name-input" placeholder="Crew Name" maxlength="24">
+                        <input type="text" id="crew-tag-input" placeholder="TAG" maxlength="4">
+                        <button class="btn-create-crew" id="btn-create-crew">CREATE CREW ($5,000)</button>
+                    </div>
+                </div>
+
+                <!-- Has crew state -->
+                <div class="crew-panel hidden" id="crew-has-crew">
+                    <div class="crew-header">
+                        <div class="crew-info">
+                            <span class="crew-name" id="crew-name">-</span>
+                            <span class="crew-tag" id="crew-tag">[-]</span>
+                        </div>
+                        <div class="crew-level-badge" id="crew-level-badge">LVL 1</div>
+                    </div>
+
+                    <div class="crew-members" id="crew-members">
+                        <!-- Members injected by JS -->
+                    </div>
+
+                    <div class="crew-actions">
+                        <div class="invite-row">
+                            <input type="text" id="invite-id-input" placeholder="Player Server ID">
+                            <button class="btn-invite" id="btn-invite">INVITE</button>
+                        </div>
+                        <button class="btn-leave-crew" id="btn-leave-crew">LEAVE CREW</button>
+                    </div>
+                </div>
+
+                <!-- Invite popup -->
+                <div class="crew-invite-popup hidden" id="crew-invite-popup">
+                    <div class="invite-content">
+                        <div class="invite-title">CREW INVITE</div>
+                        <p class="invite-text" id="invite-text">-</p>
+                        <div class="invite-buttons">
+                            <button class="btn-accept" id="btn-accept-invite">JOIN</button>
+                            <button class="btn-decline" id="btn-decline-invite">DECLINE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- GEAR / EQUIPMENT PANEL                   -->
+            <!-- ======================================== -->
+            <div class="tab-panel" id="panel-gear">
+                <div class="gear-layout">
+                    <div class="gear-header">
+                        <span class="gear-title">EQUIPPED GEAR</span>
+                    </div>
+                    <div class="gear-slots" id="gear-slots">
+                        <div class="gear-slot" data-slot="head">
+                            <div class="gear-slot-icon">&#128081;</div>
+                            <div class="gear-slot-label">HEAD</div>
+                            <div class="gear-slot-item" id="gear-head">Empty</div>
+                        </div>
+                        <div class="gear-slot" data-slot="body">
+                            <div class="gear-slot-icon">&#128085;</div>
+                            <div class="gear-slot-label">BODY</div>
+                            <div class="gear-slot-item" id="gear-body">Empty</div>
+                        </div>
+                        <div class="gear-slot" data-slot="hands">
+                            <div class="gear-slot-icon">&#9995;</div>
+                            <div class="gear-slot-label">HANDS</div>
+                            <div class="gear-slot-item" id="gear-hands">Empty</div>
+                        </div>
+                        <div class="gear-slot" data-slot="feet">
+                            <div class="gear-slot-icon">&#128095;</div>
+                            <div class="gear-slot-label">FEET</div>
+                            <div class="gear-slot-item" id="gear-feet">Empty</div>
+                        </div>
+                    </div>
+
+                    <div class="gear-bonuses" id="gear-bonuses">
+                        <div class="bonuses-title">ACTIVE BONUSES</div>
+                        <div class="bonuses-list" id="bonuses-list">
+                            <span class="no-bonuses">No gear equipped</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level up toast -->
+        <div class="levelup-toast hidden" id="levelup-toast">
+            <div class="levelup-icon">&#9733;</div>
+            <div class="levelup-info">
+                <span class="levelup-label" id="levelup-label">LEVEL UP!</span>
+                <span class="levelup-detail" id="levelup-detail">Crafting Level 5</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/crafting.js"></script>
+    <script src="js/progression.js"></script>
+    <script src="js/crew.js"></script>
+</body>
+</html>

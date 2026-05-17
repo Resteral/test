@@ -43,6 +43,13 @@ const ITEM_ICONS = {
     // Graverobbing
     shovel: '⛏️', ancient_ring: '💍', cursed_amulet: '🔮',
     bone_fragment: '🦴', burial_jewelry: '👑', grave_dirt: '🪦',
+    // Clothing
+    ski_mask: '🎭', bandana: '🏴', tactical_helmet: '⛑️',
+    kevlar_vest: '🦺', heavy_armor: '🛡️', hoodie: '🧥',
+    running_shoes: '👟', tactical_boots: '🥾',
+    // Crafting materials
+    scrap_metal: '⚙️', electronics: '🔌', fabric: '🧵',
+    kevlar_plate: '🪖', leather: '🟤', adhesive: '🧪',
 };
 
 // ============================================
@@ -260,6 +267,9 @@ document.addEventListener('mousemove', (e) => {
 // ============================================
 // RIGHT-CLICK CONTEXT MENU
 // ============================================
+// Known backpack item names
+const BACKPACK_ITEMS = ['duffel_bag', 'military_backpack'];
+
 function onRightClick(e, slotIdx, slotData) {
     e.preventDefault();
     contextSlot = { index: slotIdx, data: slotData };
@@ -272,6 +282,8 @@ function onRightClick(e, slotIdx, slotData) {
     // Enable/disable options
     const useItem = menu.querySelector('[data-action="use"]');
     const splitItem = menu.querySelector('[data-action="split"]');
+    const openBP = menu.querySelector('[data-action="openBackpack"]');
+    const equipBP = menu.querySelector('[data-action="equipBackpack"]');
 
     if (slotData.usable) {
         useItem.classList.remove('disabled');
@@ -283,6 +295,16 @@ function onRightClick(e, slotIdx, slotData) {
         splitItem.classList.remove('disabled');
     } else {
         splitItem.classList.add('disabled');
+    }
+
+    // Backpack options
+    const isBackpack = slotData.isBackpack || BACKPACK_ITEMS.includes(slotData.item);
+    if (isBackpack) {
+        openBP.classList.remove('hidden');
+        equipBP.classList.remove('hidden');
+    } else {
+        openBP.classList.add('hidden');
+        equipBP.classList.add('hidden');
     }
 }
 
@@ -310,6 +332,12 @@ document.querySelectorAll('.ctx-item').forEach(item => {
                 break;
             case 'drop':
                 sendNUI('dropItem', { slot: contextSlot.index, amount: contextSlot.data.count });
+                break;
+            case 'openBackpack':
+                sendNUI('openBackpack', { slot: contextSlot.index });
+                break;
+            case 'equipBackpack':
+                sendNUI('equipBackpack', { slot: contextSlot.index });
                 break;
             case 'close':
                 break;

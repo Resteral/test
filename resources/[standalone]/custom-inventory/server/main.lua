@@ -10,6 +10,9 @@ local PlayerInventories = {}
 local GroundDrops = {}
 local DropIdCounter = 0
 
+-- Backpack inventories: [backpackId] = { slots = { [1..N] = {item, count, meta} }, maxSlots, maxWeight }
+local BackpackInventories = {}
+
 -- ============================================
 -- IDENTIFIER
 -- ============================================
@@ -239,6 +242,7 @@ function SerializeInventory(inv)
                 image = def and def.image or slot.item,
                 usable = def and def.usable or false,
                 maxStack = def and def.maxStack or INV.Config.DefaultMaxStack,
+                isBackpack = (def and def.isBackpack) and true or false,
                 meta = slot.meta or {},
             }
         end
@@ -531,6 +535,432 @@ AddEventHandler('onResourceStop', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
     for source, _ in pairs(PlayerInventories) do
         SavePlayerInventory(source)
+    end
+    -- Save all backpacks
+    for bpId, _ in pairs(BackpackInventories) do
+        SaveBackpack(bpId)
+    end
+end)
+
+-- ============================================
+-- BACKPACK SYSTEM
+-- Sub-inventories stored per unique backpack ID
+-- ============================================
+
+-- Create empty backpack inventory
+local function CreateEmptyBackpack(maxSlots, maxWeight)
+    local slots = {}
+    for i = 1, maxSlots do
+        slots[i] = nil
+    end
+    return { slots = slots, maxSlots = maxSlots, maxWeight = maxWeight }
+end
+
+-- Calculate backpack weight
+local function CalcBackpackWeight(bp)
+    local total = 0
+    for _, slot in pairs(bp.slots) do
+        if slot then
+            local def = INV.GetItemDef(slot.item)
+            if def then
+                total = total + (def.weight * slot.count)
+            end
+        end
+    end
+    return total
+end
+
+-- Find stackable slot in backpack
+local function FindBPSlotWithItem(bp, itemName)
+    for i, slot in pairs(bp.slots) do
+        if slot and slot.item == itemName then
+            local def = INV.GetItemDef(itemName)
+            local maxStack = def and def.maxStack or INV.Config.DefaultMaxStack
+            if slot.count < maxStack then
+                return i
+            end
+        end
+    end
+    return nil
+end
+
+-- Find empty backpack slot
+local function FindBPEmptySlot(bp)
+    for i = 1, bp.maxSlots do
+        if not bp.slots[i] then
+            return i
+        end
+    end
+    return nil
+end
+
+-- Serialize backpack for NUI
+local function SerializeBackpack(bp)
+    local data = {
+        slots = {},
+        weight = CalcBackpackWeight(bp),
+        maxWeight = bp.maxWeight,
+        maxSlots = bp.maxSlots,
+    }
+    for i = 1, bp.maxSlots do
+        local slot = bp.slots[i]
+        if slot then
+            local def = INV.GetItemDef(slot.item)
+            data.slots[i] = {
+                item = slot.item,
+                count = slot.count,
+                label = def and def.label or slot.item,
+                weight = def and def.weight or 0,
+                category = def and def.category or 'misc',
+                description = def and def.description or '',
+                image = def and def.image or slot.item,
+                usable = def and def.usable or false,
+                maxStack = def and def.maxStack or INV.Config.DefaultMaxStack,
+                meta = slot.meta or {},
+            }
+        end
+    end
+    return data
+end
+
+-- Save backpack to file
+function SaveBackpack(backpackId)
+    local bp = BackpackInventories[backpackId]
+    if not bp then return end
+
+    EnsureSaveDir()
+    local cleanId = backpackId:gsub('[^%w_]', '_')
+    local filePath = savePath .. 'bp_' .. cleanId .. '.json'
+
+    local saveData = { maxSlots = bp.maxSlots, maxWeight = bp.maxWeight, slots = {} }
+    for i, slot in pairs(bp.slots) do
+        if slot then
+            saveData.slots[tostring(i)] = {
+                item = slot.item,
+                count = slot.count,
+                meta = slot.meta or {},
+            }
+        end
+    end
+
+    local file = io.open(filePath, 'w')
+    if file then
+        file:write(json.encode(saveData))
+        file:close()
+    end
+end
+
+-- Load backpack from file
+local function LoadBackpack(backpackId, maxSlots, maxWeight)
+    EnsureSaveDir()
+    local cleanId = backpackId:gsub('[^%w_]', '_')
+    local filePath = savePath .. 'bp_' .. cleanId .. '.json'
+
+    local file = io.open(filePath, 'r')
+    if not file then return nil end
+
+    local content = file:read('*a')
+    file:close()
+    if not content or content == '' then return nil end
+
+    local ok, saveData = pcall(json.decode, content)
+    if not ok or not saveData then return nil end
+
+    local bp = CreateEmptyBackpack(saveData.maxSlots or maxSlots, saveData.maxWeight or maxWeight)
+    if saveData.slots then
+        for slotStr, slot in pairs(saveData.slots) do
+            local i = tonumber(slotStr)
+            if i and slot.item then
+                bp.slots[i] = {
+                    item = slot.item,
+                    count = slot.count or 1,
+                    meta = slot.meta or {},
+                }
+            end
+        end
+    end
+    return bp
+end
+
+-- Get or create backpack inventory
+local function GetOrCreateBackpack(backpackId, maxSlots, maxWeight)
+    if BackpackInventories[backpackId] then
+        return BackpackInventories[backpackId]
+    end
+
+    local loaded = LoadBackpack(backpackId, maxSlots, maxWeight)
+    if loaded then
+        BackpackInventories[backpackId] = loaded
+        return loaded
+    end
+
+    local bp = CreateEmptyBackpack(maxSlots, maxWeight)
+    BackpackInventories[backpackId] = bp
+    return bp
+end
+
+-- Assign a unique backpack ID to an item if it doesn't have one
+local function EnsureBackpackId(source, slotIdx)
+    local inv = PlayerInventories[source]
+    if not inv then return nil end
+
+    local slot = inv.slots[slotIdx]
+    if not slot then return nil end
+
+    local def = INV.GetItemDef(slot.item)
+    if not def or not def.isBackpack then return nil end
+
+    if not slot.meta then slot.meta = {} end
+
+    if not slot.meta.backpackId then
+        slot.meta.backpackId = GetIdentifier(source) .. '_bp_' .. os.time() .. '_' .. math.random(1000, 9999)
+    end
+
+    return slot.meta.backpackId, def
+end
+
+-- ============================================
+-- EQUIP / UNEQUIP BACKPACK
+-- ============================================
+RegisterNetEvent('inventory:server:equipBackpack', function(slotIdx)
+    local source = source
+    local inv = PlayerInventories[source]
+    if not inv then return end
+
+    slotIdx = tonumber(slotIdx)
+    if not slotIdx then return end
+
+    local slot = inv.slots[slotIdx]
+    if not slot then return end
+
+    local def = INV.GetItemDef(slot.item)
+    if not def or not def.isBackpack then return end
+
+    -- Ensure backpack has unique ID
+    local bpId, bpDef = EnsureBackpackId(source, slotIdx)
+    if not bpId then return end
+
+    -- Send equip event to client with prop info
+    TriggerClientEvent('inventory:client:equipBackpack', source, slot.item, bpId, {
+        propModel = def.propModel,
+        propBone = def.propBone,
+        propOffset = def.propOffset,
+        propRotation = def.propRotation,
+    })
+
+    -- Refresh inventory so meta.backpackId is saved
+    TriggerClientEvent('inventory:client:refresh', source, SerializeInventory(inv))
+end)
+
+RegisterNetEvent('inventory:server:unequipBackpack', function()
+    local source = source
+    TriggerClientEvent('inventory:client:unequipBackpack', source)
+end)
+
+-- ============================================
+-- OPEN BACKPACK
+-- ============================================
+RegisterNetEvent('inventory:server:openBackpack', function(slotIdx)
+    local source = source
+    local inv = PlayerInventories[source]
+    if not inv then return end
+
+    slotIdx = tonumber(slotIdx)
+    if not slotIdx then return end
+
+    local slot = inv.slots[slotIdx]
+    if not slot then return end
+
+    local def = INV.GetItemDef(slot.item)
+    if not def or not def.isBackpack then return end
+
+    local bpId = EnsureBackpackId(source, slotIdx)
+    if not bpId then return end
+
+    local bp = GetOrCreateBackpack(bpId, def.backpackSlots, def.backpackMaxWeight)
+    local bpData = SerializeBackpack(bp)
+    bpData.backpackId = bpId
+    bpData.label = def.label
+    bpData.itemName = slot.item
+
+    TriggerClientEvent('inventory:client:openBackpack', source, bpData)
+    TriggerClientEvent('inventory:client:refresh', source, SerializeInventory(inv))
+end)
+
+-- ============================================
+-- MOVE ITEM: Main Inventory -> Backpack
+-- ============================================
+RegisterNetEvent('inventory:server:moveToBackpack', function(invSlot, bpSlot, backpackId)
+    local source = source
+    local inv = PlayerInventories[source]
+    if not inv then return end
+
+    local bp = BackpackInventories[backpackId]
+    if not bp then return end
+
+    invSlot = tonumber(invSlot)
+    bpSlot = tonumber(bpSlot)
+    if not invSlot or not bpSlot then return end
+
+    local fromItem = inv.slots[invSlot]
+    if not fromItem then return end
+
+    -- Don't allow putting backpacks inside backpacks
+    local fromDef = INV.GetItemDef(fromItem.item)
+    if fromDef and fromDef.isBackpack then
+        TriggerClientEvent('inventory:client:notify', source, "Can't put a bag inside a bag", 'error')
+        return
+    end
+
+    local toItem = bp.slots[bpSlot]
+
+    -- Check weight
+    if not toItem or toItem.item ~= fromItem.item then
+        local addWeight = (fromDef and fromDef.weight or 0) * fromItem.count
+        local bpWeight = CalcBackpackWeight(bp)
+        if bpWeight + addWeight > bp.maxWeight then
+            TriggerClientEvent('inventory:client:notify', source, 'Backpack too heavy', 'error')
+            return
+        end
+    end
+
+    -- Same item? Stack
+    if fromItem and toItem and fromItem.item == toItem.item then
+        local def = INV.GetItemDef(fromItem.item)
+        local maxStack = def and def.maxStack or INV.Config.DefaultMaxStack
+        local canMove = math.min(fromItem.count, maxStack - toItem.count)
+        if canMove > 0 then
+            toItem.count = toItem.count + canMove
+            fromItem.count = fromItem.count - canMove
+            if fromItem.count <= 0 then
+                inv.slots[invSlot] = nil
+            end
+        end
+    else
+        -- Swap
+        inv.slots[invSlot] = toItem
+        bp.slots[bpSlot] = fromItem
+    end
+
+    TriggerClientEvent('inventory:client:refresh', source, SerializeInventory(inv))
+    TriggerClientEvent('inventory:client:refreshBackpack', source, SerializeBackpack(bp))
+    SaveBackpack(backpackId)
+end)
+
+-- ============================================
+-- MOVE ITEM: Backpack -> Main Inventory
+-- ============================================
+RegisterNetEvent('inventory:server:moveFromBackpack', function(bpSlot, invSlot, backpackId)
+    local source = source
+    local inv = PlayerInventories[source]
+    if not inv then return end
+
+    local bp = BackpackInventories[backpackId]
+    if not bp then return end
+
+    bpSlot = tonumber(bpSlot)
+    invSlot = tonumber(invSlot)
+    if not bpSlot or not invSlot then return end
+
+    local fromItem = bp.slots[bpSlot]
+    if not fromItem then return end
+
+    local toItem = inv.slots[invSlot]
+
+    -- Check weight on main inv
+    if not toItem or toItem.item ~= fromItem.item then
+        local def = INV.GetItemDef(fromItem.item)
+        local addWeight = (def and def.weight or 0) * fromItem.count
+        local invWeight = CalcWeight(inv)
+        if invWeight + addWeight > INV.Config.MaxWeight then
+            TriggerClientEvent('inventory:client:notify', source, 'Inventory too heavy', 'error')
+            return
+        end
+    end
+
+    -- Same item? Stack
+    if fromItem and toItem and fromItem.item == toItem.item then
+        local def = INV.GetItemDef(fromItem.item)
+        local maxStack = def and def.maxStack or INV.Config.DefaultMaxStack
+        local canMove = math.min(fromItem.count, maxStack - toItem.count)
+        if canMove > 0 then
+            toItem.count = toItem.count + canMove
+            fromItem.count = fromItem.count - canMove
+            if fromItem.count <= 0 then
+                bp.slots[bpSlot] = nil
+            end
+        end
+    else
+        -- Swap (don't allow backpack inside backpack)
+        if toItem then
+            local toDef = INV.GetItemDef(toItem.item)
+            if toDef and toDef.isBackpack then
+                TriggerClientEvent('inventory:client:notify', source, "Can't put a bag inside a bag", 'error')
+                return
+            end
+        end
+        bp.slots[bpSlot] = toItem
+        inv.slots[invSlot] = fromItem
+    end
+
+    TriggerClientEvent('inventory:client:refresh', source, SerializeInventory(inv))
+    TriggerClientEvent('inventory:client:refreshBackpack', source, SerializeBackpack(bp))
+    SaveBackpack(backpackId)
+end)
+
+-- ============================================
+-- MOVE WITHIN BACKPACK
+-- ============================================
+RegisterNetEvent('inventory:server:moveBPSlot', function(fromSlot, toSlot, backpackId)
+    local source = source
+    local bp = BackpackInventories[backpackId]
+    if not bp then return end
+
+    fromSlot = tonumber(fromSlot)
+    toSlot = tonumber(toSlot)
+    if not fromSlot or not toSlot then return end
+    if fromSlot == toSlot then return end
+    if fromSlot < 1 or fromSlot > bp.maxSlots then return end
+    if toSlot < 1 or toSlot > bp.maxSlots then return end
+
+    local fromItem = bp.slots[fromSlot]
+    local toItem = bp.slots[toSlot]
+
+    if fromItem and toItem and fromItem.item == toItem.item then
+        local def = INV.GetItemDef(fromItem.item)
+        local maxStack = def and def.maxStack or INV.Config.DefaultMaxStack
+        local canMove = math.min(fromItem.count, maxStack - toItem.count)
+        if canMove > 0 then
+            toItem.count = toItem.count + canMove
+            fromItem.count = fromItem.count - canMove
+            if fromItem.count <= 0 then
+                bp.slots[fromSlot] = nil
+            end
+        end
+    else
+        bp.slots[fromSlot] = toItem
+        bp.slots[toSlot] = fromItem
+    end
+
+    TriggerClientEvent('inventory:client:refreshBackpack', source, SerializeBackpack(bp))
+    SaveBackpack(backpackId)
+end)
+
+-- ============================================
+-- EXPORTS FOR BACKPACK
+-- ============================================
+exports('GetBackpackInventory', function(backpackId)
+    return BackpackInventories[backpackId]
+end)
+
+-- Save backpacks during auto-save
+local origAutoSaveRegistered = false
+CreateThread(function()
+    while true do
+        Wait(65000) -- slightly offset from main auto-save
+        for bpId, _ in pairs(BackpackInventories) do
+            SaveBackpack(bpId)
+        end
     end
 end)
 

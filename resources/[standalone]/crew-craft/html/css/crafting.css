@@ -1,0 +1,452 @@
+/* ============================================ */
+/* GLOBAL RESET & CONTAINER                     */
+/* ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    cursor: default;
+}
+
+.hidden { display: none !important; }
+
+#app {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+}
+
+.cc-container {
+    background: linear-gradient(145deg, rgba(14, 14, 18, 0.96), rgba(22, 22, 30, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    width: 880px;
+    height: 560px;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), 0 0 1px rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ============================================ */
+/* NAVIGATION TABS                              */
+/* ============================================ */
+.cc-nav {
+    display: flex;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(0, 0, 0, 0.2);
+    flex-shrink: 0;
+}
+
+.nav-tab {
+    flex: 1;
+    padding: 14px 0;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-tab:hover {
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.nav-tab.active {
+    color: #4ade80;
+    border-bottom-color: #4ade80;
+    background: rgba(74, 222, 128, 0.03);
+}
+
+.tab-icon {
+    font-size: 18px;
+}
+
+/* ============================================ */
+/* TAB PANELS                                   */
+/* ============================================ */
+.tab-panel {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+}
+
+.tab-panel.active {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============================================ */
+/* CRAFTING LAYOUT                              */
+/* ============================================ */
+.craft-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Category sidebar */
+.craft-categories {
+    width: 100px;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.cat-btn {
+    padding: 10px 8px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+}
+
+.cat-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.cat-btn.active {
+    background: rgba(74, 222, 128, 0.1);
+    color: #4ade80;
+}
+
+/* Recipe grid area */
+.craft-recipes {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.craft-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.craft-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ccc;
+}
+
+.craft-level {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 4px;
+}
+
+.recipe-grid::-webkit-scrollbar { width: 3px; }
+.recipe-grid::-webkit-scrollbar-track { background: transparent; }
+.recipe-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+/* Recipe card */
+.recipe-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+}
+
+.recipe-card:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.recipe-card.selected {
+    border-color: rgba(74, 222, 128, 0.4);
+    background: rgba(74, 222, 128, 0.06);
+}
+
+.recipe-card.locked {
+    opacity: 0.4;
+}
+
+.recipe-card.locked::after {
+    content: '\01F512';
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 12px;
+}
+
+.recipe-card .rc-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ddd;
+    margin-bottom: 4px;
+}
+
+.recipe-card .rc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.recipe-card .rc-level {
+    font-size: 10px;
+    color: #888;
+}
+
+.recipe-card .rc-amount {
+    font-size: 10px;
+    color: #4ade80;
+    font-weight: 600;
+}
+
+.recipe-card.cannot-craft .rc-name { color: #888; }
+
+/* Detail panel */
+.craft-detail {
+    width: 260px;
+    border-left: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.detail-placeholder {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.15);
+    font-size: 13px;
+}
+
+.detail-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #eee;
+    margin-bottom: 4px;
+}
+
+.detail-category {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.detail-section {
+    margin-bottom: 16px;
+}
+
+.detail-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.detail-input-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 12px;
+}
+
+.detail-input-name { color: #bbb; }
+.detail-input-count { color: #888; }
+.detail-input-count.has { color: #4ade80; }
+.detail-input-count.missing { color: #ef4444; }
+
+.detail-output {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(74, 222, 128, 0.05);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+    border-radius: 8px;
+}
+
+.detail-output-name { color: #ddd; font-size: 13px; font-weight: 600; }
+.detail-output-amount { color: #4ade80; font-size: 13px; font-weight: 700; }
+
+.detail-xp {
+    font-size: 11px;
+    color: #f59e0b;
+    margin-top: 4px;
+}
+
+.detail-time {
+    font-size: 11px;
+    color: #888;
+}
+
+.btn-craft {
+    margin-top: auto;
+    width: 100%;
+    padding: 12px;
+    background: rgba(74, 222, 128, 0.15);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 10px;
+    color: #4ade80;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-craft:hover {
+    background: rgba(74, 222, 128, 0.25);
+}
+
+.btn-craft:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* ============================================ */
+/* CRAFT PROGRESS OVERLAY                       */
+/* ============================================ */
+.craft-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 16px;
+}
+
+.progress-inner {
+    text-align: center;
+    width: 300px;
+}
+
+.progress-label {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #4ade80;
+    margin-bottom: 16px;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.1s linear;
+}
+
+.progress-time {
+    font-size: 13px;
+    color: #888;
+}
+
+/* ============================================ */
+/* LEVEL UP TOAST                               */
+/* ============================================ */
+.levelup-toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(34, 197, 94, 0.1));
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 12px;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 5000;
+    animation: toastSlide 0.4s ease;
+    backdrop-filter: blur(12px);
+}
+
+.levelup-icon {
+    font-size: 24px;
+    color: #4ade80;
+}
+
+.levelup-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #4ade80;
+    letter-spacing: 2px;
+}
+
+.levelup-detail {
+    font-size: 12px;
+    color: #aaa;
+    display: block;
+}
+
+@keyframes toastSlide {
+    from { top: 20px; opacity: 0; }
+    to { top: 60px; opacity: 1; }
+}

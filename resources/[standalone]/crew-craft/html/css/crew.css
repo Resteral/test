@@ -1,0 +1,437 @@
+/* ============================================ */
+/* CREW PANEL                                   */
+/* ============================================ */
+
+/* No crew state */
+.crew-no-crew {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.crew-empty-icon {
+    font-size: 48px;
+    color: rgba(255, 255, 255, 0.1);
+    margin-bottom: 16px;
+}
+
+.crew-empty-text {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 32px;
+}
+
+.crew-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 280px;
+}
+
+.crew-create-form input {
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: #ddd;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.crew-create-form input:focus {
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+.crew-create-form input::placeholder { color: #555; }
+
+.btn-create-crew {
+    padding: 14px;
+    background: rgba(74, 222, 128, 0.15);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 10px;
+    color: #4ade80;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-create-crew:hover {
+    background: rgba(74, 222, 128, 0.25);
+}
+
+/* Has crew state */
+.crew-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px;
+    overflow: hidden;
+}
+
+.crew-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.crew-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.crew-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #eee;
+    letter-spacing: 1px;
+}
+
+.crew-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+}
+
+.crew-level-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.1);
+    padding: 6px 14px;
+    border-radius: 8px;
+}
+
+/* Members list */
+.crew-members {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 16px;
+}
+
+.crew-members::-webkit-scrollbar { width: 3px; }
+.crew-members::-webkit-scrollbar-track { background: transparent; }
+.crew-members::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.member-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    transition: background 0.15s;
+    gap: 12px;
+}
+
+.member-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.member-rank-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    min-width: 80px;
+    text-align: center;
+}
+
+.rank-boss { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+.rank-underboss { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+.rank-captain { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+.rank-soldier { background: rgba(255, 255, 255, 0.06); color: #888; }
+
+.member-name {
+    flex: 1;
+    font-size: 13px;
+    color: #ccc;
+}
+
+.member-xp {
+    font-size: 11px;
+    color: #666;
+}
+
+.member-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.member-actions select {
+    padding: 4px 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    color: #aaa;
+    font-size: 10px;
+    cursor: pointer;
+    outline: none;
+}
+
+/* Actions */
+.crew-actions {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.invite-row {
+    display: flex;
+    gap: 8px;
+}
+
+.invite-row input {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    color: #ddd;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+}
+
+.invite-row input:focus { border-color: rgba(74, 222, 128, 0.3); }
+.invite-row input::placeholder { color: #555; }
+
+.btn-invite {
+    padding: 10px 20px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 8px;
+    color: #3b82f6;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-invite:hover { background: rgba(59, 130, 246, 0.25); }
+
+.btn-leave-crew {
+    padding: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 8px;
+    color: #ef4444;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-leave-crew:hover { background: rgba(239, 68, 68, 0.2); }
+
+/* ============================================ */
+/* INVITE POPUP                                 */
+/* ============================================ */
+.crew-invite-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4000;
+}
+
+.invite-content {
+    background: rgba(18, 18, 22, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 28px 36px;
+    text-align: center;
+    min-width: 280px;
+}
+
+.invite-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #3b82f6;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.invite-text {
+    font-size: 13px;
+    color: #aaa;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.invite-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-accept {
+    flex: 1;
+    padding: 12px;
+    background: rgba(74, 222, 128, 0.15);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 8px;
+    color: #4ade80;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-accept:hover { background: rgba(74, 222, 128, 0.25); }
+
+.btn-decline {
+    flex: 1;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #888;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-decline:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* ============================================ */
+/* GEAR / EQUIPMENT PANEL                       */
+/* ============================================ */
+.gear-layout {
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.gear-header {
+    margin-bottom: 24px;
+}
+
+.gear-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ccc;
+}
+
+.gear-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.gear-slot {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.gear-slot:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.gear-slot.equipped {
+    border-color: rgba(74, 222, 128, 0.3);
+    background: rgba(74, 222, 128, 0.04);
+}
+
+.gear-slot-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.gear-slot-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #666;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.gear-slot-item {
+    font-size: 11px;
+    color: #888;
+}
+
+.gear-slot.equipped .gear-slot-item {
+    color: #4ade80;
+    font-weight: 600;
+}
+
+/* Bonuses section */
+.gear-bonuses {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 16px;
+    flex: 1;
+}
+
+.bonuses-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: #666;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.bonuses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.no-bonuses {
+    font-size: 12px;
+    color: #555;
+}
+
+.bonus-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+}
+
+.bonus-name {
+    font-size: 12px;
+    color: #aaa;
+}
+
+.bonus-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4ade80;
+}
+
+.bonus-value.negative {
+    color: #ef4444;
+}

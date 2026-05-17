@@ -40,6 +40,9 @@ exports('HasItem', function(itemName, count)
     end
     return total >= count
 end)
+exports('GetItemDef', function(itemName)
+    return INV.GetItemDef(itemName)
+end)
 
 -- ============================================
 -- KEY BIND (TAB)
