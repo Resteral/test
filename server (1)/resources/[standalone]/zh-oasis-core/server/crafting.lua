@@ -56,7 +56,7 @@ local CraftingRecipes = {
     ['heavy_drill'] = { ingredients = {{name = 'industrial_motor', count = 1}, {name = 'scrap_metal', count = 15}, {name = 'steel_refined', count = 5}}, product = 'heavy_drill', count = 1, xp = 2000, category = 'Tactical' },
 }
 
-RegisterServerEvent('zh-oasis:server:craftItem', function(recipeKey)
+RegisterServerEvent('zh-oasis:server:craftItem', function(recipeKey, catalystType)
     local src = source
     local player = qbx:GetPlayer(src)
     if not player then return end
@@ -64,6 +64,26 @@ RegisterServerEvent('zh-oasis:server:craftItem', function(recipeKey)
     local recipe = CraftingRecipes[recipeKey]
     if not recipe then return end
 
+    -- Handle Metallurgical Catalyst parameters
+    catalystType = catalystType or 'standard'
+    local isGunPart = (recipeKey == 'combat_knife' or recipeKey == 'tactical_hatchet' or recipeKey == 'weapon_suppressor' or recipeKey == 'titanium_barrel' or recipeKey == 'obsidian_blade' or recipeKey == 'neural_compensator')
+    local extraMaterialName = nil
+    local extraMaterialCount = 0
+
+    if isGunPart then
+        if catalystType == 'titanium' then
+            extraMaterialName = 'titanium_ore'
+            extraMaterialCount = 3
+        elseif catalystType == 'obsidian' then
+            extraMaterialName = 'obsidian_fragment'
+            extraMaterialCount = 3
+        elseif catalystType == 'crystal' then
+            extraMaterialName = 'neural_crystal'
+            extraMaterialCount = 1
+        end
+    end
+
+    -- Verify standard ingredients
     local hasItems = true
     for _, item in ipairs(recipe.ingredients) do
         if exports.ox_inventory:Search(src, 'count', item.name) < item.count then
@@ -72,23 +92,107 @@ RegisterServerEvent('zh-oasis:server:craftItem', function(recipeKey)
         end
     end
 
+    -- Verify booster catalyst ingredients if chosen
+    if extraMaterialName and extraMaterialCount > 0 then
+        if exports.ox_inventory:Search(src, 'count', extraMaterialName) < extraMaterialCount then
+            TriggerClientEvent('ox_lib:notify', src, {
+                title = 'Catalyst Insufficient',
+                description = 'You need ' .. extraMaterialCount .. 'x ' .. extraMaterialName .. ' to fuel this boost.',
+                type = 'error'
+            })
+            return
+        end
+    end
+
     if hasItems then
+        -- Consume standard ingredients
         for _, item in ipairs(recipe.ingredients) do
             exports.ox_inventory:RemoveItem(src, item.name, item.count)
         end
+
+        -- Consume booster catalyst ingredients
+        if extraMaterialName and extraMaterialCount > 0 then
+            exports.ox_inventory:RemoveItem(src, extraMaterialName, extraMaterialCount)
+        end
         
-        exports.ox_inventory:AddItem(src, recipe.product, recipe.count)
-        exports['zh-oasis-hub']:AddXP(src, recipe.xp, 'Industrial Crafting (' .. recipe.category .. ')')
+        -- Compute RPG metallurgical quality and tiered attributes
+        local tier = 1
+        local quality = 'Standard'
+        local durability = 100
+        local bonus = 0
+        local roll = math.random(1, 100)
+
+        if catalystType == 'titanium' then
+            if roll <= 30 then
+                tier = 2
+                quality = 'Specialist'
+                durability = 150
+                bonus = 10
+            end
+        elseif catalystType == 'obsidian' then
+            if roll <= 15 then
+                tier = 3
+                quality = 'Elite'
+                durability = 200
+                bonus = 20
+            elseif roll <= 65 then -- (15 + 50)
+                tier = 2
+                quality = 'Specialist'
+                durability = 150
+                bonus = 10
+            end
+        elseif catalystType == 'crystal' then
+            if roll <= 15 then
+                tier = 4
+                quality = 'Legendary'
+                durability = 300
+                bonus = 35
+            elseif roll <= 95 then -- (15 + 80)
+                tier = 3
+                quality = 'Elite'
+                durability = 200
+                bonus = 20
+            end
+        else -- Standard Catalyst
+            if roll <= 5 then
+                tier = 2
+                quality = 'Specialist'
+                durability = 150
+                bonus = 10
+            end
+        end
+
+        -- Construct metadata profile
+        local meta = {
+            tier = tier,
+            quality = quality,
+            durability = durability,
+            damageBonus = bonus,
+            description = string.format("Refinement: %s | Durability: %d%% | Synergy Bonus: +%d%%", quality, durability, bonus)
+        }
+
+        -- Manifest the asset into the player's inventory
+        exports.ox_inventory:AddItem(src, recipe.product, recipe.count, meta)
+        exports['zh-oasis-hub']:AddXP(src, recipe.xp, 'Metallurgical Assembly (' .. recipe.category .. ')')
         
-        TriggerClientEvent('ox_lib:notify', src, {
-            title = 'Assembly Complete',
-            description = 'Manifested asset into inventory.',
-            type = 'success'
-        })
+        if tier > 1 then
+            TriggerClientEvent('ox_lib:notify', src, {
+                title = 'CRITICAL SUCCESS!',
+                description = string.format('Forged a %s quality %s tier asset!', quality:upper(), recipeKey:gsub("_", " "):upper()),
+                type = 'success',
+                icon = 'star'
+            })
+        else
+            TriggerClientEvent('ox_lib:notify', src, {
+                title = 'Assembly Complete',
+                description = 'Asset manifested with standard metallurgy settings.',
+                type = 'success'
+            })
+        end
     else
         TriggerClientEvent('ox_lib:notify', src, {
             title = 'Materials Missing',
-            description = 'Insufficient hardware for ' .. recipe.category .. ' assembly.',
+            description = 'Insufficient raw materials for ' .. recipe.category .. ' assembly.',
             type = 'error'
         })
     end

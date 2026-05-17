@@ -134,6 +134,29 @@ function OpenCategoryMenu()
 end
 
 function StartAssembly(item)
+    local catalyst = 'standard'
+    local isGunPart = (item == 'combat_knife' or item == 'tactical_hatchet' or item == 'weapon_suppressor' or item == 'titanium_barrel' or item == 'obsidian_blade' or item == 'neural_compensator')
+
+    if isGunPart then
+        local input = lib.inputDialog('METALLURGICAL CATALYST', {
+            {
+                type = 'select',
+                label = 'Inject Quality Catalyst',
+                description = 'Consuming premium raw ores acts as a refinery catalyst, giving you a chance to forge higher-tier weapons with superior attributes.',
+                options = {
+                    { value = 'standard', label = 'Standard Steel Alloy (Standard Quality)' },
+                    { value = 'titanium', label = 'Titanium Booster (Consumes 3x Titanium Ore - +30% Specialist Tier chance)' },
+                    { value = 'obsidian', label = 'Obsidian Infusion (Consumes 3x Obsidian - +50% Elite Tier chance)' },
+                    { value = 'crystal', label = 'Neural Alignment Crystal (Consumes 1x Neural Crystal - +80% Legendary Tier chance)' }
+                },
+                default = 'standard'
+            }
+        })
+
+        if not input then return end
+        catalyst = input[1]
+    end
+
     if lib.progressBar({
         duration = 8000,
         label = 'Assembling hardware...',
@@ -142,7 +165,7 @@ function StartAssembly(item)
         disable = { move = true, combat = true },
         anim = { dict = 'anim@amb@business@meth@meth_smash_weight_check@', clip = 'smash_01' }
     }) then
-        TriggerServerEvent('zh-oasis:server:craftItem', item)
+        TriggerServerEvent('zh-oasis:server:craftItem', item, catalyst)
     end
 end
 
