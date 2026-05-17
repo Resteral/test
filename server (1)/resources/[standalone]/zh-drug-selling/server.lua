@@ -10,7 +10,19 @@ RegisterNetEvent('zh-drugs:server:sellToNPC', function(drugId, isFavorite)
     local player = exports.qbx_core:GetPlayer(src)
     if not player then return end
 
+    if drugId == 'ransom_drug' then
+        local hasBloodMoney = exports.ox_inventory:GetItemCount(src, 'blood_money')
+        if hasBloodMoney < 1 then
+            exports.qbx_core:Notify(src, "You need Blood Money to wrap the Ransom X.", "error")
+            return
+        end
+    end
+
     if exports.ox_inventory:RemoveItem(src, drugId, 1) then
+        if drugId == 'ransom_drug' then
+            exports.ox_inventory:RemoveItem(src, 'blood_money', 1)
+        end
+
         local priceConfig = drugPrices[drugId] or { min = 10, max = 50 }
         local payout = math.random(priceConfig.min, priceConfig.max)
         

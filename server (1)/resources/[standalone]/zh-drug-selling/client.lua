@@ -162,6 +162,14 @@ end
 function AttemptSellDrug(entity, drugId, isFavorite)
     local hasDrug = exports.ox_inventory:Search('count', drugId)
     
+    if drugId == 'ransom_drug' then
+        local hasBloodMoney = exports.ox_inventory:Search('count', 'blood_money')
+        if hasBloodMoney < 1 then
+            lib.notify({title = 'Missing Concealment', description = 'You need Blood Money to wrap the Ransom X for this high-profile sale.', type = 'error'})
+            return
+        end
+    end
+
     if hasDrug > 0 then
         -- Face each other
         TaskTurnPedToFaceEntity(cache.ped, entity, 2000)
