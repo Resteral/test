@@ -3,7 +3,7 @@ game 'gta5'
 
 description 'Custom Inventory System'
 author '3D-Agent'
-version '1.0.0'
+version '2.42.1'
 
 shared_scripts {
     'shared/items.lua',
