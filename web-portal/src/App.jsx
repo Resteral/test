@@ -5,7 +5,8 @@ import {
   Package, Cpu, Ghost, Layers, Map as MapIcon, 
   ChevronRight, Activity, Wallet, Hammer, FlaskConical,
   Truck, Search, Radio, Terminal, Sparkles, UserCheck,
-  RefreshCw, Wifi, WifiOff, Moon, Pipette, FileText, Flame, Droplet, BookOpen, X, AlertTriangle
+  Truck, Search, Radio, Terminal, Sparkles, UserCheck,
+  RefreshCw, Wifi, WifiOff, Moon, Pipette, FileText, Flame, Droplet, BookOpen, X, AlertTriangle, Camera, VideoOff
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import './index.css';
@@ -168,6 +169,10 @@ const App = () => {
   const [dbStatus, setDbStatus] = useState('connecting');
   const [heists, setHeists] = useState([]);
   const [puzzles, setPuzzles] = useState([]);
+  const [cctvs, setCctvs] = useState([
+    { id: 'cam1', owner: 'Ransom Boss', property_name: 'Industrial Drug Lab 04', status: 'online', snapshot_url: 'https://images.unsplash.com/photo-1558222218-b7b54eede3f3?q=80&w=800&auto=format&fit=crop', telemetry: { 'Weed Plant 1': '82% Grown', 'Weed Plant 2': '45% Grown', 'Ventilation': 'Nominal' } },
+    { id: 'cam2', owner: 'Ransom Boss', property_name: 'Bitcoin Server Farm', status: 'disabled', snapshot_url: null, telemetry: {} }
+  ]);
   const [serverStats, setServerStats] = useState({ players: 0, uptime: 'N/A' });
   const [selectedDossier, setSelectedDossier] = useState(null);
 
@@ -191,10 +196,16 @@ const App = () => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'server_status' }, fetchData)
       .subscribe();
 
+    const cctvSubscription = supabase
+      .channel('public:cctv_feeds')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cctv_feeds' }, fetchData)
+      .subscribe();
+
     return () => {
       supabase.removeChannel(heistSubscription);
       supabase.removeChannel(puzzleSubscription);
       supabase.removeChannel(statusSubscription);
+      supabase.removeChannel(cctvSubscription);
     };
   }, []);
 
@@ -203,10 +214,12 @@ const App = () => {
       const { data: heistData } = await supabase.from('heists').select('*').order('created_at', { ascending: false }).limit(5);
       const { data: puzzleData } = await supabase.from('puzzles').select('*');
       const { data: statusData } = await supabase.from('server_status').select('*').single();
+      const { data: cctvData } = await supabase.from('cctv_feeds').select('*');
 
       if (heistData) setHeists(heistData);
       if (puzzleData) setPuzzles(puzzleData);
       if (statusData) setServerStats({ players: statusData.players_online, uptime: statusData.uptime });
+      if (cctvData && cctvData.length > 0) setCctvs(cctvData);
       
       setDbStatus('connected');
     } catch (error) {
@@ -299,7 +312,7 @@ const App = () => {
           <span className="font-display text-2xl font-black tracking-tighter neon-text">RANSOM NEXUS</span>
         </div>
         <div className="flex gap-8 font-semibold text-[10px] uppercase tracking-[0.2em]">
-          {['home', 'nexus', 'tactical', 'puzzles', 'intel'].map((section) => (
+          {['home', 'nexus', 'tactical', 'puzzles', 'intel', 'cctv'].map((section) => (
             <button 
               key={section}
               onClick={() => setActiveSection(section)}
@@ -608,6 +621,80 @@ const App = () => {
                         </div>
                       </div>
                     </motion.div>
+                  ))}
+                </div>
+             </motion.section>
+           )}
+
+           {activeSection === 'cctv' && (
+             <motion.section 
+               key="cctv"
+               initial={{ opacity: 0, y: 20 }}
+               animate={{ opacity: 1, y: 0 }}
+               className="space-y-12"
+             >
+                <div className="flex justify-between items-end mb-12">
+                  <div>
+                    <h2 className="text-6xl font-black mb-2 uppercase flex items-center gap-4">
+                      <Camera className="w-12 h-12 text-red-500" /> Security Network
+                    </h2>
+                    <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">Live Telemetry Property Feeds</p>
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-8">
+                  {cctvs.map((cam, i) => (
+                    <div key={i} className="glass border-white/5 relative overflow-hidden group h-[400px]">
+                      {cam.status === 'online' ? (
+                        <>
+                          {/* Simulated Camera Feed */}
+                          <div 
+                            className="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity filter contrast-150 brightness-75"
+                            style={{ backgroundImage: `url(${cam.snapshot_url || 'https://images.unsplash.com/photo-1558222218-b7b54eede3f3?q=80&w=800'})` }}
+                          />
+                          <div className="absolute inset-0 warning-stripes opacity-10 pointer-events-none" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black pointer-events-none" />
+                          
+                          {/* Overlay UI */}
+                          <div className="relative z-10 p-6 h-full flex flex-col justify-between">
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <div className="text-[10px] uppercase font-black tracking-widest text-red-500 mb-1 flex items-center gap-2">
+                                  <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" /> REC
+                                </div>
+                                <h3 className="text-2xl font-black uppercase text-white tracking-tighter drop-shadow-md">{cam.property_name}</h3>
+                              </div>
+                              <div className="text-right">
+                                <div className="font-mono text-xs text-white/70">CAM_ID: {cam.id.slice(0,8)}</div>
+                                <div className="font-mono text-[9px] text-white/40">OWNER: {cam.owner}</div>
+                              </div>
+                            </div>
+
+                            <div className="glass bg-black/60 p-4 border-l-2 border-red-500 w-2/3">
+                              <h4 className="text-[10px] uppercase font-black text-white/50 mb-3 tracking-[0.2em]">Live Telemetry</h4>
+                              <div className="space-y-2 font-mono text-[10px] text-white/80">
+                                {Object.entries(cam.telemetry || {}).map(([key, val], idx) => (
+                                  <div key={idx} className="flex justify-between">
+                                    <span className="text-cyan-400">{key}:</span> 
+                                    <span>{val}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="absolute inset-0 bg-black flex items-center justify-center flex-col">
+                           <div className="absolute inset-0 bg-black opacity-20 animate-pulse" />
+                           <VideoOff className="w-16 h-16 text-red-600 mb-4 animate-bounce" />
+                           <h3 className="text-3xl font-black text-red-600 tracking-widest uppercase">Signal Lost</h3>
+                           <p className="text-[10px] uppercase font-mono tracking-[0.3em] text-red-600/50 mt-2 bg-red-900/20 px-4 py-1 border border-red-900/50">
+                             POSSIBLE USB EXPLOIT INTRUSION
+                           </p>
+                           <p className="text-xs font-bold text-white/20 mt-6 font-mono">Location: {cam.property_name}</p>
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
              </motion.section>

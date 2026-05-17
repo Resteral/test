@@ -45,3 +45,21 @@ CREATE TABLE IF NOT EXISTS public.server_status (
 ALTER PUBLICATION supabase_realtime ADD TABLE heists;
 ALTER PUBLICATION supabase_realtime ADD TABLE puzzles;
 ALTER PUBLICATION supabase_realtime ADD TABLE server_status;
+
+
+-- CCTV Feed Infrastructure
+CREATE TABLE public.cctv_feeds (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    owner VARCHAR(255) NOT NULL,
+    property_name VARCHAR(255) NOT NULL,
+    snapshot_url TEXT,
+    status VARCHAR(50) DEFAULT 'online', -- 'online', 'disabled', 'offline'
+    telemetry JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc', now())
+);
+
+ALTER TABLE public.cctv_feeds ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read access on cctv" ON public.cctv_feeds FOR SELECT USING (true);
+CREATE POLICY "Allow public insert access on cctv" ON public.cctv_feeds FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update access on cctv" ON public.cctv_feeds FOR UPDATE USING (true);
+
