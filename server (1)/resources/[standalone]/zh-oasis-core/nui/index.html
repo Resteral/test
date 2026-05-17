@@ -332,51 +332,125 @@
                 </div>
             </div>
 
-            <!-- RIGHT PANEL: Group Management -->
-            <div class="inv-panel inv-right-panel" style="pointer-events:auto;">
-                <div style="font-size:8px;color:var(--ransom-amber);letter-spacing:3px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);">CELL_MANIFEST</div>
-
-                <div style="background:rgba(255,149,0,0.08);border:1px solid rgba(255,149,0,0.2);border-radius:12px;padding:14px;margin-bottom:10px;">
-                    <div id="group-cell-name" style="font-size:14px;font-weight:900;color:white;">UNALIGNED</div>
-                    <div id="group-my-rank" style="font-size:8px;color:var(--ransom-amber);margin-top:3px;letter-spacing:2px;">OPERATIVE</div>
+            <!-- RIGHT PANEL: Segmented Manifest & Contracts -->
+            <div class="inv-panel inv-right-panel" style="pointer-events:auto; display:flex; flex-direction:column;">
+                <!-- Tab Switching Bar -->
+                <div style="display:flex; gap:6px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.07);">
+                    <button onclick="switchInvRightTab('group')" id="inv-tab-group-btn" class="inv-tab-btn active-tab"><i class="fas fa-users" style="margin-right:4px;"></i>CELL</button>
+                    <button onclick="switchInvRightTab('contracts')" id="inv-tab-contracts-btn" class="inv-tab-btn"><i class="fas fa-file-signature" style="margin-right:4px;"></i>CONTRACTS</button>
                 </div>
 
-                <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px;max-height:200px;overflow-y:auto;margin-bottom:10px;">
-                    <div style="font-size:7px;opacity:0.4;letter-spacing:2px;margin-bottom:8px;">MEMBERS ONLINE</div>
-                    <div id="group-members-list" style="display:flex;flex-direction:column;gap:6px;font-size:9px;font-family:'JetBrains Mono',monospace;">
-                        <div style="opacity:0.3;text-align:center;padding:8px;">LOADING...</div>
+                <!-- Tab 1: Group/Cell Content -->
+                <div id="inv-right-group-content" style="display:flex; flex-direction:column; flex:1; overflow-y:auto; padding-right:2px;">
+                    <div style="background:rgba(255,149,0,0.08);border:1px solid rgba(255,149,0,0.2);border-radius:12px;padding:14px;margin-bottom:10px;">
+                        <div id="group-cell-name" style="font-size:14px;font-weight:900;color:white;">UNALIGNED</div>
+                        <div id="group-my-rank" style="font-size:8px;color:var(--ransom-amber);margin-top:3px;letter-spacing:2px;">OPERATIVE</div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px;max-height:160px;overflow-y:auto;margin-bottom:10px;">
+                        <div style="font-size:7px;opacity:0.4;letter-spacing:2px;margin-bottom:8px;">MEMBERS ONLINE</div>
+                        <div id="group-members-list" style="display:flex;flex-direction:column;gap:6px;font-size:9px;font-family:'JetBrains Mono',monospace;">
+                            <div style="opacity:0.3;text-align:center;padding:8px;">LOADING...</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;margin-bottom:8px;">
+                        <input type="number" id="group-invite-id" placeholder="Player ID" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:8px;color:white;font-size:10px;outline:none;">
+                        <button onclick="groupAction('invite')" style="background:rgba(46,204,113,0.15);border:1px solid rgba(46,204,113,0.3);border-radius:7px;padding:8px 12px;color:#2ecc71;cursor:pointer;font-size:11px;font-weight:900;">+</button>
+                    </div>
+
+                    <button onclick="groupAction('leave')" style="width:100%;background:rgba(255,59,48,0.1);border:1px solid rgba(255,59,48,0.25);border-radius:8px;padding:9px;color:#ff3b30;cursor:pointer;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:8px;">LEAVE_CELL</button>
+
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" id="group-create-name" placeholder="New cell name..." style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:8px;color:white;font-size:9px;outline:none;">
+                        <button onclick="groupAction('create')" style="background:rgba(255,149,0,0.15);border:1px solid rgba(255,149,0,0.3);border-radius:7px;padding:8px 12px;color:var(--ransom-amber);cursor:pointer;font-size:11px;font-weight:900;">✓</button>
+                    </div>
+
+                    <!-- Active Effects / Buffs from consumed items -->
+                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size:8px;color:var(--ransom-amber);letter-spacing:3px;margin-bottom:10px;">ACTIVE_EFFECTS</div>
+                        <div id="active-buffs-list" style="display:flex;flex-direction:column;gap:6px;">
+                            <div style="opacity:0.3;text-align:center;font-size:9px;padding:10px;">NO ACTIVE EFFECTS</div>
+                        </div>
+                    </div>
+
+                    <!-- Stat Bonuses from equipment -->
+                    <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:3px;margin-bottom:8px;">GEAR_BONUSES</div>
+                        <div id="stat-bonuses-list" style="display:flex;flex-direction:column;gap:4px;font-size:9px;font-family:'JetBrains Mono',monospace;">
+                            <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Speed</span><span>+0%</span></div>
+                            <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Armor</span><span>+0</span></div>
+                            <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Carry</span><span>+0kg</span></div>
+                        </div>
                     </div>
                 </div>
 
-                <div style="display:flex;gap:6px;margin-bottom:8px;">
-                    <input type="number" id="group-invite-id" placeholder="Player ID" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:8px;color:white;font-size:10px;outline:none;">
-                    <button onclick="groupAction('invite')" style="background:rgba(46,204,113,0.15);border:1px solid rgba(46,204,113,0.3);border-radius:7px;padding:8px 12px;color:#2ecc71;cursor:pointer;font-size:11px;font-weight:900;">+</button>
-                </div>
+                <!-- Tab 2: Interactive Contracts Content -->
+                <div id="inv-right-contracts-content" style="display:none; flex:1; overflow-y:auto; padding-right:2px;">
+                    <!-- Active Mission Card -->
+                    <div style="font-size:7px; opacity:0.4; letter-spacing:2px; margin-bottom:8px; font-weight:900;">CURRENTLY ACTIVE MISSION</div>
+                    
+                    <!-- Card 1: Trash Scavenger -->
+                    <div class="contract-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="contract-badge active">Active Objective</span>
+                            <span style="font-size:8px; color:rgba(255,255,255,0.4); font-weight:700;">Payout: $800</span>
+                        </div>
+                        <h3 style="font-size:12px; font-weight:900; color:white; margin:6px 0 3px 0; text-transform:uppercase;">Dumpster Dive & Sift</h3>
+                        <p style="font-size:9px; color:rgba(255,255,255,0.5); line-height:1.2; margin:0;">Locate and sift through city trash barrels to scavenge essential startup survival clothes.</p>
+                        <div class="contract-progress-track">
+                            <div class="contract-progress-fill" style="width: 45%;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:7px; color:rgba(255,255,255,0.35);">
+                            <span>PROGRESS: 45%</span>
+                            <span>GPS: CITY_TRASH</span>
+                        </div>
+                        <button onclick="setInvGPS(-29.3, -976.2, 'City Dumpsters')" class="contract-waypoint-btn">
+                            <i class="fas fa-location-crosshairs"></i> TRACK DUMPSTERS GPS
+                        </button>
+                    </div>
 
-                <button onclick="groupAction('leave')" style="width:100%;background:rgba(255,59,48,0.1);border:1px solid rgba(255,59,48,0.25);border-radius:8px;padding:9px;color:#ff3b30;cursor:pointer;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:8px;">LEAVE_CELL</button>
+                    <!-- Card 2: Scrap Car Extraction -->
+                    <div class="contract-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="contract-badge pending">Assigned Contract</span>
+                            <span style="font-size:8px; color:var(--ransom-amber); font-weight:700;">1,200 RC</span>
+                        </div>
+                        <h3 style="font-size:12px; font-weight:900; color:white; margin:6px 0 3px 0; text-transform:uppercase;">Junkyard Scrapping</h3>
+                        <p style="font-size:9px; color:rgba(255,255,255,0.5); line-height:1.2; margin:0;">Utilize your industrial blowtorch to cut down and process abandoned vehicles at the junkyard.</p>
+                        <div class="contract-progress-track">
+                            <div class="contract-progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:7px; color:rgba(255,255,255,0.35);">
+                            <span>PROGRESS: 0%</span>
+                            <span>GPS: SCRAP_YARD</span>
+                        </div>
+                        <button onclick="setInvGPS(-520.1, -1620.5, 'Scrap Yard')" class="contract-waypoint-btn">
+                            <i class="fas fa-location-crosshairs"></i> TRACK JUNKYARD GPS
+                        </button>
+                    </div>
 
-                <div style="display:flex;gap:6px;">
-                    <input type="text" id="group-create-name" placeholder="New cell name..." style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:8px;color:white;font-size:9px;outline:none;">
-                    <button onclick="groupAction('create')" style="background:rgba(255,149,0,0.15);border:1px solid rgba(255,149,0,0.3);border-radius:7px;padding:8px 12px;color:var(--ransom-amber);cursor:pointer;font-size:11px;font-weight:900;">✓</button>
-                </div>
-
-                <!-- Active Effects / Buffs from consumed items -->
-                <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size:8px;color:var(--ransom-amber);letter-spacing:3px;margin-bottom:10px;">ACTIVE_EFFECTS</div>
-                    <div id="active-buffs-list" style="display:flex;flex-direction:column;gap:6px;">
-                        <div style="opacity:0.3;text-align:center;font-size:9px;padding:10px;">NO ACTIVE EFFECTS</div>
+                    <!-- Card 3: Drug Lab Synthesis -->
+                    <div class="contract-card" style="opacity:0.7;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="contract-badge pending">Syndicate Level 3</span>
+                            <span style="font-size:8px; color:var(--ransom-amber); font-weight:700;">5,000 RC</span>
+                        </div>
+                        <h3 style="font-size:12px; font-weight:900; color:white; margin:6px 0 3px 0; text-transform:uppercase;">Chemical Lab synthesis</h3>
+                        <p style="font-size:9px; color:rgba(255,255,255,0.4); line-height:1.2; margin:0;">Synthesize pseudoephedrine, red phosphorus, and lye at the drug table to produce clean meth.</p>
+                        <div class="contract-progress-track">
+                            <div class="contract-progress-fill" style="width: 0%; background:#ff3b30;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:7px; color:rgba(255,255,255,0.3);">
+                            <span>LOCKED (LVL 3 Required)</span>
+                            <span>GPS: CHEMICAL_LAB</span>
+                        </div>
+                        <button onclick="setInvGPS(1018.4, -3108.9, 'Syndicate Chem Lab')" class="contract-waypoint-btn">
+                            <i class="fas fa-location-crosshairs"></i> TRACK CHEM LAB GPS
+                        </button>
                     </div>
                 </div>
-
-                <!-- Stat Bonuses from equipment -->
-                <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:3px;margin-bottom:8px;">GEAR_BONUSES</div>
-                    <div id="stat-bonuses-list" style="display:flex;flex-direction:column;gap:4px;font-size:9px;font-family:'JetBrains Mono',monospace;">
-                        <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Speed</span><span>+0%</span></div>
-                        <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Armor</span><span>+0</span></div>
-                        <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Carry</span><span>+0kg</span></div>
-                    </div>
-                </div>
+            </div>
             </div>
             </div>
         </div>

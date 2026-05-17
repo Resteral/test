@@ -1588,3 +1588,36 @@ window.addEventListener('message', (event) => {
     if (action === 'openNPCDossier') openNPCDossier(event.data);
     if (action === 'openNPCDialogue') openNPCDialogue(event.data);
 });
+
+// Dual Tab Inventory Right Panel Switcher
+function switchInvRightTab(tab) {
+    const groupContent = document.getElementById('inv-right-group-content');
+    const contractsContent = document.getElementById('inv-right-contracts-content');
+    const groupBtn = document.getElementById('inv-tab-group-btn');
+    const contractsBtn = document.getElementById('inv-tab-contracts-btn');
+
+    if (!groupContent || !contractsContent || !groupBtn || !contractsBtn) return;
+
+    if (tab === 'group') {
+        groupContent.style.display = 'flex';
+        contractsContent.style.display = 'none';
+        groupBtn.classList.add('active-tab');
+        contractsBtn.classList.remove('active-tab');
+    } else {
+        groupContent.style.display = 'none';
+        contractsContent.style.display = 'block';
+        groupBtn.classList.remove('active-tab');
+        contractsBtn.classList.add('active-tab');
+    }
+}
+
+// GPS Waypoint Mark Post Back
+function setInvGPS(x, y, label) {
+    fetch(`https://${GetParentResourceName()}/setWaypoint`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ x: x, y: y, label: label })
+    }).catch(err => console.error("GPS post failed:", err));
+}

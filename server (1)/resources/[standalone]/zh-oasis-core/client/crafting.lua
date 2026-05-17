@@ -78,6 +78,8 @@ function OpenCategoryMenu()
             { title = 'Pneumatic Grapple Gun', description = '1x Heavy Rope, 10x Steel, 1x Motor', onSelect = function() StartAssembly('grapple_gun') end },
             { title = 'Chameleon Stealth Rig', description = '10x Obsidian, 5x Neural Crystals', onSelect = function() StartAssembly('chameleon_suit') end },
             { title = 'Midas Extraction Glove', description = '10x Gold, 5x Titanium', onSelect = function() StartAssembly('midas_glove') end },
+            { title = 'Gold Glass Cutter', description = '1x Diamond, 5x Refined Steel, 2x Scrap', onSelect = function() StartAssembly('glass_cutter') end },
+            { title = 'Heavy Duty Vault Drill', description = '1x Motor, 15x Scrap, 5x Refined Steel', onSelect = function() StartAssembly('heavy_drill') end },
         }
     })
 
@@ -110,6 +112,7 @@ function OpenCategoryMenu()
             { title = 'EMP Disruptor Grenade', description = '10x Electronics, 5x Battery', onSelect = function() StartAssembly('emp_grenade') end },
             { title = 'Wraith Recon Drone', description = '1x Controller, 20x Electronics, 1x NVG', onSelect = function() StartAssembly('advanced_drone') end },
             { title = 'Neural Grimoire', description = '10x Data Drives, 5x Radio Bugs', onSelect = function() StartAssembly('tactical_manual') end },
+            { title = 'Decryption Bypass Card', description = '10x Electronics, 1x Encrypted Laptop, 2x Radio Bugs', onSelect = function() StartAssembly('decryptor_card') end },
         }
     })
 

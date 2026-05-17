@@ -49,6 +49,11 @@ local CraftingRecipes = {
     ['heavy_rope'] = { ingredients = {{name = 'industrial_wire', count = 10}, {name = 'rubber', count = 5}}, product = 'heavy_rope', count = 1, xp = 150, category = 'Tactical' },
     ['thermal_boots'] = { ingredients = {{name = 'rubber', count = 10}, {name = 'electronic_parts', count = 5}}, product = 'thermal_boots', count = 1, xp = 300, category = 'Tactical' },
     ['tactical_hatchet'] = { ingredients = {{name = 'steel_refined', count = 15}}, product = 'tactical_hatchet', count = 1, xp = 150, category = 'Weapons' },
+
+    -- HIGH SECURITY HEIST SPECIFIC RECIPES
+    ['decryptor_card'] = { ingredients = {{name = 'electronic_parts', count = 10}, {name = 'encrypted_laptop', count = 1}, {name = 'radio_bug', count = 2}}, product = 'decryptor_card', count = 1, xp = 1500, category = 'Electronics' },
+    ['glass_cutter'] = { ingredients = {{name = 'diamond', count = 1}, {name = 'steel_refined', count = 5}, {name = 'scrap_metal', count = 2}}, product = 'glass_cutter', count = 1, xp = 1200, category = 'Tactical' },
+    ['heavy_drill'] = { ingredients = {{name = 'industrial_motor', count = 1}, {name = 'scrap_metal', count = 15}, {name = 'steel_refined', count = 5}}, product = 'heavy_drill', count = 1, xp = 2000, category = 'Tactical' },
 }
 
 RegisterServerEvent('zh-oasis:server:craftItem', function(recipeKey)

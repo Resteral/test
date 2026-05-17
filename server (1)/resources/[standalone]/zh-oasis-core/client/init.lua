@@ -83,3 +83,17 @@ function GetPlayerGroup()
 end
 
 exports('GetPlayerGroup', GetPlayerGroup)
+
+-- Register GPS Waypoint marker trigger
+RegisterNUICallback('setWaypoint', function(data, cb)
+    if data and data.x and data.y then
+        SetNewWaypoint(data.x, data.y)
+        lib.notify({
+            title = 'GPS_ROUTE_SYNC',
+            description = 'Tactical route marked for: ' .. (data.label or 'Contract Destination'),
+            type = 'success',
+            icon = 'location-crosshairs'
+        })
+    end
+    cb('ok')
+end)
