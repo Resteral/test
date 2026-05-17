@@ -310,7 +310,7 @@ const App = () => {
       <nav className="fixed top-0 w-full z-50 glass border-t-0 rounded-t-none px-8 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <Activity className="w-8 h-8 text-cyan-400" />
-          <span className="font-display text-2xl font-black tracking-tighter neon-text">CITY UNDERGROUND</span>
+          <span className="font-display text-2xl font-black tracking-tighter neon-text">RANSOM ROLEPLAY</span>
         </div>
         <div className="flex gap-8 font-semibold text-[10px] uppercase tracking-[0.2em]">
           {['home', 'nexus', 'tactical', 'puzzles', 'intel', 'cctv'].map((section) => (
@@ -706,7 +706,7 @@ const App = () => {
       {/* Footer */}
       <footer className="py-20 border-t border-white/5 text-center mt-20">
         <p className="text-white/10 text-[10px] uppercase font-black tracking-[0.5em]">
-          &copy; 2026 CITY UNDERGROUND // TACTICAL INDUSTRIAL INFRASTRUCTURE
+          &copy; 2026 RANSOM ROLEPLAY: CITY UNDERGROUND // TACTICAL INFRASTRUCTURE
         </p>
       </footer>
     </div>
