@@ -134,6 +134,24 @@ lib.callback.register('zh-pawnshop:server:buyItem', function(source, listingId)
         
         exports.txAdmin:logger(('Player %s bought pawn item %s for %d RC'):format(GetPlayerName(source), listing.item_name, listing.price))
         return true, "Item purchased successfully using physical crypto cold storage!"
+    elseif listing.currency == 'blood_money' then
+        local bloodCount = exports.ox_inventory:Search(source, 'count', 'blood_money')
+        if bloodCount < listing.price then
+            return false, "Not enough Blood Money"
+        end
+
+        local canCarry = exports.ox_inventory:CanCarryItem(source, listing.item_name, listing.amount)
+        if not canCarry then return false, "You can't carry this item" end
+
+        if exports.ox_inventory:RemoveItem(source, 'blood_money', listing.price) then
+            exports.ox_inventory:AddItem(source, listing.item_name, listing.amount, metadata)
+            MySQL.update.await('UPDATE zh_pawnshop SET status = ? WHERE id = ?', {'sold', listingId})
+            
+            exports.txAdmin:logger(('Player %s bought pawn item %s for %s Dirty Cash'):format(GetPlayerName(source), listing.item_name, listing.price))
+            return true, "Item purchased successfully using Blood Money!"
+        else
+            return false, "Transaction failed"
+        end
     else
         local money = exports.ox_inventory:Search(source, 'count', 'money')
         if money < listing.price then
@@ -179,6 +197,10 @@ lib.callback.register('zh-pawnshop:server:claimItem', function(source, listingId
         exports.ox_inventory:SetMetadata(source, card.slot, metadata)
         MySQL.query.await('DELETE FROM zh_pawnshop WHERE id = ?', {listingId})
         return true, "Successfully exfiltrated payout of " .. payout .. " RC into physical hardware cold storage!"
+    elseif listing.currency == 'blood_money' then
+        MySQL.query.await('DELETE FROM zh_pawnshop WHERE id = ?', {listingId})
+        exports.ox_inventory:AddItem(source, 'blood_money', payout)
+        return true, "Successfully claimed " .. payout .. " in Blood Money!"
     else
         MySQL.query.await('DELETE FROM zh_pawnshop WHERE id = ?', {listingId})
         exports.ox_inventory:AddItem(source, 'money', payout)

@@ -72,6 +72,8 @@ const formatCurrency = (amount) => {
 const formatItemCurrency = (amount, currency) => {
     if (currency === 'crypto') {
         return amount + ' RC';
+    } else if (currency === 'blood_money') {
+        return formatCurrency(amount) + ' (Dirty)';
     }
     return formatCurrency(amount);
 };
@@ -228,7 +230,13 @@ function updateExpectedPayout() {
         const payout = Math.floor(val * (1 - commissionRate));
         expectedPayoutElem.innerText = formatItemCurrency(payout, currency);
     } else {
-        expectedPayoutElem.innerText = currency === 'crypto' ? '0 RC' : '$0';
+        if (currency === 'crypto') {
+            expectedPayoutElem.innerText = '0 RC';
+        } else if (currency === 'blood_money') {
+            expectedPayoutElem.innerText = '$0 (Dirty)';
+        } else {
+            expectedPayoutElem.innerText = '$0';
+        }
     }
 }
 
