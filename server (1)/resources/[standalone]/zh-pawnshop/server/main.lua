@@ -16,9 +16,10 @@ MySQL.ready(function()
             PRIMARY KEY (`id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ]])
-    pcall(function()
+    local hasCol = MySQL.query.await("SHOW COLUMNS FROM `zh_pawnshop` LIKE 'currency'")
+    if not hasCol or #hasCol == 0 then
         MySQL.Async.execute("ALTER TABLE `zh_pawnshop` ADD COLUMN `currency` varchar(20) DEFAULT 'money'", {})
-    end)
+    end
 end)
 
 lib.callback.register('zh-pawnshop:server:getListings', function(source)

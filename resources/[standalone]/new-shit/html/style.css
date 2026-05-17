@@ -1,0 +1,185 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#minigame-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+
+.minigame-wrapper {
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid rgba(50, 200, 50, 0.5);
+    border-radius: 12px;
+    padding: 24px 32px;
+    min-width: 500px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 30px rgba(50, 200, 50, 0.2);
+}
+
+.minigame-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.minigame-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #50c850;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.minigame-round {
+    color: #aaa;
+    font-size: 14px;
+}
+
+.minigame-bar-container {
+    position: relative;
+    width: 100%;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 16px;
+}
+
+.zone {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zone-ok {
+    left: 30%;
+    width: 40%;
+    background: rgba(255, 200, 50, 0.15);
+    border-left: 2px solid rgba(255, 200, 50, 0.3);
+    border-right: 2px solid rgba(255, 200, 50, 0.3);
+}
+
+.zone-good {
+    left: 10%;
+    width: 80%;
+    background: rgba(50, 200, 50, 0.2);
+    border-left: 2px solid rgba(50, 200, 50, 0.4);
+    border-right: 2px solid rgba(50, 200, 50, 0.4);
+}
+
+.zone-perfect {
+    left: 25%;
+    width: 50%;
+    background: rgba(50, 255, 50, 0.3);
+    border-left: 2px solid rgba(50, 255, 50, 0.6);
+    border-right: 2px solid rgba(50, 255, 50, 0.6);
+}
+
+.center-line {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.moving-bar {
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(50, 200, 50, 0.5);
+    transition: none;
+    z-index: 10;
+}
+
+.moving-bar.hit-perfect {
+    background: #50ff50;
+    box-shadow: 0 0 20px #50ff50, 0 0 40px #50ff50;
+}
+
+.moving-bar.hit-good {
+    background: #96e650;
+    box-shadow: 0 0 20px #96e650;
+}
+
+.moving-bar.hit-ok {
+    background: #ffc850;
+    box-shadow: 0 0 20px #ffc850;
+}
+
+.moving-bar.hit-miss {
+    background: #ff5050;
+    box-shadow: 0 0 20px #ff5050;
+}
+
+.minigame-instructions {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.minigame-instructions kbd {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 13px;
+    color: #fff;
+}
+
+.minigame-instructions .green {
+    color: #50c850;
+    font-weight: bold;
+}
+
+.minigame-score {
+    text-align: center;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Flash effect on hit */
+@keyframes flash-perfect {
+    0% { background: rgba(50, 255, 50, 0.4); }
+    100% { background: transparent; }
+}
+
+@keyframes flash-miss {
+    0% { background: rgba(255, 50, 50, 0.4); }
+    100% { background: transparent; }
+}
+
+.flash-perfect {
+    animation: flash-perfect 0.3s ease-out;
+}
+
+.flash-miss {
+    animation: flash-miss 0.3s ease-out;
+}

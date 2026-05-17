@@ -1,0 +1,369 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    cursor: default;
+}
+
+.hidden { display: none !important; }
+
+/* ============================================ */
+/* MAIN CONTAINER                               */
+/* ============================================ */
+#inventory-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+}
+
+/* ============================================ */
+/* INVENTORY PANEL                              */
+/* ============================================ */
+.inventory-panel {
+    background: linear-gradient(145deg, rgba(18, 18, 22, 0.95), rgba(28, 28, 35, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    width: 680px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Header */
+.inv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0 4px;
+}
+
+.inv-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #e0e0e0;
+}
+
+.inv-weight {
+    font-size: 14px;
+    color: #888;
+}
+
+#current-weight { color: #ddd; font-weight: 600; }
+.weight-sep { color: #555; margin: 0 2px; }
+.weight-unit { color: #666; font-size: 12px; }
+
+/* Weight bar */
+.weight-bar-container {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.weight-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    border-radius: 2px;
+    transition: width 0.3s ease, background 0.3s ease;
+    width: 0%;
+}
+
+.weight-bar-fill.warning { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.weight-bar-fill.danger { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+/* ============================================ */
+/* GRID                                         */
+/* ============================================ */
+.inv-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+}
+
+/* ============================================ */
+/* SLOTS                                        */
+/* ============================================ */
+.inv-slot {
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.inv-slot:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.inv-slot.hotbar {
+    border-color: rgba(74, 222, 128, 0.15);
+}
+
+.inv-slot.hotbar:hover {
+    border-color: rgba(74, 222, 128, 0.35);
+}
+
+.inv-slot.has-item {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.inv-slot.dragging {
+    opacity: 0.3;
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+}
+
+.inv-slot.drag-over {
+    border-color: rgba(74, 222, 128, 0.5);
+    background: rgba(74, 222, 128, 0.08);
+    transform: scale(1.02);
+}
+
+/* Slot number */
+.slot-number {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.15);
+    font-weight: 600;
+}
+
+.hotbar .slot-number {
+    color: rgba(74, 222, 128, 0.3);
+}
+
+/* Item label */
+.slot-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.7);
+    text-align: center;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 4px;
+}
+
+/* Item icon placeholder */
+.slot-icon {
+    font-size: 28px;
+    opacity: 0.8;
+}
+
+/* Count badge */
+.slot-count {
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+/* Weight per slot */
+.slot-weight {
+    position: absolute;
+    bottom: 4px;
+    left: 6px;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.2);
+}
+
+/* Category colors */
+.inv-slot.cat-weapon { border-left: 2px solid rgba(239, 68, 68, 0.4); }
+.inv-slot.cat-food { border-left: 2px solid rgba(251, 191, 36, 0.4); }
+.inv-slot.cat-medical { border-left: 2px solid rgba(74, 222, 128, 0.4); }
+.inv-slot.cat-drugs { border-left: 2px solid rgba(168, 85, 247, 0.4); }
+.inv-slot.cat-tool { border-left: 2px solid rgba(59, 130, 246, 0.4); }
+.inv-slot.cat-valuable { border-left: 2px solid rgba(234, 179, 8, 0.4); }
+.inv-slot.cat-money { border-left: 2px solid rgba(34, 197, 94, 0.4); }
+
+/* ============================================ */
+/* TOOLTIP                                      */
+/* ============================================ */
+.tooltip {
+    position: fixed;
+    background: rgba(10, 10, 15, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 14px 18px;
+    min-width: 200px;
+    max-width: 280px;
+    pointer-events: none;
+    z-index: 2000;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.tooltip-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+}
+
+.tooltip-desc {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.tooltip-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+.tooltip-weight { color: #888; }
+.tooltip-category {
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 10px;
+}
+
+/* ============================================ */
+/* CONTEXT MENU                                 */
+/* ============================================ */
+.context-menu {
+    position: fixed;
+    background: rgba(15, 15, 20, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 6px 0;
+    min-width: 160px;
+    z-index: 3000;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.ctx-item {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.1s ease;
+}
+
+.ctx-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.ctx-close {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    color: #888;
+}
+
+.ctx-item.disabled {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* ============================================ */
+/* SPLIT DIALOG                                 */
+/* ============================================ */
+.split-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4000;
+}
+
+.split-content {
+    background: rgba(18, 18, 22, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 24px 30px;
+    width: 300px;
+    text-align: center;
+}
+
+.split-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ddd;
+    margin-bottom: 16px;
+}
+
+#split-slider {
+    width: 100%;
+    margin-bottom: 12px;
+    accent-color: #4ade80;
+}
+
+.split-amount {
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 16px;
+}
+
+#split-value {
+    color: #4ade80;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.split-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.split-buttons button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-confirm {
+    background: rgba(74, 222, 128, 0.2);
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.3) !important;
+}
+.btn-confirm:hover { background: rgba(74, 222, 128, 0.3); }
+
+.btn-cancel {
+    background: rgba(255, 255, 255, 0.05);
+    color: #999;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+.btn-cancel:hover { background: rgba(255, 255, 255, 0.1); }
