@@ -4,6 +4,7 @@
     "serverName": "100k To Roleplay"
   },
   "server": {
-    "dataPath": "C:/Users/Sean/Desktop/server/server (1)/"
+    "dataPath": "C:/Users/Sean/Desktop/server/server (1)",
+    "cfgPath": "C:/Users/Sean/Desktop/server/server (1)/server.cfg"
   }
 }
