@@ -30,7 +30,7 @@ const cityCategories = [
       { name: "Network Exploits", items: ["Hacker OS", "Electronic Locks", "Card Hacking", "Market Intel"] },
       { name: "Tactical Hub", items: ["Oasis Tactical Core", "Squads", "Underground App", "Messenger"] },
       { name: "Drone Logistics", items: ["Drone Delivery", "Supply Drops", "Remote Surveillance"] },
-      { name: "Infrastructure", items: ["Web Bridge", "Debug Suite", "Leaderboard Sync"] }
+      { name: "Infrastructure", items: ["Web Bridge", "Debug Suite", "Leaderboard Sync", "CCTV Network"] }
     ]
   },
   {
@@ -39,9 +39,9 @@ const cityCategories = [
     color: "text-amber-400",
     features: [
       { name: "Resource Gathering", items: ["Mining", "Forestry", "Agriculture", "Livestock Harvesting"] },
-      { name: "Manufacturing", items: ["Weapon Manuf", "Crafting NUI", "Tailor Elite"] },
+      { name: "Manufacturing", items: ["Weapon Manuf", "Crafting Bench", "Tailor Elite"] },
       { name: "Service Industry", items: ["Cooking Elite", "Job Cleaner", "Waste Management"] },
-      { name: "Economics", items: ["Banking Elite", "Auction House", "Bitcoin Mining", "Home Income"] }
+      { name: "Economics", items: ["Banking Elite", "Money Laundry", "Bitcoin Miner", "Warehouse Shells"] }
     ]
   },
   {
@@ -97,6 +97,32 @@ const protocolData = [
       { name: "Customer Payment", text: "The customer will receive an ox_lib dialog asking them to Confirm or Reject the charge." }
     ],
     items: ["Business Whitelist", "Customer Server ID"]
+  },
+  {
+    title: "Advanced O.B.D Mechanics",
+    desc: "A fully custom, dynamic vehicle degradation and repair system replacing standard mechanic loops.",
+    icon: <Hammer className="w-6 h-6 text-cyan-400" />,
+    color: "border-cyan-400/30",
+    headerColor: "text-cyan-400",
+    steps: [
+      { name: "Vehicle Degradation", text: "As you drive, your vehicle's Motor Oil, Transmission, Brakes, and Radiator dynamically degrade based on RPM and Speed." },
+      { name: "O.B.D Diagnostics", text: "Mechanics can use the O.B.D Tablet item to project a Sci-Fi wireframe over the vehicle and inspect precise part health." },
+      { name: "Interactive Repairs", text: "Mechanics must target specific broken nodes (like the Transmission) and initiate repairs using physical items like Transmission Parts or Motor Oil." }
+    ],
+    items: ["O.B.D Tablet", "Motor Oil", "Transmission Parts", "Brake Pads"]
+  },
+  {
+    title: "The Vault (Consignment)",
+    desc: "An automated, high-stakes Pawn Shop network for the criminal underworld.",
+    icon: <Database className="w-6 h-6 text-purple-400" />,
+    color: "border-purple-400/30",
+    headerColor: "text-purple-400",
+    steps: [
+      { name: "List Illicit Goods", text: "Access the broker NPC and list high-value items on the global market." },
+      { name: "Automated Commission", text: "The Vault automatically takes a 15% commission fee on all successful sales." },
+      { name: "Claim Profits", text: "Once an operative buys your item, return to The Vault to securely claim your laundered cash." }
+    ],
+    items: ["High-Value Loot", "Consignment Fee"]
   }
 ];
 
@@ -146,7 +172,14 @@ const dossierDetails = {
   "Waste Management": { req: "Garbage Truck", desc: "Drive the collection routes. Occasionally find discarded valuables in the trash." },
   "Banking Elite": { req: "Bank Account", desc: "Manage your finances, transfer funds, and secure your wealth from robberies." },
   "Auction House": { req: "None", desc: "Bid on rare vehicles, seized properties, and exclusive items in a live player market." },
-  "Bitcoin Mining": { req: "GPU Rack, Cooling", desc: "Set up a server farm to passively generate cryptocurrency. Requires high power." },
+  "Bitcoin Miner": { req: "Bitcoin Miner Prop", desc: "Passively generate BTC when placed in a warehouse. Vulnerable to USB exploits from rival operatives." },
+  "Money Laundry": { req: "Laundry Machine Prop", desc: "Instantly wash marked bills into clean cash for a 15% fee. High heat generation." },
+  "Drug Table": { req: "Drug Lab Prop", desc: "Process bulk raw ingredients into packaged narcotics. Must be deployed inside a warehouse." },
+  "Crafting Bench": { req: "Crafting Prop", desc: "Access the Armory Workbench UI to craft weapon blueprints and attach suppressors, optics, and extended mags." },
+  "Warehouse Shells": { req: "Purchase Fee", desc: "Buy dynamic warehouse spaces to store heavy props. Set access to individual or full Cell Group." },
+  "CCTV Network": { req: "Security Camera", desc: "Monitor your warehouse remotely via the Nexus Portal. Can be sabotaged using Tier 1-3 Hacking USBs." },
+  "Pawn Shop": { req: "Items", desc: "Access The Vault to consign items. Other players can buy them, and you claim the cash minus a 15% fee." },
+  "Mechanic Tablet": { req: "Mechanic Job", desc: "Use the O.B.D Tablet to visually diagnose failing transmissions, burnt oil, and bad brakes." },
   "Home Income": { req: "Property", desc: "Rent out your owned properties to generate passive daily income." },
   "Alchemy Synthesis": { req: "Alchemical Table", desc: "Combine mystic herbs and rare elements to create powerful, reality-bending elixirs." },
   "Shadow Rites": { req: "Grimoire", desc: "Perform ancient rituals at specific moon phases to unlock hidden server events." },
@@ -238,8 +271,8 @@ const App = () => {
   }, []);
 
   return (
-    <div className="min-h-screen">
-      <div className="grid-bg" />
+    <div className="min-h-screen" style={{ backgroundImage: `linear-gradient(to bottom, rgba(10,10,12,0.8), rgba(10,10,12,0.95)), url('/assets/images/city_underground_billboard.png')`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }}>
+      <div className="grid-bg opacity-30" />
       <div className="glow-orb" style={{ top: '-10%', right: '-10%', background: 'radial-gradient(circle, rgba(255,0,60,0.15) 0%, transparent 70%)' }} />
       <div className="glow-orb" style={{ bottom: '-10%', left: '-10%', background: 'radial-gradient(circle, rgba(0,242,255,0.1) 0%, transparent 70%)' }} />
 
@@ -313,7 +346,7 @@ const App = () => {
           <span className="font-display text-2xl font-black tracking-tighter neon-text">RANSOM ROLEPLAY</span>
         </div>
         <div className="flex gap-8 font-semibold text-[10px] uppercase tracking-[0.2em]">
-          {['home', 'nexus', 'tactical', 'puzzles', 'intel', 'cctv'].map((section) => (
+          {['home', 'nexus', 'tactical', 'puzzles', 'intel', 'cctv', 'feedback'].map((section) => (
             <button 
               key={section}
               onClick={() => setActiveSection(section)}
@@ -343,32 +376,55 @@ const App = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.02 }}
-              className="text-center py-20"
+              className="text-center py-10"
             >
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
+                className="flex flex-col items-center"
               >
                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full mb-8 text-[10px] font-black tracking-widest text-white/40 uppercase">
-                   <Shield className="w-3 h-3 text-cyan-400" />
+                   <Shield className="w-3 h-3 text-red-500" />
                    Operational Tactical Infrastructure
                 </div>
-                <h1 className={`text-9xl mb-6 font-black tracking-tighter ${glitch ? 'skew-x-12 blur-[2px]' : ''} transition-all`}>
-                  CITY <span className="neon-text">UNDERGROUND</span>
+                
+                <img src="/assets/images/ransom_main.jpg" alt="Ransom Main" className="max-w-2xl w-full rounded-2xl border-2 border-red-500/30 shadow-[0_0_50px_rgba(255,0,60,0.2)] mb-10 object-cover" style={{ height: '300px' }} />
+
+                <h1 className={`text-8xl md:text-9xl mb-6 font-black tracking-tighter ${glitch ? 'skew-x-12 blur-[2px]' : ''} transition-all`}>
+                  CITY <span className="text-red-500 drop-shadow-[0_0_15px_rgba(255,0,60,0.8)]">UNDERGROUND</span>
                 </h1>
-                <p className="text-xl text-white/40 max-w-2xl mx-auto mb-16 leading-relaxed">
+                <p className="text-xl text-white/40 max-w-2xl mx-auto mb-12 leading-relaxed font-semibold">
                   The ultimate tactical industrial environment. A hyper-connected 
                   ecosystem where every player choice is synchronized across the multiverse.
                 </p>
-                <div className="flex justify-center gap-8">
-                  <button className="btn-primary text-sm tracking-widest px-14 py-5" onClick={() => setActiveSection('nexus')}>
+                
+                <div className="flex justify-center gap-6 mb-16">
+                  <button className="btn-primary text-sm tracking-widest px-14 py-5 bg-red-600 hover:bg-red-500 text-white" onClick={() => setActiveSection('nexus')}>
                     EXPLORE EVERYTHING
                   </button>
                   <button className="glass px-14 py-5 font-bold text-sm tracking-widest border-white/10 hover:bg-white/5 transition-all" onClick={() => setActiveSection('tactical')}>
                     LIVE HUB
                   </button>
                 </div>
+                
+                <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto w-full">
+                  <div className="glass overflow-hidden rounded-xl group cursor-pointer border-white/5 hover:border-red-500/50 transition-all">
+                    <img src="/assets/images/ransom_gang.png" alt="Ransom Gang" className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="p-4 bg-black/60">
+                      <h3 className="text-xl font-black uppercase text-red-400">Join the Syndicate</h3>
+                      <p className="text-xs text-white/50">Establish your presence in the Underground.</p>
+                    </div>
+                  </div>
+                  <div className="glass overflow-hidden rounded-xl group cursor-pointer border-white/5 hover:border-red-500/50 transition-all">
+                    <img src="/assets/images/join_ransom.png" alt="Join Ransom" className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="p-4 bg-black/60">
+                      <h3 className="text-xl font-black uppercase text-red-400">Connect via FiveM</h3>
+                      <p className="text-xs text-white/50">discord.gg/ransomrp</p>
+                    </div>
+                  </div>
+                </div>
+
               </motion.div>
             </motion.section>
           )}
@@ -442,9 +498,12 @@ const App = () => {
                       <h2 className="text-3xl font-black mb-2 uppercase">Tactical Operations</h2>
                       <p className="text-white/40 text-[10px] uppercase tracking-[0.3em]">Live Heist Coordination</p>
                     </div>
-                    <div className="flex gap-2">
-                       <span className="w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
-                       <span className="text-[10px] font-black text-cyan-400">NETWORK_STREAMING</span>
+                    <div className="flex gap-4 items-center">
+                       <img src="/assets/images/ransom_map.png" alt="Map" className="h-12 w-auto rounded border border-white/10 opacity-70" />
+                       <div className="flex gap-2 items-center">
+                         <span className="w-2 h-2 bg-red-500 rounded-full animate-ping" />
+                         <span className="text-[10px] font-black text-red-500">NETWORK_STREAMING</span>
+                       </div>
                     </div>
                   </div>
 
@@ -714,3 +773,5 @@ const App = () => {
 };
 
 export default App;
+
+

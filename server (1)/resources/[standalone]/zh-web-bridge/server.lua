@@ -65,6 +65,35 @@ Citizen.CreateThread(function()
     end
 end)
 
+-- Disable CCTV Feed
+RegisterNetEvent('zh-web-bridge:disableCCTV', function(propertyId)
+    local payload = {
+        status = "disabled",
+        telemetry = { ["SYSTEM"] = "OFFLINE", ["ERROR"] = "CONNECTION LOST" }
+    }
+    
+    -- In production, propertyId would match the cctv_feeds id or property_name
+    SupabaseRequest("PATCH", "cctv_feeds?id=eq." .. propertyId, payload, function(code, res)
+        if code == 204 or code == 200 then
+            print("[zh-web-bridge] CCTV Signal Lost: " .. propertyId)
+        end
+    end)
+end)
+
+-- Issue Gang Warrant & Bounty
+RegisterNetEvent('zh-web-bridge:issueWarrant', function(gangName, reason, location, bountyAmount)
+    -- This assumes an 'underground_warrants' table or similar exists
+    local payload = {
+        target = gangName,
+        reason = reason,
+        location = location,
+        bounty = bountyAmount or 0,
+        status = "active"
+    }
+    -- SupabaseRequest("POST", "underground_warrants", payload)
+    print("[zh-web-bridge] GLOBAL WARRANT ISSUED: " .. gangName .. " for " .. reason .. " | BOUNTY: $" .. (bountyAmount or 0))
+end)
+
 -- Test Command
 RegisterCommand("testbridge", function(source, args, rawCommand)
     if source == 0 or IsPlayerAceAllowed(source, "command") then
