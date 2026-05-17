@@ -28,7 +28,7 @@ const cityCategories = [
     icon: <Cpu className="w-5 h-5" />,
     color: "text-cyan-400",
       { name: "Network Exploits", items: ["Hacker OS", "Electronic Locks", "Card Hacking", "Market Intel"] },
-      { name: "Tactical Hub", items: ["Oasis Tactical Core", "Squads", "Threat Monitor", "Messenger"] },
+      { name: "Tactical Hub", items: ["Oasis Tactical Core", "Squads", "Underground App", "Messenger"] },
       { name: "Drone Logistics", items: ["Drone Delivery", "Supply Drops", "Remote Surveillance"] },
       { name: "Infrastructure", items: ["Web Bridge", "Debug Suite", "Leaderboard Sync"] }
     ]
@@ -114,8 +114,8 @@ const dossierDetails = {
   "Drug Selling": { req: "Packaged Narcotics", desc: "Distribute your product to corner NPCs. Be ready to run if they alert the authorities." },
   "Smuggling Ops": { req: "Boat/Plane", desc: "Transport bulk shipments of illegal goods across the state border to foreign buyers." },
   "Turf Elite": { req: "Gang Whitelist", desc: "Capture territory zones to increase your gang's passive income and influence." },
-  "Business Warfare": { req: "Property Deed", desc: "Purchase and own commercial businesses. Rival gangs can raise your business Threat Level through vandalism." },
-  "Spraypaint Tagging": { req: "Spraypaint Can", desc: "If a business has a Threat Level > 1, rivals can spraypaint ANY custom image on the front of the business as a sign of disrespect." },
+  "Business Warfare": { req: "Property Deed", desc: "Purchase commercial businesses. Rival gangs can raise your Threat Level, but doing so instantly flags the aggressors with a wanted warrant in the Underground App." },
+  "Spraypaint Tagging": { req: "Spraypaint Can", desc: "If a business has a Threat Level > 1, rivals can spraypaint ANY custom image on the front as disrespect. This guarantees a high-level gang warrant." },
   "Front-Door Dealing": { req: "Packaged Drugs", desc: "Selling drugs directly in front of a rival's tagged business grants massive bonus reputation." },
   "House Break-ins": { req: "Encrypted USB", desc: "Locate player-owned houses. If the electronic locks are vulnerable, plug in a USB to initiate the hacking sequence and break in." },
   "CCTV Sabotage": { req: "Encrypted USB", desc: "Use an exploit drive on a camera's power box to instantly cut the feed to the owner's web portal." },
@@ -126,7 +126,7 @@ const dossierDetails = {
   "Market Intel": { req: "VPN Access", desc: "View live fluctuations in the illegal goods market to sell your product at peak prices." },
   "Oasis Tactical Core": { req: "Tactical Device", desc: "Access the main UI interface for all squads, missions, and biological telemetry." },
   "Squads": { req: "None", desc: "Create a tactical squad, invite members, and share live map pings and health statuses." },
-  "Threat Monitor": { req: "None", desc: "Watch the active police alert level and adapt your criminal operations accordingly." },
+  "Underground App": { req: "Tactical Phone", desc: "A dark-web police scanner on your phone. Tracks all active gang warrants, hit contracts, and groups that have threatened local businesses." },
   "Messenger": { req: "Encrypted Phone", desc: "Send secure, untraceable text messages to other operatives in the city." },
   "Drone Delivery": { req: "Drone Remote", desc: "Call in an autonomous drone to deliver emergency supplies or illegal drops to your location." },
   "Supply Drops": { req: "Flare Gun", desc: "Signal a high-altitude cargo drop containing heavy weapons. Expect heavy resistance." },
