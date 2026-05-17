@@ -27,6 +27,68 @@ exports.ox_target:addGlobalPed({
     }
 })
 
+local isDoingTask = false
+local currentTaskBlip = nil
+local currentTaskZone = nil
+
+local dropOffLocations = {
+    vec3(168.0, -977.0, 29.0),    -- Legion Square area
+    vec3(-1022.0, -433.0, 36.0),  -- Vespucci area
+    vec3(1099.0, -788.0, 58.0),   -- Mirror Park area
+    vec3(131.0, -1314.0, 29.0)    -- Davis area
+}
+
+function AssignStreetTask()
+    if isDoingTask then
+        lib.notify({ title = 'Local', description = '"Didn\'t I already give you something to do? Get it done."', type = 'inform' })
+        return
+    end
+
+    local dropCoords = dropOffLocations[math.random(1, #dropOffLocations)]
+    isDoingTask = true
+    
+    lib.notify({ title = 'New Job: Dead Drop', description = '"Take this package. Stash it at the marked location. Don\'t get caught."', type = 'success', duration = 8000 })
+    
+    currentTaskBlip = AddBlipForCoord(dropCoords.x, dropCoords.y, dropCoords.z)
+    SetBlipSprite(currentTaskBlip, 514)
+    SetBlipColour(currentTaskBlip, 1)
+    SetBlipRoute(currentTaskBlip, true)
+    
+    currentTaskZone = 'drug_dropoff_' .. math.random(1000, 9999)
+    exports.ox_target:addBoxZone({
+        name = currentTaskZone,
+        coords = dropCoords,
+        size = vec3(2, 2, 2),
+        rotation = 0,
+        debug = false,
+        options = {
+            {
+                name = 'stash_package',
+                icon = 'fas fa-box',
+                label = 'Stash Package',
+                onSelect = function()
+                    if lib.progressBar({
+                        duration = 3000,
+                        label = 'Stashing package...',
+                        useWhileDead = false,
+                        canCancel = true,
+                        disable = { move = true, combat = true },
+                        anim = { dict = 'anim@heists@narcotics@trash', clip = 'drop_front' }
+                    }) then
+                        RemoveBlip(currentTaskBlip)
+                        exports.ox_target:removeZone(currentTaskZone)
+                        isDoingTask = false
+                        
+                        TriggerServerEvent('zh-drugs:server:completeTask')
+                    else
+                        lib.notify({title = 'Cancelled', description = 'You stopped stashing the package.', type = 'error'})
+                    end
+                end
+            }
+        }
+    })
+end
+
 function OpenPedDialog(entity)
     local pedFav = GetPedFavoriteDrug(entity)
     
@@ -72,7 +134,7 @@ function OpenPedDialog(entity)
         icon = 'fas fa-clipboard-question',
         onSelect = function()
             lib.hideTextUI()
-            lib.notify({ title = 'Local', description = '"I ain\'t got nothing for you right now, check back later."', type = 'inform' })
+            AssignStreetTask()
         end
     }
     

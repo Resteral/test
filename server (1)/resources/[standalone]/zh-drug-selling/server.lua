@@ -31,3 +31,24 @@ RegisterNetEvent('zh-drugs:server:sellToNPC', function(drugId, isFavorite)
         end
     end
 end)
+
+RegisterNetEvent('zh-drugs:server:completeTask', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    -- Pay for completing a dead drop
+    local payout = math.random(500, 1500)
+    player.Functions.AddMoney('cash', payout, "Dead Drop Completion")
+    
+    -- Give an item reward occasionally
+    if math.random() > 0.5 then
+        exports.ox_inventory:AddItem(src, 'weed_bud', math.random(1, 3))
+        exports.qbx_core:Notify(src, "You received cash and some product for your work.", "success")
+    else
+        exports.qbx_core:Notify(src, "You received cash for your work.", "success")
+    end
+    
+    -- Extra rep
+    TriggerEvent('zh-oasis:server:addXP', src, 300, 'Street Job Completion')
+end)
