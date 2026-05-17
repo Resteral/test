@@ -2886,4 +2886,159 @@ return {
         description = 'Ransom X cleverly wrapped and rubber-banded inside a roll of dirty blood money. Ready for high-profile street sales.',
         client = { image = 'concealed_ransom.png' }
     },
+
+    ['latex_gloves'] = {
+        label = 'Latex Gloves',
+        weight = 100,
+        stack = true,
+        description = 'Disposable latex gloves. No fingerprints at crime scenes.',
+        client = { image = 'latex_gloves.png' }
+    },
+    ['sales_gloves'] = {
+        label = 'Hustler Gloves',
+        weight = 200,
+        stack = false,
+        description = 'Smooth leather gloves. Dealers trust you more — +15% sell prices.',
+        client = { image = 'sales_gloves.png' }
+    },
+    ['hacking_gloves'] = {
+        label = 'Hacking Gloves',
+        weight = 300,
+        stack = false,
+        description = 'Conductive fingertip gloves with micro-sensors. Hacking minigames are easier — wider timing window.',
+        client = { image = 'hacking_gloves.png' }
+    },
+    ['graverobbing_gloves'] = {
+        label = 'Graverobber Gloves',
+        weight = 300,
+        stack = false,
+        description = 'Reinforced leather gloves with bone dust residue. +30% chance for rare loot from graves.',
+        client = { image = 'graverobbing_gloves.png' }
+    },
+    ['black_market_gloves'] = {
+        label = 'Black Market Gloves',
+        weight = 300,
+        stack = false,
+        description = 'Military-grade tactical gloves. +25% sales, no fingerprints, faster processing.',
+        client = { image = 'black_market_gloves.png' }
+    },
+    ['ghost_gloves'] = {
+        label = 'Ghost Gloves',
+        weight = 200,
+        stack = false,
+        description = 'Ultra-rare stealth gloves. No police alerts, +20% grave loot.',
+        client = { image = 'ghost_gloves.png' }
+    },
+    ['usb_hack_tool'] = {
+        label = 'USB Hack Tool',
+        weight = 100,
+        stack = true,
+        description = 'Plug into ATMs and computers to crack them. Single use.',
+        client = { image = 'usb_hack_tool.png' }
+    },
+    ['digital_scale'] = {
+        label = 'Digital Scale',
+        weight = 300,
+        stack = false,
+        description = 'Precision digital scale. +20% yield when processing drugs.',
+        client = { image = 'digital_scale.png' }
+    },
+    ['burner_phone'] = {
+        label = 'Burner Phone',
+        weight = 200,
+        stack = true,
+        description = 'Disposable phone. Call in anonymous drug deals.',
+        client = { image = 'burner_phone.png' }
+    },
+    ['gps_tracker'] = {
+        label = 'GPS Tracker',
+        weight = 100,
+        stack = true,
+        description = 'Plant on a vehicle or person to track their location for 30 minutes.',
+        client = { image = 'gps_tracker.png' }
+    },
+    ['thermal_scanner'] = {
+        label = 'Thermal Scanner',
+        weight = 500,
+        stack = false,
+        description = 'Reveals hidden stashes, buried items, and warm bodies through walls.',
+        client = { image = 'thermal_scanner.png' }
+    },
+    ['night_vision'] = {
+        label = 'Night Vision Goggles',
+        weight = 800,
+        stack = false,
+        description = 'Military-grade NVGs. See in the dark during night raids and grave robbing.',
+        client = { image = 'night_vision.png' }
+    },
+    ['emp_device'] = {
+        label = 'EMP Device',
+        weight = 2000,
+        stack = false,
+        description = 'Electromagnetic pulse. Disables electronics and vehicles in a 50m radius. Single use.',
+        client = { image = 'emp_device.png' }
+    },
+    ['advanced_lockpick'] = {
+        label = 'Advanced Lockpick',
+        weight = 300,
+        stack = true,
+        description = 'Titanium pick set. Wider timing window, works on medium-security locks.',
+        client = { image = 'advanced_lockpick.png' }
+    },
+    ['electronic_lockpick'] = {
+        label = 'Electronic Lockpick',
+        weight = 500,
+        stack = false,
+        description = 'Auto-picking device. Opens any lock in seconds. Rechargeable.',
+        client = { image = 'electronic_lockpick.png' }
+    },
+    ['duffel_bag'] = {
+        label = 'Duffel Bag',
+        weight = 1000,
+        stack = false,
+        description = 'Canvas duffel bag. +10 inventory slots when equipped.',
+        client = { image = 'duffel_bag.png' }
+    },
+    ['military_backpack'] = {
+        label = 'Military Backpack',
+        weight = 2000,
+        stack = false,
+        description = 'Tactical MOLLE pack. +20 slots and +30kg weight capacity.',
+        client = { image = 'military_backpack.png' }
+    },
+    ['ancient_ring'] = {
+        label = 'Ancient Ring',
+        weight = 50,
+        stack = true,
+        description = 'A tarnished ring from a forgotten era. Valuable to the right buyer.',
+        client = { image = 'ancient_ring.png' }
+    },
+    ['cursed_amulet'] = {
+        label = 'Cursed Amulet',
+        weight = 100,
+        stack = true,
+        description = 'A dark amulet radiating cold energy. Very rare, extremely valuable.',
+        client = { image = 'cursed_amulet.png' }
+    },
+    ['bone_fragment'] = {
+        label = 'Bone Fragment',
+        weight = 200,
+        stack = true,
+        description = 'A piece of old bone. Someone out there collects these...',
+        client = { image = 'bone_fragment.png' }
+    },
+    ['burial_jewelry'] = {
+        label = 'Burial Jewelry',
+        weight = 100,
+        stack = true,
+        description = 'Gold and silver jewelry buried with the dead. Worth a lot.',
+        client = { image = 'burial_jewelry.png' }
+    },
+    ['grave_dirt'] = {
+        label = 'Grave Dirt',
+        weight = 300,
+        stack = true,
+        description = 'Dirt from a disturbed grave. Used in occult rituals... or fertilizer.',
+        client = { image = 'grave_dirt.png' }
+    },
 }
