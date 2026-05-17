@@ -50,6 +50,7 @@ const ITEM_ICONS = {
     // Crafting materials
     scrap_metal: '⚙️', electronics: '🔌', fabric: '🧵',
     kevlar_plate: '🪖', leather: '🟤', adhesive: '🧪',
+    usb: '💾', adapter: '🔗',
 };
 
 // ============================================

@@ -768,6 +768,24 @@ INV.Items = {
         description = 'Industrial glue. Holds crafted items together.',
         image = 'adhesive',
     },
+    ['usb'] = {
+        label = 'USB Drive',
+        weight = 0.05,
+        maxStack = 20,
+        category = 'material',
+        usable = false,
+        description = 'A small flash drive. Used to craft hack tools or store stolen data.',
+        image = 'usb',
+    },
+    ['adapter'] = {
+        label = 'Adapter',
+        weight = 0.2,
+        maxStack = 20,
+        category = 'material',
+        usable = false,
+        description = 'An electronic adapter. Needed for wiring up gadgets and devices.',
+        image = 'adapter',
+    },
 
     -- ==========================================
     -- VALUABLES
