@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Pawn Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" style="display: none;">
+        <div class="glass-container">
+            <div class="sidebar">
+                <div class="logo">
+                    <i class="fa-solid fa-gem"></i>
+                    <h1>THE VAULT</h1>
+                    <span>CONSIGNMENT</span>
+                </div>
+                <nav>
+                    <button class="nav-btn active" data-tab="browse"><i class="fa-solid fa-store"></i> Browse</button>
+                    <button class="nav-btn" data-tab="my-items"><i class="fa-solid fa-user-tag"></i> My Listings</button>
+                    <button class="nav-btn" data-tab="sell"><i class="fa-solid fa-box-open"></i> Sell Item</button>
+                </nav>
+                <div class="commission-info">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <p>The Vault takes a <span id="commission-rate">15%</span> commission on all successful sales.</p>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="topbar">
+                    <h2 id="page-title">Browse Market</h2>
+                    <button id="close-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Browse View -->
+                <div id="view-browse" class="view active">
+                    <div class="grid" id="browse-grid">
+                        <!-- Items injected here via JS -->
+                    </div>
+                </div>
+
+                <!-- My Items View -->
+                <div id="view-my-items" class="view">
+                    <div class="grid" id="my-items-grid">
+                        <!-- Items injected here via JS -->
+                    </div>
+                </div>
+
+                <!-- Sell View -->
+                <div id="view-sell" class="view">
+                    <div class="grid" id="inventory-grid">
+                        <!-- Inventory injected here via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sell Modal -->
+        <div class="modal-overlay" id="sell-modal">
+            <div class="modal glass-card">
+                <h3>List Item</h3>
+                <div class="item-info">
+                    <span id="modal-item-name">Item Name</span>
+                    <span class="badge" id="modal-item-max">Max: 10</span>
+                </div>
+                <div class="input-group">
+                    <label>Amount to Sell</label>
+                    <input type="number" id="sell-amount" min="1" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Price (Total)</label>
+                    <input type="number" id="sell-price" min="1" placeholder="Enter value...">
+                </div>
+                <div class="input-group">
+                    <label>Currency Protocol</label>
+                    <select id="sell-currency" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; font-family: inherit;">
+                        <option value="money">USD Cash ($)</option>
+                        <option value="crypto">Ransom Credits (RC)</option>
+                    </select>
+                </div>
+                <div class="payout-calc">
+                    Estimated Payout: <span id="expected-payout" class="gold-text">$0</span>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="cancel-sell">Cancel</button>
+                    <button class="btn btn-primary" id="confirm-sell">List Item</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

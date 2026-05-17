@@ -24,6 +24,7 @@ return {
         }
     },
     ['usb_adapter'] = { label = 'Forensic USB Adapter', weight = 150, stack = true, description = 'High-speed physical interface for mobile forensic exfiltration.' },
+    ['crypto_wallet_card'] = { label = 'Hardware Crypto Wallet', weight = 100, stack = false, description = 'A rugged secure cold storage card. Shows active cryptocurrency balance in metadata.', client = { image = 'crypto_wallet_card.png' } },
     ['security_usb'] = { label = 'Encrypted Security USB', weight = 50, stack = true, description = 'A blank forensic drive. Requires hacking protocols to be flashed.' },
     ['data_pack'] = { label = 'Exfiltrated Data Pack', weight = 100, stack = true, description = 'Encrypted mobile data. Highly valuable to the Syndicate.' },
     ['syndicate_wallet'] = { label = 'Syndicate Wallet', weight = 500, stack = false, description = 'A encrypted leather wallet for holding physical tender and credit cards.' },

@@ -331,3 +331,58 @@ RegisterNUICallback('editSquadProfile', function(data, cb)
     end
     cb('ok')
 end)
+
+-- Hardware Crypto USB Exfiltration Bridge
+RegisterNetEvent('zh-phone:client:useUsbAdapter', function()
+    local count = exports.ox_inventory:Search('count', 'crypto_wallet_card')
+    if count <= 0 then
+        lib.notify({
+            title = 'HARDWARE ERROR',
+            description = 'Cold storage card not detected. Insert card to establish bridge.',
+            type = 'error'
+        })
+        return
+    end
+
+    if lib.progressBar({
+        duration = 3000,
+        label = 'Establishing secure physical hardware bridge...',
+        useWhileDead = false,
+        canCancel = true,
+        disable = { move = true, car = true },
+        anim = { dict = 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', clip = 'machinic_loop_mechandplayer' }
+    }) then
+        local input = lib.inputDialog('NEXUS // CRYPTO BRIDGE PROTOCOL', {
+            {
+                type = 'select',
+                label = 'Bridge Operation Mode',
+                options = {
+                    { value = 'push', label = 'PUSH: Digital (Phone) -> Physical (Card)' },
+                    { value = 'pull', label = 'PULL: Physical (Card) -> Digital (Phone)' }
+                },
+                required = true
+            },
+            {
+                type = 'number',
+                label = 'Transfer Amount (RC)',
+                placeholder = 'Enter credits to route...',
+                required = true,
+                min = 1
+            }
+        })
+
+        if input then
+            local protocol = input[1]
+            local amount = tonumber(input[2])
+            if amount and amount > 0 then
+                lib.callback('zh-phone:server:transferHardwareCrypto', false, function(success, message)
+                    if success then
+                        lib.notify({ title = 'BRIDGE SUCCESS', description = message, type = 'success' })
+                    else
+                        lib.notify({ title = 'BRIDGE FAILED', description = message, type = 'error' })
+                    end
+                end, protocol, amount)
+            end
+        end
+    end
+end)
