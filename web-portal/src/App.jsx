@@ -20,16 +20,14 @@ const cityCategories = [
     features: [
       { name: "The Ghost (Black Market)", items: ["Dynamic Tracking", "Encrypted Comms", "Laundered Currency", "Rare Acquisitions"] },
       { name: "Heist Ecosystem", items: ["Vangelico Heist", "Armored Robbery", "Easy Robbery", "Jewelry System"] },
-      { name: "Drug Operations", items: ["Drug Lab Pro", "Weed Rolling", "Drug Selling", "Smuggling Ops"] },
-      { name: "Territory Control", items: ["Turf Elite", "Turf Pro", "Syndicate Turf", "Empire Ops"] }
-    ]
+      { name: "Territory Control", items: ["Turf Elite", "Business Warfare", "Spraypaint Tagging", "Front-Door Dealing"] },
+      { name: "Intrusion & Theft", items: ["House Break-ins", "USB Exploits", "CCTV Sabotage", "Safe Cracking"] }
   },
   {
     title: "Technical Operations",
     icon: <Cpu className="w-5 h-5" />,
     color: "text-cyan-400",
-    features: [
-      { name: "Network Exploits", items: ["Hacker OS", "USB Exploits", "Card Hacking", "Market Intel"] },
+      { name: "Network Exploits", items: ["Hacker OS", "Electronic Locks", "Card Hacking", "Market Intel"] },
       { name: "Tactical Hub", items: ["Oasis Tactical Core", "Squads", "Threat Monitor", "Messenger"] },
       { name: "Drone Logistics", items: ["Drone Delivery", "Supply Drops", "Remote Surveillance"] },
       { name: "Infrastructure", items: ["Web Bridge", "Debug Suite", "Leaderboard Sync"] }
@@ -116,11 +114,14 @@ const dossierDetails = {
   "Drug Selling": { req: "Packaged Narcotics", desc: "Distribute your product to corner NPCs. Be ready to run if they alert the authorities." },
   "Smuggling Ops": { req: "Boat/Plane", desc: "Transport bulk shipments of illegal goods across the state border to foreign buyers." },
   "Turf Elite": { req: "Gang Whitelist", desc: "Capture territory zones to increase your gang's passive income and influence." },
-  "Turf Pro": { req: "Gang Rep", desc: "Defend your captured zones from rival syndicate attacks in coordinated shootouts." },
-  "Syndicate Turf": { req: "Alliance", desc: "Form temporary truces with other factions to control major city sectors." },
-  "Empire Ops": { req: "Max Rep", desc: "Manage your criminal empire's entire logistics pipeline from a centralized boss menu." },
+  "Business Warfare": { req: "Property Deed", desc: "Purchase and own commercial businesses. Rival gangs can raise your business Threat Level through vandalism." },
+  "Spraypaint Tagging": { req: "Spraypaint Can", desc: "If a business has a Threat Level > 1, rivals can spraypaint ANY custom image on the front of the business as a sign of disrespect." },
+  "Front-Door Dealing": { req: "Packaged Drugs", desc: "Selling drugs directly in front of a rival's tagged business grants massive bonus reputation." },
+  "House Break-ins": { req: "Encrypted USB", desc: "Locate player-owned houses. If the electronic locks are vulnerable, plug in a USB to initiate the hacking sequence and break in." },
+  "CCTV Sabotage": { req: "Encrypted USB", desc: "Use an exploit drive on a camera's power box to instantly cut the feed to the owner's web portal." },
+  "Safe Cracking": { req: "Stethoscope", desc: "Once inside a rival's house, manually crack their physical safe to steal their stored weapons and cash." },
   "Hacker OS": { req: "Hacking Laptop", desc: "Connect to secure networks to disable security cameras or unlock electronic doors." },
-  "USB Exploits": { req: "Encrypted USB", desc: "Plug into ATMs to initiate a skimming minigame. High risk of police dispatch." },
+  "Electronic Locks": { req: "Keycard", desc: "Install high-tier electronic deadbolts on your properties to prevent USB exploits." },
   "Card Hacking": { req: "Skimmer", desc: "Clone credit cards from unsuspecting targets to drain their bank accounts." },
   "Market Intel": { req: "VPN Access", desc: "View live fluctuations in the illegal goods market to sell your product at peak prices." },
   "Oasis Tactical Core": { req: "Tactical Device", desc: "Access the main UI interface for all squads, missions, and biological telemetry." },
@@ -157,7 +158,7 @@ const dossierDetails = {
   "Beauty Elite": { req: "None", desc: "Access high-end salons for custom hairstyles, tattoos, and character customization." },
   "Pokemon Cards": { req: "Booster Pack", desc: "Open packs to collect rare holographic cards. Trade them with other players." },
   "Luxury Watches": { req: "Rolex", desc: "Equip expensive watches that visibly display on your character model." },
-  "Custom Chains": { req: "Gold, Diamonds", desc: "Commission a jeweler to create a personalized, iced-out chain for your gang." },
+  "Custom Chains": { req: "Gold, Diamonds", desc: "Commission a jeweler to craft an iced-out chain. Mining and embedding raw diamonds into the chain dynamically increases its price tag and visual flex." },
   "Mystic Quests": { req: "None", desc: "Follow cryptic clues left by the admins to uncover the deepest lore of Ransom." },
   "Multiversal Puzzles": { req: "High IQ", desc: "Solve complex environmental puzzles that span across different dimensions." },
   "Black Sites": { req: "Keycard", desc: "Infiltrate heavily guarded, unmapped military facilities to steal classified tech." }
