@@ -1,0 +1,128 @@
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Metamorphic', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+#grimoire-container {
+    width: 1000px;
+    height: 700px;
+    perspective: 1000px;
+}
+
+.book {
+    width: 100%;
+    height: 100%;
+    background: #4a2c1e;
+    border-radius: 10px;
+    box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+    display: flex;
+    padding: 20px;
+    border: 5px solid #2a1a12;
+    position: relative;
+}
+
+.page {
+    flex: 1;
+    background: #e6d5b8;
+    margin: 0 5px;
+    padding: 40px;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.page.left {
+    border-radius: 10px 0 0 10px;
+}
+
+.page.right {
+    border-radius: 0 10px 10px 0;
+}
+
+.handwritten {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4em;
+    color: #3e2723;
+    line-height: 1.4;
+}
+
+h1, h2 {
+    color: #4e342e;
+    text-align: center;
+    border-bottom: 2px solid #a1887f;
+    padding-bottom: 10px;
+}
+
+#ability-list {
+    margin-top: 20px;
+}
+
+.ability-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    background: rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ability-item:hover {
+    background: rgba(0,0,0,0.1);
+    transform: scale(1.02);
+}
+
+.ability-item.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #cfd8dc;
+}
+
+.level-badge {
+    background: #5d4037;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.8em;
+}
+
+.footer {
+    position: absolute;
+    bottom: 40px;
+    right: 40px;
+}
+
+button {
+    background: #5d4037;
+    color: #e6d5b8;
+    border: none;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 1.1em;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4e342e;
+}
+
+.ripped-edge {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    background: linear-gradient(to right, transparent, rgba(0,0,0,0.1));
+}
+
+.hidden {
+    display: none !important;
+}

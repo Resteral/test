@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OASIS Operative Initiation</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="creator-container">
+        <div class="glass-panel">
+            <header>
+                <div class="logo">OASIS</div>
+                <div class="title">NEURAL_INITIALIZATION</div>
+            </header>
+
+            <main>
+                <section class="bio-data">
+                    <div class="input-group">
+                        <label>OPERATIVE_ALIAS</label>
+                        <input type="text" id="firstname" placeholder="First Name">
+                        <input type="text" id="lastname" placeholder="Last Name">
+                    </div>
+                    <div class="input-group">
+                        <label>TEMPORAL_ORIGIN (DOB)</label>
+                        <input type="date" id="birthdate">
+                    </div>
+                    <div class="input-group">
+                        <label>NEURAL_SPECIALTY</label>
+                        <select id="specialty">
+                            <option value="infiltrator">Infiltrator (Hacking Bonus)</option>
+                            <option value="enforcer">Enforcer (Strength Bonus)</option>
+                            <option value="scavenger">Scavenger (Yield Bonus)</option>
+                            <option value="mystic">Mystic (Witchcraft Bonus)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <div class="status-box">
+                    <div class="status-line">LINK_STATUS: <span class="scanning">SCANNING...</span></div>
+                    <div class="status-line">LOCATION: <span class="location">ALTA_STREET_SECTOR</span></div>
+                </div>
+            </main>
+
+            <footer>
+                <button id="create-char">ESTABLISH_BIOMETRIC_LINK</button>
+            </footer>
+        </div>
+        
+        <div class="scanning-lines"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

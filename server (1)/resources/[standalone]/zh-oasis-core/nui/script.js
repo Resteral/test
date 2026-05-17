@@ -28,6 +28,18 @@ function toggleInventory(state, payload) {
         document.getElementById('rc-balance').innerText = (payload.rc || 0) + " RC";
         document.getElementById('inv-player-name').innerText = payload.name || "OPERATIVE_UNKNOWN";
         document.getElementById('inv-group-name').innerText = payload.group || "UNALIGNED_CELL";
+        
+        // Render Job and Gang
+        const jobEl = document.getElementById('inv-player-job');
+        const gangEl = document.getElementById('inv-player-gang');
+        if (jobEl) {
+            const jobStr = payload.job ? (payload.job + (payload.jobGrade ? ` (${payload.jobGrade})` : '')) : 'UNEMPLOYED';
+            jobEl.innerText = jobStr.toUpperCase();
+        }
+        if (gangEl) {
+            const gangStr = payload.gang ? (payload.gang + (payload.gangGrade ? ` (${payload.gangGrade})` : '')) : 'NO_GANG';
+            gangEl.innerText = gangStr.toUpperCase();
+        }
 
         // Update health/armor bars in inventory sidebar
         if (payload.health !== undefined) {
@@ -411,10 +423,47 @@ function openApp(id) {
     
     if (id === 'messages') {
         appBody.innerHTML = `
-            <div class="messages-screen">
-                <label style="font-size:9px; color:var(--ransom-amber); margin-bottom:15px; display:block;">PEOPLE_ONLINE</label>
-                <div id="online-contacts-list" class="contact-list">
-                    <div style="text-align:center; padding:20px; opacity:0.3;">LOADING...</div>
+            <div class="messages-screen" style="display:flex; flex-direction:column; gap:16px; height:100%; overflow-y:auto; padding-bottom:20px;">
+                <div>
+                    <label style="font-size:9px; color:var(--ransom-amber); margin-bottom:8px; display:block; letter-spacing:2px;">PEOPLE_ONLINE</label>
+                    <div id="online-contacts-list" class="contact-list" style="display:flex; flex-direction:column; gap:6px;">
+                        <div style="text-align:center; padding:10px; opacity:0.3; font-size:10px;">LOADING...</div>
+                    </div>
+                </div>
+                <div style="margin-top:4px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06);">
+                    <label style="font-size:9px; color:var(--ransom-amber); margin-bottom:10px; display:block; letter-spacing:2px;">RECENT_CONTACTS</label>
+                    <div class="recent-contacts-list" style="display:flex; flex-direction:column; gap:8px;">
+                        <div class="glass-panel" style="padding:10px 14px; border-radius:10px; border-left:3px solid var(--ransom-amber); display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <div style="width:28px; height:28px; border-radius:50%; background:rgba(255,149,0,0.1); border:1px solid var(--ransom-amber); display:flex; align-items:center; justify-content:center;"><i class="fas fa-user-secret" style="color:var(--ransom-amber); font-size:11px;"></i></div>
+                            <div style="flex:1;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-size:11px; font-weight:900; color:white;">THE FIXER</span>
+                                    <span style="font-size:7px; color:rgba(255,255,255,0.3);">2m ago</span>
+                                </div>
+                                <div style="font-size:9px; color:rgba(255,255,255,0.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">"EMP package is active and ready."</div>
+                            </div>
+                        </div>
+                        <div class="glass-panel" style="padding:10px 14px; border-radius:10px; border-left:3px solid #007aff; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <div style="width:28px; height:28px; border-radius:50%; background:rgba(0,122,255,0.1); border:1px solid #007aff; display:flex; align-items:center; justify-content:center;"><i class="fas fa-network-wired" style="color:#007aff; font-size:11px;"></i></div>
+                            <div style="flex:1;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-size:11px; font-weight:900; color:white;">THE BROKER</span>
+                                    <span style="font-size:7px; color:rgba(255,255,255,0.3);">1h ago</span>
+                                </div>
+                                <div style="font-size:9px; color:rgba(255,255,255,0.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">"New blueprints successfully decrypted."</div>
+                            </div>
+                        </div>
+                        <div class="glass-panel" style="padding:10px 14px; border-radius:10px; border-left:3px solid #ff3b30; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <div style="width:28px; height:28px; border-radius:50%; background:rgba(255,59,48,0.1); border:1px solid #ff3b30; display:flex; align-items:center; justify-content:center;"><i class="fas fa-skull" style="color:#ff3b30; font-size:11px;"></i></div>
+                            <div style="flex:1;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-size:11px; font-weight:900; color:white;">CELL INFORMANT</span>
+                                    <span style="font-size:7px; color:rgba(255,255,255,0.3);">4h ago</span>
+                                </div>
+                                <div style="font-size:9px; color:rgba(255,255,255,0.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">"Cops are scanning sector 4. Off-grid now."</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         `;
@@ -425,11 +474,12 @@ function openApp(id) {
                 if (!list) return;
                 list.innerHTML = '';
                 if (!data.contacts || data.contacts.length === 0) {
-                    list.innerHTML = '<div style="text-align:center; padding:20px; opacity:0.3;">NO_OTHER_OPERATIVES_DETECTED</div>';
+                    list.innerHTML = '<div style="text-align:center; padding:10px; opacity:0.3; font-size:10px;">NO_OTHER_OPERATIVES_DETECTED</div>';
                 } else {
                     data.contacts.forEach(c => {
                         const div = document.createElement('div');
                         div.className = 'nav-item active';
+                        div.style.margin = '0';
                         div.innerHTML = `<i class="fas fa-circle" style="color:#2ecc71; font-size:6px; margin-right:10px;"></i> ${c.name} [ID: ${c.id}]`;
                         list.appendChild(div);
                     });
@@ -609,7 +659,11 @@ function renderInventoryGrid(items) {
         const item = filteredItems[i];
         const slot = document.createElement('div');
         slot.className = 'inventory-slot';
+        slot.onclick = () => {
+            fetch(`https://${GetParentResourceName()}/openOxInventory`, { method: 'POST', body: '{}' });
+        };
         if (item) {
+            slot.classList.add('filled');
             slot.innerHTML = `
                 <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img">
                 <div class="item-count">${item.count}</div>
@@ -671,11 +725,34 @@ function openWallet(data) {
         document.getElementById('wallet-card-name').innerText = data.name ? data.name.toUpperCase() : 'UNKNOWN';
         document.getElementById('wallet-cid').innerText = data.cid || '-------';
     }
+    fetch(`https://${GetParentResourceName()}/getBalance`, { method: 'POST', body: '{}' })
+        .then(res => res.json()).then(bal => {
+            const elCash = document.getElementById('wallet-cash');
+            const elRc = document.getElementById('wallet-rc');
+            if (elCash) elCash.innerText = "$" + (bal.cash || 0).toLocaleString();
+            if (elRc) elRc.innerText = (bal.rc || 0) + " RC";
+        });
 }
 
 function closeWallet() {
     document.getElementById('wallet-manifest').style.display = 'none';
     fetch(`https://${GetParentResourceName()}/closeUI`, { method: 'POST', body: JSON.stringify({ ui: 'wallet' }) });
+}
+
+function handleWalletCash(action) {
+    const amountInp = document.getElementById('wallet-cash-amount');
+    if (!amountInp) return;
+    const amount = parseInt(amountInp.value);
+    if (isNaN(amount) || amount <= 0) return;
+    
+    const callback = action === 'deposit' ? 'depositCashWallet' : 'withdrawCashWallet';
+    fetch(`https://${GetParentResourceName()}/${callback}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amount })
+    });
+    
+    amountInp.value = '';
 }
 
 function toggleCardSecurity(isHidden) {
@@ -734,6 +811,19 @@ window.addEventListener('message', (event) => {
     if (action === 'showZoneAlert')  showZoneAlert(data);
     if (action === 'hideZoneAlert')  hideZoneAlert();
     if (action === 'openHospital')   openHospitalScreen(data);
+    if (action === 'updateWalletBalance') {
+        const elCash = document.getElementById('wallet-cash');
+        const elRc = document.getElementById('wallet-rc');
+        if (elCash) elCash.innerText = "$" + (data.cash || 0).toLocaleString();
+        if (elRc) elRc.innerText = (data.rc || 0) + " RC";
+        
+        const phoneCash = document.getElementById('phone-cash-balance');
+        const phoneRc = document.getElementById('phone-rc-balance');
+        const invRc = document.getElementById('rc-balance');
+        if (phoneCash) phoneCash.innerText = "$" + (data.cash || 0).toLocaleString();
+        if (phoneRc) phoneRc.innerText = (data.rc || 0) + " RC";
+        if (invRc) invRc.innerText = (data.rc || 0) + " RC";
+    }
     if (action === 'closeUI') {
         toggleInventory(false);
         togglePhone(false);

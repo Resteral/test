@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OASIS Apparel Manifest</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="clothing-container" class="hidden">
+        <div class="sidebar">
+            <header>
+                <div class="logo">OASIS</div>
+                <div class="title">APPAREL_PREVIEW_SYS</div>
+            </header>
+            
+            <nav id="category-list">
+                <button class="cat-btn active" data-cat="helmets">Headgear</button>
+                <button class="cat-btn" data-cat="vests">Vests</button>
+                <button class="cat-btn" data-cat="gloves">Tactical Gloves</button>
+                <button class="cat-btn" data-cat="boots">Footwear</button>
+            </nav>
+
+            <div id="item-grid">
+                <!-- Dynamic Items -->
+            </div>
+
+            <div id="valuation-box">
+                <label>TOTAL_MANIFEST_VALUE</label>
+                <div id="total-price">0 RC</div>
+            </div>
+
+            <footer>
+                <button id="buy-item">Acquire Item</button>
+                <button id="close-shop">Retract Interface</button>
+            </footer>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

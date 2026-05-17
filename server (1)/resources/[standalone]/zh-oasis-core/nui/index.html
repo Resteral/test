@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OASIS // UNIFIED_CORE</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;500;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="ui-wrapper">
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!-- HOSPITAL BED SPAWN / LOADING SCREEN           -->
+        <!-- ══════════════════════════════════════════════ -->
+        <div id="hospital-screen">
+            <!-- Ambient scanlines overlay -->
+            <div class="hospital-scanlines"></div>
+
+            <!-- Top Bar -->
+            <div class="hosp-topbar">
+                <div class="hosp-logo">
+                    <i class="fas fa-cross"></i>
+                    <span>RANSOM CITY MEDICAL CENTER</span>
+                </div>
+                <div class="hosp-topbar-right">
+                    <div class="hosp-badge">UNIT_04 // ICU_BAY</div>
+                    <div id="hosp-clock" class="hosp-clock">--:--</div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="hosp-body">
+
+                <!-- LEFT: ECG + Vitals -->
+                <div class="hosp-left">
+                    <!-- ECG Monitor -->
+                    <div class="hosp-card ecg-card">
+                        <div class="hosp-card-label">CARDIAC_MONITOR</div>
+                        <div class="ecg-wrapper">
+                            <svg id="ecg-svg" viewBox="0 0 400 80" preserveAspectRatio="none">
+                                <polyline id="ecg-line" points="" fill="none" stroke="#00f5c4" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="ecg-bpm"><span id="ecg-bpm-val">--</span> <span class="ecg-unit">BPM</span></div>
+                    </div>
+
+                    <!-- Vital Stats Grid -->
+                    <div class="hosp-vitals">
+                        <div class="vital-card">
+                            <i class="fas fa-heart-pulse" style="color:#ff3b30;"></i>
+                            <div class="vital-label">BLOOD_PRESS</div>
+                            <div class="vital-val" id="vital-bp">120/80</div>
+                        </div>
+                        <div class="vital-card">
+                            <i class="fas fa-lungs" style="color:#00f5c4;"></i>
+                            <div class="vital-label">OXYGEN</div>
+                            <div class="vital-val" id="vital-o2">98%</div>
+                        </div>
+                        <div class="vital-card">
+                            <i class="fas fa-temperature-half" style="color:#ff9500;"></i>
+                            <div class="vital-label">TEMP</div>
+                            <div class="vital-val" id="vital-temp">98.6°F</div>
+                        </div>
+                        <div class="vital-card">
+                            <i class="fas fa-shield" style="color:#007aff;"></i>
+                            <div class="vital-label">TRAUMA_LVL</div>
+                            <div class="vital-val" id="vital-trauma">STABLE</div>
+                        </div>
+                    </div>
+
+                    <!-- Operative Info -->
+                    <div class="hosp-card operative-card">
+                        <div class="hosp-card-label">PATIENT_MANIFEST</div>
+                        <div class="op-name" id="hosp-op-name">OPERATIVE_UNKNOWN</div>
+                        <div class="op-meta">
+                            <span id="hosp-op-cid">CID: -------</span>
+                            <span id="hosp-op-group">CELL: UNALIGNED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CENTER: Body Diagram -->
+                <div class="hosp-center">
+                    <div class="body-diagram">
+                        <!-- Head -->
+                        <div class="body-part" id="bp-head">
+                            <div class="body-zone head-zone">
+                                <i class="fas fa-circle-dot"></i>
+                            </div>
+                            <div class="injury-tag" id="tag-head-status">HEAD <span>OK</span></div>
+                        </div>
+                        <!-- Torso -->
+                        <div class="body-part" id="bp-torso">
+                            <div class="body-zone torso-zone">
+                                <i class="fas fa-circle-dot"></i>
+                            </div>
+                            <div class="injury-tag" id="tag-torso-status">TORSO <span>OK</span></div>
+                        </div>
+                        <!-- Arms -->
+                        <div class="body-part" id="bp-arms">
+                            <div class="body-zone arms-zone">
+                                <i class="fas fa-circle-dot"></i>
+                            </div>
+                            <div class="injury-tag" id="tag-arms-status">ARMS <span>OK</span></div>
+                        </div>
+                        <!-- Legs -->
+                        <div class="body-part" id="bp-legs">
+                            <div class="body-zone legs-zone">
+                                <i class="fas fa-circle-dot"></i>
+                            </div>
+                            <div class="injury-tag" id="tag-legs-status">LEGS <span>OK</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Recovery Progress -->
+                    <div class="recovery-bar-wrap">
+                        <div class="recovery-label">
+                            <i class="fas fa-dna"></i>
+                            NEURAL_RECOVERY
+                        </div>
+                        <div class="recovery-track">
+                            <div class="recovery-fill" id="recovery-fill"></div>
+                        </div>
+                        <div class="recovery-pct" id="recovery-pct">0%</div>
+                    </div>
+
+                    <!-- Wake Up Button -->
+                    <button id="wakeup-btn" class="wakeup-btn" onclick="wakeUp()" disabled>
+                        <i class="fas fa-power-off"></i>
+                        WAKE UP
+                    </button>
+                </div>
+
+                <!-- RIGHT: Injury Log -->
+                <div class="hosp-right">
+                    <div class="hosp-card injury-log-card">
+                        <div class="hosp-card-label">INJURY_MANIFEST</div>
+                        <div id="injury-log-list" class="injury-list">
+                            <div class="injury-entry">
+                                <i class="fas fa-circle" style="color:#2ecc71;"></i>
+                                <span>No critical injuries detected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hosp-card treatment-card">
+                        <div class="hosp-card-label">TREATMENT_PROTOCOL</div>
+                        <div class="treatment-list">
+                            <div class="treatment-step active">
+                                <div class="tstep-dot"></div>
+                                <div class="tstep-text">IV_FLUIDS — Active</div>
+                            </div>
+                            <div class="treatment-step" id="tstep-2">
+                                <div class="tstep-dot"></div>
+                                <div class="tstep-text">NEURAL_STABILIZATION</div>
+                            </div>
+                            <div class="treatment-step" id="tstep-3">
+                                <div class="tstep-dot"></div>
+                                <div class="tstep-text">TRAUMA_REPAIR</div>
+                            </div>
+                            <div class="treatment-step" id="tstep-4">
+                                <div class="tstep-dot"></div>
+                                <div class="tstep-text">CLEARANCE_ISSUED</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /hosp-body -->
+        </div><!-- /hospital-screen -->
+
+
+        <!-- RANSOM_INVENTORY — RPG Character View -->
+        <div id="ransom-inventory" class="ui-layer" style="background:transparent; pointer-events:none;">
+
+            <!-- LEFT PANEL: Item Bag -->
+            <div class="inv-panel inv-left-panel" style="pointer-events:auto;">
+                <!-- Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.07);">
+                    <div>
+                        <div id="inv-group-name" style="font-size:8px; font-weight:900; color:var(--ransom-amber); letter-spacing:2px;">UNALIGNED_CELL</div>
+                        <div id="inv-player-name" style="font-size:16px; font-weight:900; color:white; text-transform:uppercase; margin-bottom:2px;">OPERATIVE</div>
+                        <div style="display:flex; gap:8px; font-size:8px; color:rgba(255,255,255,0.35); font-family:'JetBrains Mono',monospace; letter-spacing:0.5px;">
+                            <span>JOB: <span id="inv-player-job" style="color:white; font-weight:900;">UNEMPLOYED</span></span>
+                            <span>GANG: <span id="inv-player-gang" style="color:white; font-weight:900;">NO_GANG</span></span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <div onclick="openPhoneFromInv()" style="width:34px;height:34px;background:rgba(255,149,0,0.1);border:1px solid rgba(255,149,0,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ransom-amber);"><i class="fas fa-mobile-screen-button"></i></div>
+                        <div onclick="fetch('https://'+GetParentResourceName()+'/openOxInventory',{method:'POST',body:'{}'})" style="width:34px;height:34px;background:rgba(0,122,255,0.1);border:1px solid rgba(0,122,255,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#007aff;" title="Move Items"><i class="fas fa-arrow-right-arrow-left"></i></div>
+                    </div>
+                </div>
+
+                <!-- Weight -->
+                <div style="margin-bottom:12px;">
+                    <div style="display:flex;justify-content:space-between;font-size:8px;color:rgba(255,255,255,0.4);margin-bottom:4px;letter-spacing:1px;">
+                        <span>CAPACITY</span><span><span id="weight-current">0.0</span> / <span id="weight-max">15.0</span> kg</span>
+                    </div>
+                    <div class="weight-bar"><div id="weight-fill"></div></div>
+                </div>
+
+                <!-- Item grid — bigger slots -->
+                <div id="inventory-grid" class="grid-4x4"></div>
+
+                <!-- Bottom Action Row: Crypto, Combine, Wallet, Backpack -->
+                <div style="display:flex; gap:8px; margin-top:12px; align-items:stretch;">
+                    <!-- RC Crypto Box -->
+                    <div style="flex:1; background:rgba(255,0,60,0.08); border:1px solid rgba(255,0,60,0.2); border-radius:10px; padding:10px 14px; display:flex; flex-direction:column; justify-content:center;">
+                        <div style="font-size:7px; color:rgba(255,0,60,0.6); letter-spacing:2px;">CRYPTO</div>
+                        <div id="rc-balance" style="font-size:16px; font-weight:900; color:#ff003c;">0 RC</div>
+                    </div>
+                    
+                    <!-- Right Actions Column -->
+                    <div style="display:flex; flex-direction:column; gap:8px; width:80px;">
+                        <button id="inv-combine-btn" class="phone-btn" style="flex:1; font-size:8px; padding:0; border-radius:8px; background:rgba(192,192,192,0.1); color:#c0c0c0;" onclick="combineHardware()">COMBINE</button>
+                        <div style="display:flex; gap:8px; flex:1;">
+                            <button onclick="fetch('https://'+GetParentResourceName()+'/openWalletFromInv',{method:'POST',body:'{}'})" style="flex:1; background:rgba(255,0,60,0.15); border:1px solid rgba(255,0,60,0.3); border-radius:8px; color:#ff003c; cursor:pointer;" title="Wallet">
+                                <i class="fas fa-wallet"></i>
+                            </button>
+                            <button onclick="fetch('https://'+GetParentResourceName()+'/openBagFromInv',{method:'POST',body:'{}'})" style="flex:1; background:rgba(192,192,192,0.15); border:1px solid rgba(192,192,192,0.3); border-radius:8px; color:#c0c0c0; cursor:pointer;" title="Backpack">
+                                <i class="fas fa-backpack"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER: Character + Equipment Slots -->
+            <div class="inv-center-panel" style="pointer-events:auto;">
+                <!-- Equipment slots arranged around body -->
+
+                <!-- Top row: head slot -->
+                <div style="display:flex; justify-content:center; gap:60px; margin-bottom:8px;">
+                    <div class="equip-slot" id="slot-hat" data-slot="hat" title="Hat / Helmet">
+                        <i class="fas fa-hard-hat" style="color:rgba(255,255,255,0.3);"></i>
+                        <div class="equip-label">HAT</div>
+                    </div>
+                    <div class="equip-slot" id="slot-mask" data-slot="mask" title="Mask / Face">
+                        <i class="fas fa-mask" style="color:rgba(255,255,255,0.3);"></i>
+                        <div class="equip-label">MASK</div>
+                    </div>
+                </div>
+
+                <!-- Mid row: weapon | body | bag -->
+                <div style="display:flex; align-items:center; justify-content:center; gap:14px;">
+
+                    <!-- Left column: weapon + glasses -->
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="equip-slot" id="slot-glasses" data-slot="glasses" title="Glasses">
+                            <i class="fas fa-glasses" style="color:rgba(255,255,255,0.3);"></i>
+                            <div class="equip-label">EYES</div>
+                        </div>
+                        <div class="equip-slot" id="slot-weapon" data-slot="weapon" title="Weapon">
+                            <i class="fas fa-gun" style="color:rgba(255,255,255,0.3);"></i>
+                            <div class="equip-label">WEAPON</div>
+                        </div>
+                    </div>
+
+                    <!-- Character silhouette (center, see-through) -->
+                    <div class="char-silhouette">
+                        <div class="char-body">
+                            <!-- Head -->
+                            <div class="char-head"></div>
+                            <!-- Torso -->
+                            <div class="char-torso">
+                                <!-- Arms -->
+                                <div class="char-arm char-arm-l"></div>
+                                <div class="char-arm char-arm-r"></div>
+                            </div>
+                            <!-- Legs -->
+                            <div class="char-legs">
+                                <div class="char-leg"></div>
+                                <div class="char-leg"></div>
+                            </div>
+                        </div>
+                        <!-- Biometric vitals overlaid on character -->
+                        <div style="position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);display:flex;gap:16px;">
+                            <div style="display:flex;align-items:center;gap:5px;">
+                                <i class="fas fa-heart" style="color:#ff3b30;font-size:10px;"></i>
+                                <div style="width:50px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;">
+                                    <div id="inv-health-bar" style="height:100%;background:#ff3b30;width:100%;border-radius:2px;"></div>
+                                </div>
+                                <span id="inv-health" style="font-size:9px;font-weight:900;">100</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:5px;">
+                                <i class="fas fa-shield" style="color:#007aff;font-size:10px;"></i>
+                                <div style="width:50px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;">
+                                    <div id="inv-armor-bar" style="height:100%;background:#007aff;width:0%;border-radius:2px;"></div>
+                                </div>
+                                <span id="inv-armor" style="font-size:9px;font-weight:900;">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right column: vest + earpiece -->
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="equip-slot" id="slot-earpiece" data-slot="earpiece" title="Earpiece">
+                            <i class="fas fa-headphones" style="color:rgba(255,255,255,0.3);"></i>
+                            <div class="equip-label">EAR</div>
+                        </div>
+                        <div class="equip-slot" id="slot-vest" data-slot="vest" title="Vest / Armor">
+                            <i class="fas fa-vest" style="color:rgba(255,255,255,0.3);"></i>
+                            <div class="equip-label">VEST</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom row: gloves | bag | boots -->
+                <div style="display:flex;justify-content:center;gap:12px;margin-top:10px;">
+                    <div class="equip-slot" id="slot-gloves" data-slot="gloves" title="Gloves">
+                        <i class="fas fa-mitten" style="color:rgba(255,255,255,0.3);"></i>
+                        <div class="equip-label">GLOVES</div>
+                    </div>
+                    <div class="equip-slot" id="slot-bag" data-slot="bag" title="Backpack">
+                        <i class="fas fa-backpack" style="color:rgba(255,255,255,0.3);"></i>
+                        <div class="equip-label">BAG</div>
+                    </div>
+                    <div class="equip-slot" id="slot-boots" data-slot="boots" title="Boots">
+                        <i class="fas fa-boot" style="color:rgba(255,255,255,0.3);"></i>
+                        <div class="equip-label">BOOTS</div>
+                    </div>
+                </div>
+
+                <!-- Limb status below character -->
+                <div style="display:flex;gap:12px;margin-top:50px;justify-content:center;">
+                    <div class="limb-chip">HEAD <span id="hp-head" style="color:#2ecc71;">OK</span></div>
+                    <div class="limb-chip">TORSO <span id="hp-body" style="color:#2ecc71;">OK</span></div>
+                    <div class="limb-chip">ARMS <span id="hp-arms" style="color:#2ecc71;">OK</span></div>
+                    <div class="limb-chip">LEGS <span id="hp-legs" style="color:#2ecc71;">OK</span></div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Group Management -->
+            <div class="inv-panel inv-right-panel" style="pointer-events:auto;">
+                <div style="font-size:8px;color:var(--ransom-amber);letter-spacing:3px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);">CELL_MANIFEST</div>
+
+                <div style="background:rgba(255,149,0,0.08);border:1px solid rgba(255,149,0,0.2);border-radius:12px;padding:14px;margin-bottom:10px;">
+                    <div id="group-cell-name" style="font-size:14px;font-weight:900;color:white;">UNALIGNED</div>
+                    <div id="group-my-rank" style="font-size:8px;color:var(--ransom-amber);margin-top:3px;letter-spacing:2px;">OPERATIVE</div>
+                </div>
+
+                <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px;max-height:200px;overflow-y:auto;margin-bottom:10px;">
+                    <div style="font-size:7px;opacity:0.4;letter-spacing:2px;margin-bottom:8px;">MEMBERS ONLINE</div>
+                    <div id="group-members-list" style="display:flex;flex-direction:column;gap:6px;font-size:9px;font-family:'JetBrains Mono',monospace;">
+                        <div style="opacity:0.3;text-align:center;padding:8px;">LOADING...</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input type="number" id="group-invite-id" placeholder="Player ID" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:8px;color:white;font-size:10px;outline:none;">
+                    <button onclick="groupAction('invite')" style="background:rgba(46,204,113,0.15);border:1px solid rgba(46,204,113,0.3);border-radius:7px;padding:8px 12px;color:#2ecc71;cursor:pointer;font-size:11px;font-weight:900;">+</button>
+                </div>
+
+                <button onclick="groupAction('leave')" style="width:100%;background:rgba(255,59,48,0.1);border:1px solid rgba(255,59,48,0.25);border-radius:8px;padding:9px;color:#ff3b30;cursor:pointer;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:8px;">LEAVE_CELL</button>
+
+                <div style="display:flex;gap:6px;">
+                    <input type="text" id="group-create-name" placeholder="New cell name..." style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:8px;color:white;font-size:9px;outline:none;">
+                    <button onclick="groupAction('create')" style="background:rgba(255,149,0,0.15);border:1px solid rgba(255,149,0,0.3);border-radius:7px;padding:8px 12px;color:var(--ransom-amber);cursor:pointer;font-size:11px;font-weight:900;">✓</button>
+                </div>
+
+                <!-- Active Effects / Buffs from consumed items -->
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <div style="font-size:8px;color:var(--ransom-amber);letter-spacing:3px;margin-bottom:10px;">ACTIVE_EFFECTS</div>
+                    <div id="active-buffs-list" style="display:flex;flex-direction:column;gap:6px;">
+                        <div style="opacity:0.3;text-align:center;font-size:9px;padding:10px;">NO ACTIVE EFFECTS</div>
+                    </div>
+                </div>
+
+                <!-- Stat Bonuses from equipment -->
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <div style="font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:3px;margin-bottom:8px;">GEAR_BONUSES</div>
+                    <div id="stat-bonuses-list" style="display:flex;flex-direction:column;gap:4px;font-size:9px;font-family:'JetBrains Mono',monospace;">
+                        <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Speed</span><span>+0%</span></div>
+                        <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Armor</span><span>+0</span></div>
+                        <div style="display:flex;justify-content:space-between;opacity:0.4;"><span>Carry</span><span>+0kg</span></div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- WALLET MANIFEST — Realistic Modern Card -->
+        <div id="wallet-manifest" style="display:none; position:absolute; top:50%; left:65%; transform:translate(-50%,-50%); z-index:9999;">
+            <!-- Backdrop click to close -->
+            <div onclick="closeWallet()" style="position:fixed; inset:0; z-index:-1;"></div>
+
+            <div style="width:420px; font-family:'Outfit',sans-serif; background:rgba(10,10,12,0.9); border:1px solid rgba(255,255,255,0.1); border-radius:24px; padding:20px; backdrop-filter:blur(20px); box-shadow: 0 30px 60px rgba(0,0,0,0.8);">
+                <!-- Close button -->
+                <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+                    <div onclick="closeWallet()" style="cursor:pointer; color:rgba(255,255,255,0.5); font-size:18px;"><i class="fas fa-times"></i></div>
+                </div>
+
+                <!-- Card 1: Primary Card -->
+                <div style="
+                    width:100%; height:200px;
+                    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+                    border-radius:20px;
+                    padding:28px;
+                    position:relative;
+                    overflow:hidden;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+                    margin-bottom:14px;
+                ">
+                    <!-- Card shimmer -->
+                    <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%);border-radius:50%;"></div>
+                    <div style="position:absolute;bottom:-80px;left:-40px;width:220px;height:220px;background:radial-gradient(circle,rgba(99,179,237,0.08) 0%,transparent 70%);border-radius:50%;"></div>
+
+                    <!-- Card chip -->
+                    <div style="width:42px;height:32px;background:linear-gradient(135deg,#d4a843,#f5cc6e,#b8922e);border-radius:6px;margin-bottom:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.3);"></div>
+
+                    <!-- Card number -->
+                    <div style="font-size:15px;font-weight:500;letter-spacing:4px;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;margin-bottom:18px;">•••• •••• •••• <span id="wallet-last4" style="color:white;">4242</span></div>
+
+                    <!-- Card bottom row -->
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                        <div>
+                            <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:3px;">CARD HOLDER</div>
+                            <div id="wallet-card-name" style="font-size:13px;font-weight:700;color:white;letter-spacing:2px;text-transform:uppercase;">LOADING...</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:3px;">EXPIRES</div>
+                            <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);">12/29</div>
+                        </div>
+                        <!-- Visa-style logo -->
+                        <div style="font-size:20px;font-weight:900;font-style:italic;color:rgba(255,255,255,0.7);letter-spacing:-2px;">RANSOM</div>
+                    </div>
+                </div>
+
+                <!-- Balance row -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+                        <div style="font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:6px;">CASH</div>
+                        <div id="wallet-cash" style="font-size:22px;font-weight:900;color:white;">$0</div>
+                    </div>
+                    <div style="background:rgba(255,149,0,0.08);border:1px solid rgba(255,149,0,0.2);border-radius:14px;padding:18px;">
+                        <div style="font-size:9px;color:rgba(255,149,0,0.7);letter-spacing:2px;margin-bottom:6px;">RC CRYPTO</div>
+                        <div id="wallet-rc" style="font-size:22px;font-weight:900;color:#ff9500;">0 RC</div>
+                    </div>
+                </div>
+
+                <!-- Cash Manager Actions -->
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:14px; padding:14px; margin-bottom:14px;">
+                    <div style="font-size:7px; color:rgba(255,255,255,0.4); letter-spacing:2px; margin-bottom:8px; text-transform:uppercase;">PHYSICAL CASH DEPOSIT / WITHDRAWAL</div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="number" id="wallet-cash-amount" placeholder="Amount..." style="flex:1; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:8px 10px; color:white; font-size:11px; outline:none; text-align:center; font-family:'JetBrains Mono',monospace;">
+                        <button onclick="handleWalletCash('deposit')" style="background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.3); border-radius:8px; padding:8px 12px; color:#2ecc71; cursor:pointer; font-size:10px; font-weight:900; letter-spacing:1px; outline:none;">DEPOSIT</button>
+                        <button onclick="handleWalletCash('withdraw')" style="background:rgba(255,149,0,0.15); border:1px solid rgba(255,149,0,0.3); border-radius:8px; padding:8px 12px; color:var(--ransom-amber); cursor:pointer; font-size:10px; font-weight:900; letter-spacing:1px; outline:none;">WITHDRAW</button>
+                    </div>
+                </div>
+
+                <!-- ID Row -->
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div style="font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:2px;margin-bottom:4px;">CITIZEN ID</div>
+                        <div id="wallet-cid" style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,0.7);">-------</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:2px;margin-bottom:4px;">STATUS</div>
+                        <div id="wallet-rank" style="font-size:11px;font-weight:700;color:#ff003c;">ACTIVE</div>
+                    </div>
+                </div>
+
+                <!-- Card Security Actions -->
+                <div style="margin-top:14px; display:flex; gap:10px;">
+                    <button onclick="toggleCardSecurity(true)" class="phone-btn" style="flex:1; background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.3); color:#2ecc71;">
+                        <i class="fas fa-shield-halved" style="margin-right:6px;"></i> HIDE IN WALLET
+                    </button>
+                    <button onclick="toggleCardSecurity(false)" class="phone-btn" style="flex:1; background:rgba(255,0,60,0.15); border:1px solid rgba(255,0,60,0.3); color:#ff003c;">
+                        <i class="fas fa-wifi" style="margin-right:6px;"></i> PULL OUT (RFID ACTIVE)
+                    </button>
+                </div>
+                <div id="wallet-security-status" style="margin-top:10px; text-align:center; font-size:9px; font-weight:900; letter-spacing:2px; color:#2ecc71;">CARD IS HIDDEN & SECURE</div>
+            </div>
+            </div>
+        </div>
+
+        <!-- RANSOM_ELITE_OS (Criminal/Phone) -->
+        <div id="ransom-phone" class="ui-layer" style="display:none; justify-content:flex-end; align-items:center; padding-right:5vw;">
+            <div class="phone-container">
+                <div class="phone-screen">
+                    <div id="phone-hacked-overlay" class="hacked-screen" style="display:none;">
+                        <div class="breach-warning">SYSTEM_BREACHED</div>
+                    </div>
+                    
+                    <div class="phone-header">
+                        <div class="time" id="phone-time">12:00</div>
+                        <div class="status-icons">
+                            <i class="fas fa-wifi"></i>
+                            <i class="fas fa-signal"></i>
+                            <i class="fas fa-battery-three-quarters"></i>
+                        </div>
+                    </div>
+
+                        <div id="phone-app-grid" class="app-grid">
+                            <!-- Apps populate here -->
+                        </div>
+                        <div id="phone-content" class="phone-main" style="display:none;">
+                            <!-- App specific content -->
+                        </div>
+
+                    <div id="app-body" class="app-container" style="display:none;">
+                        <div class="app-header">
+                            <i class="fas fa-chevron-left" onclick="closeApp()"></i>
+                            <span id="app-title">APP</span>
+                        </div>
+                        <div id="app-content" class="app-content">
+                            <!-- App specific content -->
+                        </div>
+                    </div>
+
+                    <div class="phone-dock">
+                        <div class="dock-item" onclick="openApp('messages')"><i class="fas fa-comment"></i></div>
+                        <div class="dock-item" onclick="openApp('nexus')"><i class="fas fa-network-wired"></i></div>
+                        <div class="dock-item" onclick="openApp('logistics')"><i class="fas fa-parachute-box"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RANSOM_CHARACTER_CREATOR (Biometric Induction) -->
+        <div id="biometric-creator" class="ui-layer" style="display:none; align-items:center; justify-content:center;">
+            <div class="glass-panel creator-container" style="width:500px; padding:40px; border-radius:30px; border:1px solid var(--ransom-amber);">
+                <div style="font-size:10px; font-weight:900; color:var(--ransom-amber); letter-spacing:3px; margin-bottom:10px;">NEURAL_INDUCTIONS // V.4.0</div>
+                <h1 style="font-size:24px; font-weight:900; margin-bottom:30px;">ESTABLISH_OPERATIVE_PROFILE</h1>
+                
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div class="input-group">
+                        <label>FIRST_NAME</label>
+                        <input type="text" id="creator-firstname" placeholder="MANIFEST_NAME...">
+                    </div>
+                    <div class="input-group">
+                        <label>LAST_NAME</label>
+                        <input type="text" id="creator-lastname" placeholder="MANIFEST_SURNAME...">
+                    </div>
+                    <div class="input-group">
+                        <label>DATE_OF_BIRTH</label>
+                        <input type="date" id="creator-dob">
+                    </div>
+                    <div class="input-group">
+                        <label>NEURAL_SPECIALTY</label>
+                        <select id="creator-specialty">
+                            <option value="infiltrator">INFILTRATOR // STEALTH_PRIORITY</option>
+                            <option value="enforcer">ENFORCER // KINETIC_PRIORITY</option>
+                            <option value="scavenger">SCAVENGER // LOGISTICS_PRIORITY</option>
+                            <option value="mystic">MYSTIC // ARCANE_PRIORITY</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="phone-btn" style="width:100%; margin-top:40px; height:60px; font-size:14px; background:var(--ransom-amber); color:black;" onclick="finalizeCharacter()">FINALIZE_SYNC</button>
+            </div>
+        </div>
+
+        <!-- NEURAL_GRIMOIRE (Witchcraft & Abilities) -->
+        <div id="neural-grimoire" class="ui-layer" style="display:none; align-items:center; justify-content:center;">
+            <div class="grimoire-book">
+                <div class="page left-page">
+                    <h2 class="book-title">NEURAL_GRIMOIRE</h2>
+                    <div id="ability-list" class="ability-scroll">
+                        <!-- Abilities populate here -->
+                    </div>
+                </div>
+                <div class="page right-page">
+                    <div id="ability-details">
+                        <div class="placeholder-text">SELECT_ESSENCE_TO_PREVIEW</div>
+                    </div>
+                    <button class="book-close" onclick="closeGrimoire()">CLOSE_MANIFEST</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- APPAREL_MANIFEST (Clothing Store) -->
+        <div id="apparel-manifest" class="ui-layer" style="display:none;">
+            <div class="apparel-sidebar">
+                <div class="sidebar-header">
+                    <div style="font-size:10px; color:var(--ransom-amber);">OASIS_APPAREL</div>
+                    <div style="font-size:20px; font-weight:900;">GEAR_MANIFEST</div>
+                </div>
+                <div id="apparel-grid" class="apparel-grid">
+                    <!-- Items populate here -->
+                </div>
+                <div id="valuation-box">
+                    <label>TOTAL_MANIFEST_VALUE</label>
+                    <div id="apparel-total-price">0 RC</div>
+                </div>
+                <div class="sidebar-footer">
+                    <button class="phone-btn" style="background:var(--ransom-amber); color:black;" onclick="buyApparel()">ACQUIRE_ASSET</button>
+                    <button class="phone-btn" onclick="closeApparel()">RETRACT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RANSOM_DRUG_EXCHANGE (Corner Selling UI) -->
+        <div id="ransom-drug-sale" class="ui-layer" style="display:none; align-items:center; justify-content:center;">
+            <div class="glass-panel drug-exchange-container" style="width:600px; padding:40px; border-radius:30px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                    <div>
+                        <div style="font-size:10px; font-weight:900; color:var(--ransom-amber); letter-spacing:2px;">NEGOTIATION_IN_PROGRESS</div>
+                        <div id="customer-name" style="font-size:24px; font-weight:900;">LOCAL_CITIZEN</div>
+                    </div>
+                    <div id="drug-rep-display" style="text-align:right;">
+                        <div style="font-size:8px; opacity:0.5;">MARKET_REPUTATION</div>
+                        <div id="sale-rep-value" style="font-size:16px; font-weight:900; color:var(--ransom-amber);">0 / 1000</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:30px;">
+                    <!-- Customer Demand -->
+                    <div class="glass-panel" style="flex:1; background:rgba(255,149,0,0.05); padding:20px; border-radius:20px; border:1px solid rgba(255,149,0,0.1); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px;">
+                        <div style="font-size:8px; font-weight:900; opacity:0.5;">CUSTOMER_DEMAND</div>
+                        <i class="fas fa-eye-dropper" style="font-size:40px; color:var(--ransom-amber);"></i>
+                        <div id="customer-fav-drug" style="font-size:14px; font-weight:900; text-align:center;">???</div>
+                        <div style="font-size:10px; color:var(--ransom-amber); font-weight:900;">PREMIUM_PAYOUT_ACTIVE</div>
+                    </div>
+
+                    <!-- Offer Box -->
+                    <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
+                        <div style="font-size:8px; font-weight:900; opacity:0.5;">SELECT_PRODUCT_TO_OFFER</div>
+                        <div id="drug-inventory-list" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:5px;">
+                            <!-- Drugs from inventory -->
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:40px; display:flex; gap:20px;">
+                    <button id="confirm-sale-btn" class="phone-btn" style="flex:2; height:60px; font-size:14px; background:var(--ransom-amber); color:black;" disabled onclick="confirmDrugSale()">CONFIRM_TRANSACTION</button>
+                    <button class="phone-btn" style="flex:1; height:60px; font-size:14px; background:rgba(255,255,255,0.05);" onclick="closeDrugUI()">ABORT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RANSOM_PLANBOARD (Heist & Operations) -->
+        <div id="ransom-planboard" class="ui-layer">
+            <div class="planboard-container glass-panel">
+                <div class="planboard-header">
+                    <div>
+                        <div style="font-size:10px; color:var(--ransom-amber); letter-spacing:2px;">TACTICAL_OVERVIEW</div>
+                        <div style="font-size:24px; font-weight:900;">OPERATION_MANIFEST</div>
+                    </div>
+                    <div class="status-tag">ACTIVE_ENGAGEMENT</div>
+                </div>
+
+                <div class="plan-steps">
+                    <div id="step-1" class="step-card">
+                        <div class="step-num">01</div>
+                        <div class="step-label">INFILTRATION</div>
+                        <div class="step-progress"><div class="progress-fill"></div></div>
+                    </div>
+                    <div id="step-2" class="step-card">
+                        <div class="step-num">02</div>
+                        <div class="step-label">EXTRACTION</div>
+                        <div class="step-progress"><div class="progress-fill"></div></div>
+                    </div>
+                    <div id="step-3" class="step-card">
+                        <div class="step-num">03</div>
+                        <div class="step-label">LAUNDERING</div>
+                        <div class="step-progress"><div class="progress-fill"></div></div>
+                    </div>
+                </div>
+
+                <div class="plan-footer">
+                    <div class="revenue-projection">ESTIMATED_PAYOUT <span id="projected-pay">$0</span></div>
+                    <div style="display:flex; gap:10px;">
+                        <button id="planboard-copy-btn" class="phone-btn" style="background:rgba(255,255,255,0.1); color:white; display:none;" onclick="fetch('https://'+GetParentResourceName()+'/copyPlanboard',{method:'POST'})">COPY_DATA</button>
+                        <button class="phone-btn" style="background:var(--ransom-amber); color:black;" onclick="fetch('https://'+GetParentResourceName()+'/closeUI',{method:'POST',body:JSON.stringify({ui:'all'})})">CLOSE_MANIFEST</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENCRYPTED_SIM_DIRECTORY -->
+        <div id="sim-directory" class="glass-panel ui-layer" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:300px; padding:20px; border-radius:20px;">
+            <div style="font-size:10px; font-weight:900; color:var(--ransom-amber); margin-bottom:20px;">ENCRYPTED_SIGNALS</div>
+            <div id="sim-contact-list" style="max-height:300px; overflow-y:auto;">
+                <!-- Contacts populate here -->
+            </div>
+            <button class="phone-btn" style="width:100%; margin-top:20px;" onclick="closeSIM()">DISCONNECT_LINK</button>
+        </div>
+
+        <!-- OASIS_HUD: Tactical Trio (above circular minimap) -->
+        <div id="oasis-hud" class="hud-container" style="display:block;">
+            <div class="center-dot"></div>
+            <div class="biometric-grid">
+                <div class="stat-module" id="health">
+                    <i class="fas fa-heart"></i>
+                    <div class="module-bar"><div class="bar-fill" id="health-bar"></div></div>
+                </div>
+                <!-- HIDDEN BARS PER USER REQUEST (smooth/transparent/glow) -->
+                <div class="stat-module" id="armor" style="display:none;">
+                    <i class="fas fa-shield"></i>
+                    <div class="module-bar"><div class="bar-fill" id="armor-bar"></div></div>
+                </div>
+                <div class="stat-module" id="stamina">
+                    <i class="fas fa-bolt"></i>
+                    <div class="module-bar"><div class="bar-fill" id="stamina-bar"></div></div>
+                </div>
+                <div class="stat-module adrenaline" id="adrenaline">
+                    <i class="fas fa-biohazard"></i>
+                    <div class="module-bar"><div class="bar-fill" id="adrenaline-bar"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OASIS_HUD: Survival Duo (below circular minimap, bottom-left) -->
+        <div id="survival-bars" style="display:none;">
+            <div class="stat-module" id="hunger">
+                <i class="fas fa-utensils"></i>
+                <div class="module-bar"><div class="bar-fill" id="hunger-bar"></div></div>
+            </div>
+            <div class="stat-module" id="thirst">
+                <i class="fas fa-droplet"></i>
+                <div class="module-bar"><div class="bar-fill" id="thirst-bar"></div></div>
+            </div>
+        </div>
+
+        <!-- Location Info (right of radar) -->
+        <div id="location-info">
+            <div id="postal-badge">0000</div>
+            <div id="street-name">STREET_UNKNOWN</div>
+            <div id="zone-name">ZONE_UNKNOWN</div>
+        </div>
+
+        <!-- RED ZONE ALERT (top-center, shows on zone entry, no minimap circle) -->
+        <div id="zone-alert" style="display:none;">
+            <div id="zone-alert-inner">
+                <div id="zone-alert-icon"><i class="fas fa-radiation"></i></div>
+                <div id="zone-alert-body">
+                    <div id="zone-alert-label">ENTERING_REDZONE</div>
+                    <div id="zone-alert-name">OBJECTIVE_ZONE</div>
+                    <div id="zone-alert-status">SIGNAL_EXPOSED</div>
+                    <div id="zone-alert-msg">You are visible on hostile radar.</div>
+                </div>
+            </div>
+            <!-- SPAWN SELECTOR UI -->
+        <div id="spawn-selector" class="ui-layer" style="display:none; background:rgba(0,0,0,0.85); backdrop-filter:blur(20px);">
+            <div style="position:absolute; top:40px; left:60px;">
+                <h1 style="font-size:48px; font-weight:900; color:white; text-transform:uppercase; letter-spacing:5px;">Deployment<br><span style="color:var(--ransom-amber);">Matrix</span></h1>
+                <p style="font-size:12px; color:rgba(255,255,255,0.4); letter-spacing:3px; text-transform:uppercase; margin-top:10px;">Select Tactical Insertion Point</p>
+                
+                <div id="spawn-locations" style="margin-top:40px; display:flex; flex-direction:column; gap:15px; width:350px;">
+                    <!-- Spawn points generated via JS -->
+                </div>
+            </div>
+
+            <div style="position:absolute; right:100px; top:50%; transform:translateY(-50%); width:500px; height:500px; border:2px solid rgba(255,149,0,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative;">
+                <div style="position:absolute; inset:20px; border:1px dashed rgba(255,255,255,0.1); border-radius:50%; animation:spinDrum 20s linear infinite;"></div>
+                <i class="fas fa-crosshairs" style="font-size:200px; color:rgba(255,149,0,0.05);"></i>
+                
+                <div id="spawn-map-preview" style="position:absolute; inset:0; border-radius:50%; overflow:hidden; opacity:0.5; background-image:url('https://i.imgur.com/vHqQJd0.png'); background-size:cover; background-position:center; mix-blend-mode:luminosity;"></div>
+                
+                <!-- Radar sweep -->
+                <div style="position:absolute; top:50%; left:50%; width:50%; height:2px; background:linear-gradient(90deg, rgba(255,149,0,0.8), transparent); transform-origin:left center; animation:spinDrum 4s linear infinite;"></div>
+            </div>
+            
+            <div style="position:absolute; bottom:40px; right:60px; text-align:right;">
+                <button class="phone-btn" style="padding:15px 40px; font-size:14px; background:var(--ransom-amber); color:black;" onclick="confirmSpawn()">INITIATE_DROP</button>
+            </div>
+        </div>
+
+    </div>
+
+        <!-- BITCOIN MINER UI -->
+        <div id="miner-ui" class="ui-layer" style="display:none; align-items:center; justify-content:center;">
+            <div class="glass-panel" style="width:400px; padding:30px; border-radius:20px; border:1px solid rgba(0,255,196,0.2); text-align:center;">
+                <div style="font-size:10px; font-weight:900; color:#00f5c4; letter-spacing:3px; margin-bottom:20px;">BTC_MINING_CLUSTER</div>
+                
+                <!-- Spinning Bitcoin Animation -->
+                <div class="bitcoin-spinner-container">
+                    <i class="fab fa-bitcoin bitcoin-icon"></i>
+                    <div class="mining-rings">
+                        <div class="ring r1"></div>
+                        <div class="ring r2"></div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; text-align:left;">
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px;">
+                        <div style="font-size:8px; opacity:0.5; letter-spacing:1px;">HASHRATE</div>
+                        <div style="font-size:16px; font-weight:900; color:#00f5c4;">14.5 TH/s</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px;">
+                        <div style="font-size:8px; opacity:0.5; letter-spacing:1px;">TEMP</div>
+                        <div style="font-size:16px; font-weight:900; color:#ff9500;">82°C</div>
+                    </div>
+                    <div style="grid-column:1 / -1; background:rgba(255,255,255,0.05); padding:10px; border-radius:10px;">
+                        <div style="font-size:8px; opacity:0.5; letter-spacing:1px;">UNMINED BALANCE</div>
+                        <div id="miner-balance" style="font-size:24px; font-weight:900; color:white;">0.00 BTC</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px; display:flex; gap:10px;">
+                    <button class="phone-btn" style="flex:2; background:rgba(0,245,196,0.15); border:1px solid rgba(0,245,196,0.3); color:#00f5c4;" onclick="collectBitcoin()">COLLECT_ASSETS</button>
+                    <button class="phone-btn" style="flex:1; background:rgba(255,255,255,0.1);" onclick="closeMinerUI()">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONEY LAUNDRY UI -->
+        <div id="laundry-ui" class="ui-layer" style="display:none; align-items:center; justify-content:center;">
+            <div class="glass-panel" style="width:400px; padding:30px; border-radius:20px; border:1px solid rgba(255,0,60,0.2); text-align:center;">
+                <div style="font-size:10px; font-weight:900; color:#ff003c; letter-spacing:3px; margin-bottom:20px;">CHEMICAL_WASH_SYSTEM</div>
+                
+                <!-- Washing Animation -->
+                <div class="washer-animation-container">
+                    <div class="washer-drum">
+                        <i class="fas fa-sack-dollar wash-icon"></i>
+                        <div class="bubbles"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px; background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; text-align:left;">
+                    <div style="font-size:8px; opacity:0.5; letter-spacing:1px; margin-bottom:5px;">INSERT DIRTY CASH</div>
+                    <input type="number" id="laundry-amount" placeholder="Amount to wash..." style="width:100%; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:white; outline:none; font-family:'JetBrains Mono', monospace;">
+                    <div style="font-size:8px; color:#ff003c; margin-top:5px; text-align:right;">FEE: 15%</div>
+                </div>
+
+                <div style="margin-top:20px; display:flex; gap:10px;">
+                    <button class="phone-btn" style="flex:2; background:rgba(255,0,60,0.15); border:1px solid rgba(255,0,60,0.3); color:#ff003c;" onclick="startLaundry()">INITIATE_WASH</button>
+                    <button class="phone-btn" style="flex:1; background:rgba(255,255,255,0.1);" onclick="closeLaundryUI()">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NPC DOSSIER HUD CARD -->
+        <div id="npc-dossier-ui" style="display:none; position:fixed; right:50px; top:20%; width:360px; z-index:10000; font-family:'JetBrains Mono', monospace;">
+            <div class="glass-panel" style="padding:25px; border-radius:20px; border:2px solid rgba(0,245,196,0.4); background:rgba(10,12,18,0.9); backdrop-filter:blur(12px); box-shadow:0 0 40px rgba(0,245,196,0.15); animation: slideInRight 0.4s ease-out; text-align:left;">
+                <!-- Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px dashed rgba(0,245,196,0.2); padding-bottom:12px;">
+                    <div>
+                        <div style="font-size:8px; font-weight:900; color:#00f5c4; letter-spacing:3px;">PROXIMITY_SCANNER</div>
+                        <h3 id="npc-name" style="font-size:20px; font-weight:900; color:white; margin:3px 0 0 0; text-transform:uppercase;">OPERATIVE</h3>
+                    </div>
+                    <i class="fas fa-fingerprint" style="font-size:24px; color:#00f5c4; animation: pulse 2s infinite;"></i>
+                </div>
+
+                <!-- Info Blocks -->
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.05);">
+                        <span style="font-size:7px; opacity:0.5; letter-spacing:1px; display:block; margin-bottom:3px;">TARGET DRUG OF CHOICE</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-pills" style="color:#ff2d55; font-size:12px;"></i>
+                            <span id="npc-drug" style="font-size:12px; font-weight:700; color:white; text-transform:uppercase;">RANSOM DRUG</span>
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.05);">
+                        <span style="font-size:7px; opacity:0.5; letter-spacing:1px; display:block; margin-bottom:3px;">AVAILABLE CONTRACT</span>
+                        <div id="npc-quest-container">
+                            <span id="npc-quest-title" style="font-size:12px; font-weight:700; color:#ff9500; display:block; text-transform:uppercase;">NO ACTIVE CONTRACTS</span>
+                            <p id="npc-quest-desc" style="font-size:9px; color:rgba(255,255,255,0.5); margin:3px 0 0 0;">Secure network connection established.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Indicators -->
+                <div style="margin-top:20px; border-top:1px solid rgba(255,255,255,0.05); padding-top:12px; display:flex; flex-direction:column; gap:8px; font-size:9px;">
+                    <div id="prompt-sell" style="display:none; justify-content:space-between; align-items:center; color:#00f5c4;">
+                        <span>DELIVER DRUG</span>
+                        <span style="background:rgba(0,245,196,0.15); padding:2px 8px; border-radius:4px; font-weight:900; border:1px solid rgba(0,245,196,0.3);">[G]</span>
+                    </div>
+                    <div id="prompt-quest" style="display:none; justify-content:space-between; align-items:center; color:#ff9500;">
+                        <span>ACCEPT CONTRACT</span>
+                        <span style="background:rgba(255,149,0,0.15); padding:2px 8px; border-radius:4px; font-weight:900; border:1px solid rgba(255,149,0,0.3);">[E]</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; color:rgba(255,255,255,0.4);">
+                        <span>DISCONNECT SECURE LINK</span>
+                        <span style="background:rgba(255,255,255,0.08); padding:2px 8px; border-radius:4px; font-weight:900; border:1px solid rgba(255,255,255,0.1);">[X]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEURAL DIALOGUE HUD CARD -->
+        <div id="npc-dialogue-ui" style="display:none; position:fixed; right:50px; top:20%; width:380px; z-index:10000; font-family:'JetBrains Mono', monospace;">
+            <div class="glass-panel" style="padding:25px; border-radius:20px; border:2px solid rgba(255,149,0,0.4); background:rgba(10,12,18,0.95); backdrop-filter:blur(12px); box-shadow:0 0 40px rgba(255,149,0,0.15); animation: slideInRight 0.4s ease-out; text-align:left;">
+                <!-- Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px dashed rgba(255,149,0,0.2); padding-bottom:12px;">
+                    <div>
+                        <div style="font-size:8px; font-weight:900; color:var(--ransom-amber); letter-spacing:3px;">NEURAL_DIALOGUE_LINK</div>
+                        <h3 id="dialogue-npc-name" style="font-size:18px; font-weight:900; color:white; margin:3px 0 0 0; text-transform:uppercase;">THE FIXER</h3>
+                    </div>
+                    <i class="fas fa-network-wired" style="font-size:20px; color:var(--ransom-amber); animation: pulse 2s infinite;"></i>
+                </div>
+
+                <!-- NPC Response Speech Box -->
+                <div style="background:rgba(255,255,255,0.02); padding:15px; border-radius:12px; border:1px solid rgba(255,255,255,0.05); margin-bottom:15px; min-height:80px; display:flex; flex-direction:column; justify-content:center;">
+                    <span style="font-size:7px; opacity:0.5; letter-spacing:1px; display:block; margin-bottom:6px;">TRANSMISSION_DECRYPTED</span>
+                    <p id="dialogue-npc-text" style="font-size:11px; color:#ffb03a; line-height:1.5; margin:0; font-weight:500;">Connection established.</p>
+                </div>
+
+                <!-- Player Choice Buttons -->
+                <div style="font-size:8px; opacity:0.4; letter-spacing:2px; margin-bottom:8px;">SELECT RESPONSE option</div>
+                <div id="dialogue-choices" style="display:flex; flex-direction:column; gap:8px;">
+                    <!-- Choices populate dynamically -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

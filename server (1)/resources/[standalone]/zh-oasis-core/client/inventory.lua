@@ -36,6 +36,10 @@ function ToggleRansomInventory()
             rc = playerData.metadata['zh_crypto_balance'] or 0,
             name = playerData.charinfo.firstname .. " " .. playerData.charinfo.lastname,
             group = playerData.metadata['zh_group_name'] or "UNALIGNED_CELL",
+            job = playerData.job and playerData.job.label or "UNEMPLOYED",
+            jobGrade = (playerData.job and playerData.job.grade) and playerData.job.grade.name or "",
+            gang = playerData.gang and playerData.gang.label or "NO_GANG",
+            gangGrade = (playerData.gang and playerData.gang.grade) and playerData.gang.grade.name or "",
             health = math.max(0, GetEntityHealth(ped) - 100),
             armor = GetPedArmour(ped)
         }
@@ -163,6 +167,31 @@ end)
 RegisterNUICallback('combineHardware', function(data, cb)
     TriggerServerEvent('zh-oasis:server:combineHardware')
     cb('ok')
+end)
+
+-- ── Cash Wallet Deposits & Withdrawals ──────────────────────────────
+RegisterNUICallback('depositCashWallet', function(data, cb)
+    local amount = tonumber(data.amount)
+    if amount and amount > 0 then
+        TriggerServerEvent('zh-oasis:server:depositCashWallet', amount)
+    end
+    cb('ok')
+end)
+
+RegisterNUICallback('withdrawCashWallet', function(data, cb)
+    local amount = tonumber(data.amount)
+    if amount and amount > 0 then
+        TriggerServerEvent('zh-oasis:server:withdrawCashWallet', amount)
+    end
+    cb('ok')
+end)
+
+RegisterNetEvent('zh-oasis:client:updateWalletBalance', function(cash, crypto)
+    SendNUIMessage({
+        action = 'updateWalletBalance',
+        cash = cash,
+        rc = crypto
+    })
 end)
 
 -- ============================================================================
