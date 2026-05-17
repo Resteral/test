@@ -1,0 +1,395 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Shield, Zap, Database, Globe, Lock, Crosshair, 
+  Package, Cpu, Ghost, Layers, Map as MapIcon, 
+  ChevronRight, Activity, Wallet, Hammer, FlaskConical,
+  Truck, Search, Radio, Terminal, Sparkles, UserCheck,
+  RefreshCw, Wifi, WifiOff, Moon, Pipette
+} from 'lucide-react';
+import { supabase } from './lib/supabase';
+import './index.css';
+
+// EXHAUSTIVE Feature Data from server.cfg
+const cityCategories = [
+  {
+    title: "Criminal Enterprises",
+    icon: <Shield className="w-5 h-5" />,
+    color: "text-red-400",
+    features: [
+      { name: "The Ghost (Black Market)", items: ["Dynamic Tracking", "Encrypted Comms", "Laundered Currency", "Rare Acquisitions"] },
+      { name: "Heist Ecosystem", items: ["Vangelico Heist", "Armored Robbery", "Easy Robbery", "Jewelry System"] },
+      { name: "Drug Operations", items: ["Drug Lab Pro", "Weed Rolling", "Drug Selling", "Smuggling Ops"] },
+      { name: "Territory Control", items: ["Turf Elite", "Turf Pro", "Syndicate Turf", "Empire Ops"] }
+    ]
+  },
+  {
+    title: "Technical Operations",
+    icon: <Cpu className="w-5 h-5" />,
+    color: "text-cyan-400",
+    features: [
+      { name: "Network Exploits", items: ["Hacker OS", "USB Exploits", "Card Hacking", "Market Intel"] },
+      { name: "Tactical Hub", items: ["Oasis Tactical Core", "Squads", "Threat Monitor", "Messenger"] },
+      { name: "Drone Logistics", items: ["Drone Delivery", "Supply Drops", "Remote Surveillance"] },
+      { name: "Infrastructure", items: ["Web Bridge", "Debug Suite", "Leaderboard Sync"] }
+    ]
+  },
+  {
+    title: "Industrial & Labor",
+    icon: <Hammer className="w-5 h-5" />,
+    color: "text-amber-400",
+    features: [
+      { name: "Resource Gathering", items: ["Mining", "Forestry", "Agriculture", "Livestock Harvesting"] },
+      { name: "Manufacturing", items: ["Weapon Manuf", "Crafting NUI", "Tailor Elite"] },
+      { name: "Service Industry", items: ["Cooking Elite", "Job Cleaner", "Waste Management"] },
+      { name: "Economics", items: ["Banking Elite", "Auction House", "Bitcoin Mining", "Home Income"] }
+    ]
+  },
+  {
+    title: "Lifestyle & Mystic",
+    icon: <Sparkles className="w-5 h-5" />,
+    color: "text-purple-400",
+    features: [
+      { name: "Alchemical Lab", items: ["Alchemy Synthesis", "Shadow Rites", "Elixir Brewing", "Mystic Herbs"] },
+      { name: "High Society", items: ["Executive Housing", "Luxury Boutique", "Elite Store", "Beauty Elite"] },
+      { name: "Collectibles", items: ["Pokemon Cards", "Luxury Watches", "Custom Chains"] },
+      { name: "The Unexplained", items: ["Mystic Quests", "Multiversal Puzzles", "Black Sites"] }
+    ]
+  }
+];
+
+const App = () => {
+  const [activeSection, setActiveSection] = useState('home');
+  const [glitch, setGlitch] = useState(false);
+  const [dbStatus, setDbStatus] = useState('connecting');
+  const [heists, setHeists] = useState([]);
+  const [puzzles, setPuzzles] = useState([]);
+  const [serverStats, setServerStats] = useState({ players: 0, uptime: 'N/A' });
+
+  // Real-time Data Fetching
+  useEffect(() => {
+    fetchData();
+    
+    // Subscribe to changes
+    const heistSubscription = supabase
+      .channel('public:heists')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'heists' }, fetchData)
+      .subscribe();
+
+    const puzzleSubscription = supabase
+      .channel('public:puzzles')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'puzzles' }, fetchData)
+      .subscribe();
+
+    const statusSubscription = supabase
+      .channel('public:server_status')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'server_status' }, fetchData)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(heistSubscription);
+      supabase.removeChannel(puzzleSubscription);
+      supabase.removeChannel(statusSubscription);
+    };
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const { data: heistData } = await supabase.from('heists').select('*').order('created_at', { ascending: false }).limit(5);
+      const { data: puzzleData } = await supabase.from('puzzles').select('*');
+      const { data: statusData } = await supabase.from('server_status').select('*').single();
+
+      if (heistData) setHeists(heistData);
+      if (puzzleData) setPuzzles(puzzleData);
+      if (statusData) setServerStats({ players: statusData.players_online, uptime: statusData.uptime });
+      
+      setDbStatus('connected');
+    } catch (error) {
+      console.error('Fetch error:', error);
+      setDbStatus('error');
+    }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setGlitch(true);
+      setTimeout(() => setGlitch(false), 150);
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="min-h-screen">
+      <div className="grid-bg" />
+      <div className="glow-orb" style={{ top: '-10%', right: '-10%' }} />
+      <div className="glow-orb" style={{ bottom: '-10%', left: '-10%' }} />
+
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full z-50 glass border-t-0 rounded-t-none px-8 py-4 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <Activity className="w-8 h-8 text-cyan-400" />
+          <span className="font-display text-2xl font-black tracking-tighter neon-text">RANSOM NEXUS</span>
+        </div>
+        <div className="flex gap-8 font-semibold text-[10px] uppercase tracking-[0.2em]">
+          {['home', 'nexus', 'tactical', 'puzzles'].map((section) => (
+            <button 
+              key={section}
+              onClick={() => setActiveSection(section)}
+              className={`hover:text-cyan-400 transition-all duration-300 ${activeSection === section ? 'text-cyan-400 border-b-2 border-cyan-400 pb-1' : 'text-white/60'}`}
+            >
+              {section}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-4">
+           <div className={`flex items-center gap-2 text-[10px] font-black uppercase ${dbStatus === 'connected' ? 'text-green-400' : 'text-red-400'}`}>
+              {dbStatus === 'connected' ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+              {dbStatus === 'connected' ? 'LIVE_CORE' : 'OFFLINE'}
+           </div>
+           <button className="btn-primary flex items-center gap-2 text-[10px] tracking-widest px-6 py-3">
+             <Lock className="w-3 h-3" /> AUTHENTICATE
+           </button>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="pt-32 pb-20 px-8 max-w-7xl mx-auto">
+        <AnimatePresence mode="wait">
+          {activeSection === 'home' && (
+            <motion.section 
+              key="home"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.02 }}
+              className="text-center py-20"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+              >
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full mb-8 text-[10px] font-black tracking-widest text-white/40 uppercase">
+                   <Shield className="w-3 h-3 text-cyan-400" />
+                   Operational Tactical Infrastructure
+                </div>
+                <h1 className={`text-9xl mb-6 font-black tracking-tighter ${glitch ? 'skew-x-12 blur-[2px]' : ''} transition-all`}>
+                  RANSOM <span className="neon-text">NEXUS</span>
+                </h1>
+                <p className="text-xl text-white/40 max-w-2xl mx-auto mb-16 leading-relaxed">
+                  The ultimate tactical industrial environment. A hyper-connected 
+                  ecosystem where every player choice is synchronized across the multiverse.
+                </p>
+                <div className="flex justify-center gap-8">
+                  <button className="btn-primary text-sm tracking-widest px-14 py-5" onClick={() => setActiveSection('nexus')}>
+                    EXPLORE EVERYTHING
+                  </button>
+                  <button className="glass px-14 py-5 font-bold text-sm tracking-widest border-white/10 hover:bg-white/5 transition-all" onClick={() => setActiveSection('tactical')}>
+                    LIVE HUB
+                  </button>
+                </div>
+              </motion.div>
+            </motion.section>
+          )}
+
+          {activeSection === 'nexus' && (
+            <motion.section 
+              key="nexus"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="space-y-12"
+            >
+              <div className="flex justify-between items-end mb-12">
+                <div>
+                  <h2 className="text-6xl font-black mb-2 uppercase">City Manifest</h2>
+                  <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">Everything within the Ransom ecosystem</p>
+                </div>
+                <div className="glass px-4 py-2 flex items-center gap-3 text-xs font-bold text-white/60">
+                   <Database className="w-4 h-4 text-cyan-400" />
+                   RANSOM_CORE_SYNCHRONIZED
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {cityCategories.map((cat, idx) => (
+                  <motion.div 
+                    key={idx}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="glass p-6 border-white/5 hover:border-white/20 transition-all flex flex-col h-full"
+                  >
+                    <div className={`p-2 bg-white/5 rounded-lg w-fit ${cat.color} mb-4`}>
+                      {cat.icon}
+                    </div>
+                    <h3 className="text-xl font-black mb-6 tracking-tight uppercase">{cat.title}</h3>
+                    <div className="space-y-6 flex-grow">
+                      {cat.features.map((feat, i) => (
+                        <div key={i} className="space-y-2">
+                          <h4 className="text-[10px] uppercase font-black tracking-widest text-white/30">{feat.name}</h4>
+                          <div className="flex flex-wrap gap-1">
+                            {feat.items.map((item, j) => (
+                              <span key={j} className="text-[11px] px-2 py-1 bg-white/5 rounded border border-white/5 hover:border-white/20 hover:text-cyan-400 transition-all cursor-default">
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.section>
+          )}
+
+          {activeSection === 'tactical' && (
+            <motion.section 
+              key="tactical"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="grid lg:grid-cols-3 gap-8"
+            >
+               <div className="lg:col-span-2 glass p-8 min-h-[600px] relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+                  <div className="flex justify-between items-start mb-12">
+                    <div>
+                      <h2 className="text-3xl font-black mb-2 uppercase">Tactical Operations</h2>
+                      <p className="text-white/40 text-[10px] uppercase tracking-[0.3em]">Live Heist Coordination</p>
+                    </div>
+                    <div className="flex gap-2">
+                       <span className="w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
+                       <span className="text-[10px] font-black text-cyan-400">NETWORK_STREAMING</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {heists.length > 0 ? heists.map((h, i) => (
+                      <div key={i} className="glass bg-white/[0.02] p-4 flex justify-between items-center border-white/5 hover:border-white/20 transition-all">
+                        <div className="flex items-center gap-4">
+                           <div className="p-2 bg-white/5 rounded"><Truck className="w-5 h-5 text-white/40" /></div>
+                           <div>
+                             <div className="text-sm font-bold uppercase">{h.heist_type}</div>
+                             <div className="text-[10px] text-white/20 uppercase font-black tracking-widest">Operative: {h.leader}</div>
+                           </div>
+                        </div>
+                        <div className={`text-[10px] font-black px-3 py-1 border rounded uppercase ${h.status === 'active' ? 'text-red-400 border-red-400/20 bg-red-400/5' : 'text-white/40 border-white/10 bg-white/5'}`}>
+                           {h.status}
+                        </div>
+                      </div>
+                    )) : (
+                      <div className="text-center py-20 flex flex-col items-center">
+                        <Radio className="w-12 h-12 text-white/5 mb-4 animate-pulse" />
+                        <p className="text-white/20 uppercase font-black text-[10px] tracking-widest">Scanning for active frequencies...</p>
+                      </div>
+                    )}
+                  </div>
+               </div>
+
+               <div className="space-y-8">
+                  <div className="glass p-6 border-cyan-400/20 relative overflow-hidden">
+                     <div className="absolute top-0 right-0 p-4 opacity-10">
+                       <Terminal className="w-16 h-16 text-cyan-400" />
+                     </div>
+                     <h3 className="text-[10px] font-black uppercase text-cyan-400 mb-4 tracking-widest flex items-center gap-2">
+                       <RefreshCw className="w-3 h-3 animate-spin" /> Live Data Stream
+                     </h3>
+                     <div className="space-y-2 font-mono text-[9px] uppercase font-bold text-white/50 h-32 overflow-hidden flex flex-col justify-end">
+                       <AnimatePresence>
+                         {heists.slice(0,3).map((h, i) => (
+                           <motion.div 
+                             key={i}
+                             initial={{ opacity: 0, x: -10 }}
+                             animate={{ opacity: 1, x: 0 }}
+                             className="border-l-2 border-cyan-400/50 pl-2 py-1"
+                           >
+                             [T-{i+1}M] {h.status === 'active' ? 'ALERT: ' : 'LOG: '}{h.heist_type} INITIATED BY {h.leader}
+                           </motion.div>
+                         ))}
+                         <motion.div 
+                           initial={{ opacity: 0 }} 
+                           animate={{ opacity: 1 }} 
+                           transition={{ delay: 1 }}
+                           className="border-l-2 border-white/20 pl-2 py-1"
+                         >
+                           [T-NOW] SYNCING WITH RANSOM_CORE...
+                         </motion.div>
+                       </AnimatePresence>
+                     </div>
+                  </div>
+
+                  <div className="glass p-6 border-red-400/20">
+                     <h3 className="text-[10px] font-black uppercase text-red-400 mb-4 tracking-widest">The Ghost Tracker</h3>
+                     <div className="flex items-center gap-3 mb-4">
+                        <Ghost className="w-8 h-8 text-red-400 opacity-50" />
+                        <div>
+                          <div className="text-xs font-black uppercase">Signal: Unstable</div>
+                          <p className="text-[9px] text-white/20 uppercase font-black">Encrypted connection required</p>
+                        </div>
+                     </div>
+                     <p className="text-[10px] text-white/40 leading-relaxed uppercase font-black">
+                        Shadow vendor detected in Industrial District. Frequency shift expected within 60 minutes.
+                     </p>
+                  </div>
+               </div>
+            </motion.section>
+          )}
+
+          {activeSection === 'puzzles' && (
+            <motion.section 
+              key="puzzles"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="text-center py-12"
+            >
+               <div className="flex justify-center gap-4 mb-8">
+                  <Moon className="w-12 h-12 text-purple-400" />
+                  <Pipette className="w-12 h-12 text-purple-400" />
+               </div>
+               <h2 className="text-5xl font-black mb-4 tracking-tight uppercase">Mystic Anomalies</h2>
+               <p className="text-white/40 max-w-2xl mx-auto mb-16 uppercase tracking-[0.2em] text-[10px]">Shadow Rites & Alchemical Tears Detected</p>
+               
+               <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                 {puzzles.length > 0 ? puzzles.map((p, i) => (
+                   <div key={i} className="glass p-8 border-purple-400/30 text-left relative overflow-hidden group">
+                     <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-100 transition-opacity">
+                       <Sparkles className="w-12 h-12 text-purple-400" />
+                     </div>
+                     <div className="flex justify-between items-center mb-6">
+                       <span className="px-3 py-1 bg-purple-400/20 text-purple-400 text-[10px] font-black rounded-full uppercase tracking-widest">Rift Active</span>
+                       <span className="text-[10px] text-white/20 font-black">FREQ: {p.id.slice(0, 4)}</span>
+                     </div>
+                     <h3 className="text-2xl font-black mb-2 uppercase tracking-tighter">{p.puzzle_name}</h3>
+                     <div className="space-y-2 mt-8">
+                       <div className="flex justify-between text-[10px] font-black uppercase">
+                         <span className="text-purple-400">Cohesion: {p.stability}%</span>
+                         <span className="text-white/40">Phase {p.current_stage} / {p.max_stages}</span>
+                       </div>
+                       <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                         <div className="bg-purple-400 h-full transition-all duration-1000" style={{ width: `${(p.current_stage / p.max_stages) * 100}%` }} />
+                       </div>
+                     </div>
+                   </div>
+                 )) : (
+                    <div className="glass p-8 border-white/5 text-left opacity-40 grayscale flex flex-col justify-center items-center text-center col-span-2">
+                      <Lock className="w-8 h-8 text-white/20 mb-4" />
+                      <h3 className="text-lg font-black uppercase tracking-widest text-white/20">Reality Stabilized</h3>
+                      <p className="text-[10px] uppercase font-black text-white/10 mt-2">No active Alchemical tears detected</p>
+                    </div>
+                 )}
+               </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-20 border-t border-white/5 text-center mt-20">
+        <p className="text-white/10 text-[10px] uppercase font-black tracking-[0.5em]">
+          &copy; 2026 RANSOM CITY NEXUS // TACTICAL INDUSTRIAL INFRASTRUCTURE
+        </p>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
