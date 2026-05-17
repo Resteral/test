@@ -5,7 +5,7 @@ import {
   Package, Cpu, Ghost, Layers, Map as MapIcon, 
   ChevronRight, Activity, Wallet, Hammer, FlaskConical,
   Truck, Search, Radio, Terminal, Sparkles, UserCheck,
-  RefreshCw, Wifi, WifiOff, Moon, Pipette, FileText, Flame, Droplet, BookOpen
+  RefreshCw, Wifi, WifiOff, Moon, Pipette, FileText, Flame, Droplet, BookOpen, X, AlertTriangle
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import './index.css';
@@ -108,6 +108,7 @@ const App = () => {
   const [heists, setHeists] = useState([]);
   const [puzzles, setPuzzles] = useState([]);
   const [serverStats, setServerStats] = useState({ players: 0, uptime: 'N/A' });
+  const [selectedDossier, setSelectedDossier] = useState(null);
 
   // Real-time Data Fetching
   useEffect(() => {
@@ -164,8 +165,65 @@ const App = () => {
   return (
     <div className="min-h-screen">
       <div className="grid-bg" />
-      <div className="glow-orb" style={{ top: '-10%', right: '-10%' }} />
-      <div className="glow-orb" style={{ bottom: '-10%', left: '-10%' }} />
+      <div className="glow-orb" style={{ top: '-10%', right: '-10%', background: 'radial-gradient(circle, rgba(255,0,60,0.15) 0%, transparent 70%)' }} />
+      <div className="glow-orb" style={{ bottom: '-10%', left: '-10%', background: 'radial-gradient(circle, rgba(0,242,255,0.1) 0%, transparent 70%)' }} />
+
+      {/* Dossier Modal */}
+      <AnimatePresence>
+        {selectedDossier && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-12 bg-black/80 backdrop-blur-md"
+            onClick={() => setSelectedDossier(null)}
+          >
+            <motion.div 
+              initial={{ scale: 0.95, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 20 }}
+              className="glass max-w-4xl w-full border-t-4 border-red-500 relative overflow-hidden"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="warning-stripes h-2 w-full absolute top-0 left-0 opacity-50" />
+              <button 
+                onClick={() => setSelectedDossier(null)}
+                className="absolute top-6 right-6 p-2 bg-white/5 hover:bg-red-500/20 hover:text-red-500 rounded transition-all"
+              >
+                <X className="w-6 h-6" />
+              </button>
+              
+              <div className="p-8 md:p-12">
+                <div className="flex items-center gap-4 mb-6">
+                  <AlertTriangle className="w-8 h-8 text-red-500" />
+                  <div className="text-[10px] font-black tracking-[0.3em] uppercase text-red-500">Classified Dossier</div>
+                </div>
+                <h2 className="text-5xl font-black mb-8 uppercase tracking-tighter text-white">{selectedDossier.name}</h2>
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="text-xs font-black uppercase text-white/40 mb-4 tracking-widest border-b border-white/10 pb-2">Operational Parameters</h3>
+                    <p className="text-sm text-white/70 leading-relaxed">
+                      This module is actively monitored by the Ransom Core Network. Ensure all required dependencies and items are equipped before initiating operations. 
+                      Unauthorized access to {selectedDossier.name} subsystems will result in immediate network retaliation.
+                    </p>
+                  </div>
+                  <div className="glass p-6 bg-black/40 border-white/5">
+                    <h3 className="text-[10px] font-black uppercase text-cyan-400 mb-4 tracking-widest flex items-center gap-2">
+                      <Database className="w-4 h-4" /> System Variables
+                    </h3>
+                    <ul className="space-y-3 font-mono text-[10px] text-white/50 uppercase">
+                      <li className="flex justify-between"><span>Status:</span> <span className="text-green-400">Online</span></li>
+                      <li className="flex justify-between"><span>Encryption:</span> <span>AES-256</span></li>
+                      <li className="flex justify-between"><span>Threat Level:</span> <span className="text-red-400">Elevated</span></li>
+                      <li className="flex justify-between"><span>Last Sync:</span> <span>Just Now</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 glass border-t-0 rounded-t-none px-8 py-4 flex justify-between items-center">
@@ -271,9 +329,13 @@ const App = () => {
                           <h4 className="text-[10px] uppercase font-black tracking-widest text-white/30">{feat.name}</h4>
                           <div className="flex flex-wrap gap-1">
                             {feat.items.map((item, j) => (
-                              <span key={j} className="text-[11px] px-2 py-1 bg-white/5 rounded border border-white/5 hover:border-white/20 hover:text-cyan-400 transition-all cursor-default">
+                              <button 
+                                key={j} 
+                                onClick={() => setSelectedDossier({ name: item, category: cat.title })}
+                                className="text-[11px] px-3 py-1.5 bg-black/40 rounded border border-white/10 hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-400 transition-all cursor-pointer font-bold uppercase tracking-wider"
+                              >
                                 {item}
-                              </span>
+                              </button>
                             ))}
                           </div>
                         </div>
