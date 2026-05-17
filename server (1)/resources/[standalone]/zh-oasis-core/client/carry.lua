@@ -11,6 +11,13 @@ local heavyProps = {
     ['crafting_bench'] = `crafting_bench`
 }
 
+-- Items managed by new-shit persistent prop system (saved to DB)
+local persistentItems = {
+    ['crafting_bench'] = true,
+    ['bitcoin_miner']  = true,
+    ['drug_table']     = true,
+}
+
 function StartCarryingHeavyProp(itemName, modelHash)
     if carryingProp then return end
 
@@ -55,20 +62,35 @@ function StartCarryingHeavyProp(itemName, modelHash)
 end
 
 function PlaceHeavyProp()
-    local ped = PlayerPedId()
+    local ped  = PlayerPedId()
     ClearPedTasks(ped)
     lib.hideTextUI()
-    
+
     if carryingProp then
-        DetachEntity(carryingProp, true, true)
-        PlaceObjectOnGroundProperly(carryingProp)
-        FreezeEntityPosition(carryingProp, true)
-        
-        -- Register the prop so ox_target can interact with it globally
-        -- It's already registered in the CreateThread below
-        
-        carryingProp = nil
-        carryingItem = nil
+        local itemName = carryingItem
+
+        if persistentItems[itemName] then
+            -- Hand off to new-shit for DB persistence + network sync
+            -- new-shit will spawn the networked version; delete this local prop
+            local c       = GetEntityCoords(carryingProp)
+            local heading = GetEntityHeading(carryingProp)
+            DeleteEntity(carryingProp)
+            carryingProp = nil
+            carryingItem = nil
+            -- Server removes item from inventory and saves to DB
+            TriggerServerEvent('new-shit:server:placeProp',
+                itemName,
+                { x = c.x, y = c.y, z = c.z },
+                heading,
+                'world')
+        else
+            -- Non-persistent: just place locally as before
+            DetachEntity(carryingProp, true, true)
+            PlaceObjectOnGroundProperly(carryingProp)
+            FreezeEntityPosition(carryingProp, true)
+            carryingProp = nil
+            carryingItem = nil
+        end
     end
 end
 
