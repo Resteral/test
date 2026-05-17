@@ -12,10 +12,10 @@ function ToggleRansomInventory()
             return 
         end
         
-        local inv = exports.ox_inventory:getInventory() or {}
+        local rawItems = exports.ox_inventory:GetPlayerItems() or {}
         local items = {}
-        if inv.items then
-            for _, item in pairs(inv.items) do
+        for _, item in pairs(rawItems) do
+            if item and item.name then
                 table.insert(items, {
                     name = item.name,
                     label = item.label,
@@ -26,10 +26,13 @@ function ToggleRansomInventory()
             end
         end
         
+        local weight = (exports.ox_inventory:GetPlayerWeight() or 0.0) / 1000
+        local maxWeight = (exports.ox_inventory:GetPlayerMaxWeight() or 15000) / 1000
+        
         local payload = {
             items = items,
-            weight = inv.weight or 0.0,
-            maxWeight = inv.maxWeight or 15.0,
+            weight = weight,
+            maxWeight = maxWeight,
             rc = playerData.metadata['zh_crypto_balance'] or 0,
             name = playerData.charinfo.firstname .. " " .. playerData.charinfo.lastname,
             group = playerData.metadata['zh_group_name'] or "UNALIGNED_CELL",
