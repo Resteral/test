@@ -64,6 +64,8 @@ server_exports {
     'RegisterStash',
     'forceOpenInventory',
     'SetMaxWeight',
+    'registerHook',
+    'RegisterShop',
 }
 
 lua54 'yes'

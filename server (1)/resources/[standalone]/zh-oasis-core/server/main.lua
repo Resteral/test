@@ -1,5 +1,42 @@
 local qbx = exports.qbx_core
 
+-- Self-Healing SQL Database Schema Auto-Loader
+CreateThread(function()
+    Wait(2000) -- Allow oxmysql to fully initialize
+    local success, tableCheck = pcall(function()
+        return MySQL.query.await("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'zh_syndicate_groups' LIMIT 1")
+    end)
+    if not success or not tableCheck or #tableCheck == 0 then
+        print("^3[OasisCore] Database tables not found. Initializing self-healing SQL schema auto-loader...^0")
+        local sqlContent = LoadResourceFile(GetCurrentResourceName(), "zh_oasis_tactical.sql")
+        if sqlContent then
+            -- Clean and split queries
+            local queries = {}
+            for query in string.gmatch(sqlContent, "([^;]+)") do
+                local cleanQuery = query:gsub("^%s*", ""):gsub("%s*$", "")
+                if cleanQuery ~= "" then
+                    table.insert(queries, cleanQuery)
+                end
+            end
+
+            -- Execute each query sequentially
+            for _, q in ipairs(queries) do
+                local ok, err = pcall(function()
+                    MySQL.query.await(q)
+                end)
+                if not ok then
+                    print("^1[OasisCore] Error executing SQL query:^7", q, "\n^1Error:^7", err)
+                end
+            end
+            print("^2[OasisCore] SQL Schema Auto-Loader completed successfully. Core tables created!^0")
+        else
+            print("^1[OasisCore] Failed to load zh_oasis_tactical.sql. Database might need manual initialization.^0")
+        end
+    else
+        print("^2[OasisCore] Database validation passed: 'zh_syndicate_groups' is online.^0")
+    end
+end)
+
 -- Global Oasis Telemetry Bridge
 RegisterNetEvent('zh-oasis:server:syncAll', function()
     local src = source

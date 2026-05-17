@@ -1038,4 +1038,13 @@ exports('forceOpenInventory', function(source, type, id)
     -- Stub compatibility
 end)
 
+exports('registerHook', function(event, cb, options)
+    -- Stub compatibility
+    return 1
+end)
+
+exports('RegisterShop', function(shopType, shopDetails)
+    -- Stub compatibility
+end)
+
 print("[^2Custom Inventory^0] Server loaded with ox_inventory Compatibility Layer")
