@@ -5,7 +5,7 @@ import {
   Package, Cpu, Ghost, Layers, Map as MapIcon, 
   ChevronRight, Activity, Wallet, Hammer, FlaskConical,
   Truck, Search, Radio, Terminal, Sparkles, UserCheck,
-  RefreshCw, Wifi, WifiOff, Moon, Pipette
+  RefreshCw, Wifi, WifiOff, Moon, Pipette, FileText, Flame, Droplet, BookOpen
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import './index.css';
@@ -55,6 +55,49 @@ const cityCategories = [
       { name: "Collectibles", items: ["Pokemon Cards", "Luxury Watches", "Custom Chains"] },
       { name: "The Unexplained", items: ["Mystic Quests", "Multiversal Puzzles", "Black Sites"] }
     ]
+  }
+];
+
+const protocolData = [
+  {
+    title: "Livestock & Agriculture",
+    desc: "Harvest raw materials from deployed animals and crops to fuel the culinary economy.",
+    icon: <Database className="w-6 h-6 text-green-400" />,
+    color: "border-green-400/30",
+    headerColor: "text-green-400",
+    steps: [
+      { name: "Deploy Livestock", text: "Purchase animal bait and use it via ox_inventory to spawn a cow or chicken (max 2 cows/3 chickens per player)." },
+      { name: "Harvesting Beef/Chicken", text: "Equip a combat knife and use the 'Target' menu (Alt/Eye) on the animal to harvest raw meat." },
+      { name: "Milking / Egg Collection", text: "Use an Empty Bucket on a live cow to gather Milk, or search chicken coops for Fresh Eggs." }
+    ],
+    items: ["Combat Knife", "Empty Bucket", "Animal Bait"]
+  },
+  {
+    title: "Culinary Operations",
+    desc: "Convert raw agricultural goods into high-tier meals using restaurant stoves.",
+    icon: <Flame className="w-6 h-6 text-orange-400" />,
+    color: "border-orange-400/30",
+    headerColor: "text-orange-400",
+    steps: [
+      { name: "Locate a Stove", text: "Head to any major restaurant (e.g., Burgershot) and approach the kitchen grills." },
+      { name: "Access Crafting", text: "Use the Target menu to open the Culinary Station." },
+      { name: "Cook Gourmet Burger", text: "Requires: 1x Raw Beef, 1x Bread. Grants major stamina and hunger regeneration." },
+      { name: "Cook Fried Chicken", text: "Requires: 1x Raw Chicken, 1x Flour. Grants moderate health boost." }
+    ],
+    items: ["Raw Beef", "Raw Chicken", "Bread", "Flour"]
+  },
+  {
+    title: "POS & Business Invoicing",
+    desc: "Process payments securely using the new Point of Sale system.",
+    icon: <Wallet className="w-6 h-6 text-yellow-400" />,
+    color: "border-yellow-400/30",
+    headerColor: "text-yellow-400",
+    steps: [
+      { name: "Open Register", text: "Employees can use the Target menu on any cash register to open the POS system." },
+      { name: "Issue Invoice", text: "Enter the customer's Server ID, amount, and reason. This sends a direct prompt to their screen." },
+      { name: "Customer Payment", text: "The customer will receive an ox_lib dialog asking them to Confirm or Reject the charge." }
+    ],
+    items: ["Business Whitelist", "Customer Server ID"]
   }
 ];
 
@@ -131,7 +174,7 @@ const App = () => {
           <span className="font-display text-2xl font-black tracking-tighter neon-text">RANSOM NEXUS</span>
         </div>
         <div className="flex gap-8 font-semibold text-[10px] uppercase tracking-[0.2em]">
-          {['home', 'nexus', 'tactical', 'puzzles'].map((section) => (
+          {['home', 'nexus', 'tactical', 'puzzles', 'intel'].map((section) => (
             <button 
               key={section}
               onClick={() => setActiveSection(section)}
@@ -334,51 +377,112 @@ const App = () => {
             </motion.section>
           )}
 
-          {activeSection === 'puzzles' && (
-            <motion.section 
-              key="puzzles"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="text-center py-12"
-            >
-               <div className="flex justify-center gap-4 mb-8">
-                  <Moon className="w-12 h-12 text-purple-400" />
-                  <Pipette className="w-12 h-12 text-purple-400" />
-               </div>
-               <h2 className="text-5xl font-black mb-4 tracking-tight uppercase">Mystic Anomalies</h2>
-               <p className="text-white/40 max-w-2xl mx-auto mb-16 uppercase tracking-[0.2em] text-[10px]">Shadow Rites & Alchemical Tears Detected</p>
-               
-               <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                 {puzzles.length > 0 ? puzzles.map((p, i) => (
-                   <div key={i} className="glass p-8 border-purple-400/30 text-left relative overflow-hidden group">
-                     <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-100 transition-opacity">
-                       <Sparkles className="w-12 h-12 text-purple-400" />
-                     </div>
-                     <div className="flex justify-between items-center mb-6">
-                       <span className="px-3 py-1 bg-purple-400/20 text-purple-400 text-[10px] font-black rounded-full uppercase tracking-widest">Rift Active</span>
-                       <span className="text-[10px] text-white/20 font-black">FREQ: {p.id.slice(0, 4)}</span>
-                     </div>
-                     <h3 className="text-2xl font-black mb-2 uppercase tracking-tighter">{p.puzzle_name}</h3>
-                     <div className="space-y-2 mt-8">
-                       <div className="flex justify-between text-[10px] font-black uppercase">
-                         <span className="text-purple-400">Cohesion: {p.stability}%</span>
-                         <span className="text-white/40">Phase {p.current_stage} / {p.max_stages}</span>
-                       </div>
-                       <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
-                         <div className="bg-purple-400 h-full transition-all duration-1000" style={{ width: `${(p.current_stage / p.max_stages) * 100}%` }} />
-                       </div>
-                     </div>
-                   </div>
-                 )) : (
-                    <div className="glass p-8 border-white/5 text-left opacity-40 grayscale flex flex-col justify-center items-center text-center col-span-2">
-                      <Lock className="w-8 h-8 text-white/20 mb-4" />
-                      <h3 className="text-lg font-black uppercase tracking-widest text-white/20">Reality Stabilized</h3>
-                      <p className="text-[10px] uppercase font-black text-white/10 mt-2">No active Alchemical tears detected</p>
+           {activeSection === 'puzzles' && (
+             <motion.section 
+               key="puzzles"
+               initial={{ opacity: 0, x: 20 }}
+               animate={{ opacity: 1, x: 0 }}
+               className="text-center py-12"
+             >
+                <div className="flex justify-center gap-4 mb-8">
+                   <Moon className="w-12 h-12 text-purple-400" />
+                   <Pipette className="w-12 h-12 text-purple-400" />
+                </div>
+                <h2 className="text-5xl font-black mb-4 tracking-tight uppercase">Mystic Anomalies</h2>
+                <p className="text-white/40 max-w-2xl mx-auto mb-16 uppercase tracking-[0.2em] text-[10px]">Shadow Rites & Alchemical Tears Detected</p>
+                
+                <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                  {puzzles.length > 0 ? puzzles.map((p, i) => (
+                    <div key={i} className="glass p-8 border-purple-400/30 text-left relative overflow-hidden group">
+                      <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-100 transition-opacity">
+                        <Sparkles className="w-12 h-12 text-purple-400" />
+                      </div>
+                      <div className="flex justify-between items-center mb-6">
+                        <span className="px-3 py-1 bg-purple-400/20 text-purple-400 text-[10px] font-black rounded-full uppercase tracking-widest">Rift Active</span>
+                        <span className="text-[10px] text-white/20 font-black">FREQ: {p.id.slice(0, 4)}</span>
+                      </div>
+                      <h3 className="text-2xl font-black mb-2 uppercase tracking-tighter">{p.puzzle_name}</h3>
+                      <div className="space-y-2 mt-8">
+                        <div className="flex justify-between text-[10px] font-black uppercase">
+                          <span className="text-purple-400">Cohesion: {p.stability}%</span>
+                          <span className="text-white/40">Phase {p.current_stage} / {p.max_stages}</span>
+                        </div>
+                        <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                          <div className="bg-purple-400 h-full transition-all duration-1000" style={{ width: `${(p.current_stage / p.max_stages) * 100}%` }} />
+                        </div>
+                      </div>
                     </div>
-                 )}
-               </div>
-            </motion.section>
-          )}
+                  )) : (
+                     <div className="glass p-8 border-white/5 text-left opacity-40 grayscale flex flex-col justify-center items-center text-center col-span-2">
+                       <Lock className="w-8 h-8 text-white/20 mb-4" />
+                       <h3 className="text-lg font-black uppercase tracking-widest text-white/20">Reality Stabilized</h3>
+                       <p className="text-[10px] uppercase font-black text-white/10 mt-2">No active Alchemical tears detected</p>
+                     </div>
+                  )}
+                </div>
+             </motion.section>
+           )}
+
+           {activeSection === 'intel' && (
+             <motion.section 
+               key="intel"
+               initial={{ opacity: 0, scale: 0.98 }}
+               animate={{ opacity: 1, scale: 1 }}
+               className="space-y-12"
+             >
+                <div className="flex justify-between items-end mb-12">
+                  <div>
+                    <h2 className="text-6xl font-black mb-2 uppercase flex items-center gap-4">
+                      <BookOpen className="w-12 h-12 text-cyan-400" /> Operational Intel
+                    </h2>
+                    <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">Declassified Framework Documentation & Crafting Recipes</p>
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-3 gap-8">
+                  {protocolData.map((proto, i) => (
+                    <motion.div 
+                      key={i}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.1 }}
+                      className={`glass p-8 border-t-4 ${proto.color} flex flex-col`}
+                    >
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="p-3 bg-white/5 rounded-lg">
+                          {proto.icon}
+                        </div>
+                        <h3 className={`text-xl font-black uppercase ${proto.headerColor}`}>{proto.title}</h3>
+                      </div>
+                      <p className="text-sm text-white/60 mb-8 leading-relaxed font-medium">{proto.desc}</p>
+                      
+                      <div className="space-y-6 flex-grow mb-8">
+                        {proto.steps.map((step, j) => (
+                          <div key={j} className="relative pl-6 border-l border-white/10">
+                            <span className={`absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-white/10 border-2 border-[var(--bg-main)]`} />
+                            <h4 className="text-xs font-black uppercase tracking-widest text-white/80 mb-1">{step.name}</h4>
+                            <p className="text-[11px] text-white/40 leading-relaxed uppercase font-bold">{step.text}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="pt-6 border-t border-white/10">
+                        <h4 className="text-[9px] font-black uppercase text-white/30 mb-3 tracking-[0.2em] flex items-center gap-2">
+                          <Package className="w-3 h-3" /> Required / Acquired Items
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {proto.items.map((item, idx) => (
+                            <span key={idx} className="px-3 py-1.5 bg-white/5 border border-white/5 text-[10px] uppercase font-black tracking-widest rounded text-white/60 hover:text-white hover:border-white/20 transition-all cursor-default">
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+             </motion.section>
+           )}
         </AnimatePresence>
       </main>
 
