@@ -37,6 +37,7 @@ RegisterNUICallback('closeUI', function(data, cb)
         SetNuiFocus(false, false)
     end
     if ui == 'inventory' or ui == 'all' then
+        isInventoryOpen = false
         exports.ox_inventory:closeInventory()
     end
     if ui == 'all' then SetNuiFocus(false, false) end
