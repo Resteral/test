@@ -29,6 +29,7 @@ files {
     'html/style.css',
     'html/inventory.js',
     'html/backpack.js',
+    'html/images/*.png',
 }
 
 exports {
