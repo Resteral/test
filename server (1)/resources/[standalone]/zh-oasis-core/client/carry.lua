@@ -194,3 +194,168 @@ CreateThread(function()
         end
     end
 end)
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- BODY CARRY SYSTEM
+-- Carry downed / dead players on your shoulder.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+local carryingBody  = false
+local carriedPlayer = nil
+local carriedPed    = nil
+local beingCarried  = false
+
+local CARRY_DICT  = 'anim@escape@cop_drag'
+local CARRY_CLIP  = 'idle_a'
+local VICTIM_DICT = 'missambulance'
+local VICTIM_CLIP = 'victim_carried_idle'
+
+-- ─────────────────────────────────────────────────
+-- START CARRYING A BODY
+-- ─────────────────────────────────────────────────
+local function StartCarryingBody(targetServerId)
+    if carryingBody or carryingProp then return end
+
+    local targetPlayer = GetPlayerFromServerId(targetServerId)
+    local targetPed    = GetPlayerPed(targetPlayer)
+    if not DoesEntityExist(targetPed) then return end
+
+    carryingBody  = true
+    carriedPlayer = targetServerId
+    carriedPed    = targetPed
+
+    local myPed = PlayerPedId()
+
+    RequestAnimDict(CARRY_DICT)
+    while not HasAnimDictLoaded(CARRY_DICT) do Wait(10) end
+
+    -- Tell target they are being carried
+    TriggerServerEvent('zh-oasis:server:setBeingCarried', targetServerId, true)
+
+    -- Shoulder carry anim on self
+    TaskPlayAnim(myPed, CARRY_DICT, CARRY_CLIP, 8.0, -8.0, -1, 49, 0, false, false, false)
+
+    -- Attach target ped to right-shoulder bone
+    AttachEntityToEntity(
+        targetPed, myPed,
+        GetPedBoneIndex(myPed, 24818),
+        0.35, 0.65, 0.2,
+        0.0, 0.0, 0.0,
+        true, true, false, true, 1, true
+    )
+
+    -- Tell target client to play victim anim
+    TriggerServerEvent('zh-oasis:server:forceBodyAnim', targetServerId, VICTIM_DICT, VICTIM_CLIP)
+
+    CreateThread(function()
+        while carryingBody do
+            Wait(0)
+            DisableControlAction(0, 21, true)
+            DisableControlAction(0, 24, true)
+            DisableControlAction(0, 25, true)
+            lib.showTextUI('[G] Lay Down Gently  |  [X] Drop Roughly')
+
+            if IsControlJustPressed(0, 47) then    -- G
+                StopCarryingBody(false)
+            elseif IsControlJustPressed(0, 73) then -- X
+                StopCarryingBody(true)
+            end
+        end
+        lib.hideTextUI()
+    end)
+end
+
+-- ─────────────────────────────────────────────────
+-- STOP CARRYING A BODY
+-- ─────────────────────────────────────────────────
+function StopCarryingBody(rough)
+    if not carryingBody then return end
+
+    local myPed    = PlayerPedId()
+    local target   = carriedPed
+    local targetId = carriedPlayer
+
+    if target and DoesEntityExist(target) then
+        DetachEntity(target, true, rough)
+        if rough then
+            local fwd = GetEntityForwardVector(myPed)
+            SetEntityVelocity(target, fwd.x * 3.0, fwd.y * 3.0, 1.5)
+            SetPedToRagdoll(target, 2000, 2000, 0, false, false, false)
+        else
+            PlaceObjectOnGroundProperly(target)
+        end
+    end
+
+    TriggerServerEvent('zh-oasis:server:setBeingCarried', targetId, false)
+    ClearPedTasks(myPed)
+
+    carryingBody  = false
+    carriedPlayer = nil
+    carriedPed    = nil
+end
+
+-- ─────────────────────────────────────────────────
+-- VICTIM-SIDE: receive carry state
+-- ─────────────────────────────────────────────────
+RegisterNetEvent('zh-oasis:client:setBeingCarried', function(state)
+    beingCarried = state
+    if state then
+        CreateThread(function()
+            while beingCarried do
+                Wait(0)
+                DisableAllControlActions(0)
+            end
+        end)
+    end
+end)
+
+RegisterNetEvent('zh-oasis:client:forceBodyAnim', function(dict, clip)
+    RequestAnimDict(dict)
+    while not HasAnimDictLoaded(dict) do Wait(10) end
+    TaskPlayAnim(cache.ped, dict, clip, 8.0, -8.0, -1, 49, 0, false, false, false)
+end)
+
+-- ─────────────────────────────────────────────────
+-- OX_TARGET: Carry Body on downed players
+-- ─────────────────────────────────────────────────
+CreateThread(function()
+    local registered = {}
+
+    while true do
+        Wait(1000)
+        if not carryingBody then
+            local myPed    = PlayerPedId()
+            local myCoords = GetEntityCoords(myPed)
+
+            for _, playerId in ipairs(GetActivePlayers()) do
+                local tPed = GetPlayerPed(playerId)
+                if tPed ~= myPed and DoesEntityExist(tPed) then
+                    local serverId = GetPlayerServerId(playerId)
+                    local dist     = #(myCoords - GetEntityCoords(tPed))
+                    local state    = Player(playerId).state
+                    local isDowned = IsEntityDead(tPed)
+                        or state.isLaststand == true
+                        or state.isDead == true
+
+                    if isDowned and dist < 12.0 and not registered[tPed] then
+                        exports.ox_target:addLocalEntity(tPed, {
+                            {
+                                name     = 'carry_body_' .. serverId,
+                                icon     = 'fas fa-person-carry-box',
+                                label    = 'Carry Body',
+                                distance = 2.0,
+                                onSelect = function()
+                                    StartCarryingBody(serverId)
+                                end
+                            }
+                        })
+                        registered[tPed] = true
+                    elseif not isDowned and registered[tPed] then
+                        exports.ox_target:removeLocalEntity(tPed)
+                        registered[tPed] = nil
+                    end
+                end
+            end
+        end
+    end
+end)
