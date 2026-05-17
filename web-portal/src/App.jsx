@@ -101,6 +101,67 @@ const protocolData = [
   }
 ];
 
+const dossierDetails = {
+  "Dynamic Tracking": { req: "GPS Tracker", desc: "Attach to high-value vehicles to stream live coordinates directly to your tactical hub." },
+  "Encrypted Comms": { req: "Encrypted Radio", desc: "Tune into hidden frequencies to communicate securely without law enforcement interception." },
+  "Laundered Currency": { req: "Marked Bills", desc: "Take marked bills to The Ghost in the industrial district to exchange them for clean, usable cash." },
+  "Rare Acquisitions": { req: "Crypto", desc: "Purchase experimental high-tier weapons and tools directly from the Dark Web marketplace." },
+  "Vangelico Heist": { req: "Blowtorch, Thermal Charge", desc: "Breach the jewelry store ventilation, disable the alarm panels, and smash the cases." },
+  "Armored Robbery": { req: "C4 Explosive", desc: "Ambush the moving armored transport, eliminate the guards, and blow the back doors." },
+  "Easy Robbery": { req: "Lockpick", desc: "Crack the safes in local convenience stores for a quick payout and moderate heat." },
+  "Jewelry System": { req: "Raw Gems", desc: "Melt down stolen jewelry into raw components for high-level crafting." },
+  "Drug Lab Pro": { req: "Methylamine", desc: "Cook high-purity methamphetamine in hidden underground laboratories. Requires constant temperature monitoring." },
+  "Weed Rolling": { req: "Weed Bud, Rolling Paper", desc: "Process harvested cannabis into joints. Consuming grants temporary armor regeneration." },
+  "Drug Selling": { req: "Packaged Narcotics", desc: "Distribute your product to corner NPCs. Be ready to run if they alert the authorities." },
+  "Smuggling Ops": { req: "Boat/Plane", desc: "Transport bulk shipments of illegal goods across the state border to foreign buyers." },
+  "Turf Elite": { req: "Gang Whitelist", desc: "Capture territory zones to increase your gang's passive income and influence." },
+  "Turf Pro": { req: "Gang Rep", desc: "Defend your captured zones from rival syndicate attacks in coordinated shootouts." },
+  "Syndicate Turf": { req: "Alliance", desc: "Form temporary truces with other factions to control major city sectors." },
+  "Empire Ops": { req: "Max Rep", desc: "Manage your criminal empire's entire logistics pipeline from a centralized boss menu." },
+  "Hacker OS": { req: "Hacking Laptop", desc: "Connect to secure networks to disable security cameras or unlock electronic doors." },
+  "USB Exploits": { req: "Encrypted USB", desc: "Plug into ATMs to initiate a skimming minigame. High risk of police dispatch." },
+  "Card Hacking": { req: "Skimmer", desc: "Clone credit cards from unsuspecting targets to drain their bank accounts." },
+  "Market Intel": { req: "VPN Access", desc: "View live fluctuations in the illegal goods market to sell your product at peak prices." },
+  "Oasis Tactical Core": { req: "Tactical Device", desc: "Access the main UI interface for all squads, missions, and biological telemetry." },
+  "Squads": { req: "None", desc: "Create a tactical squad, invite members, and share live map pings and health statuses." },
+  "Threat Monitor": { req: "None", desc: "Watch the active police alert level and adapt your criminal operations accordingly." },
+  "Messenger": { req: "Encrypted Phone", desc: "Send secure, untraceable text messages to other operatives in the city." },
+  "Drone Delivery": { req: "Drone Remote", desc: "Call in an autonomous drone to deliver emergency supplies or illegal drops to your location." },
+  "Supply Drops": { req: "Flare Gun", desc: "Signal a high-altitude cargo drop containing heavy weapons. Expect heavy resistance." },
+  "Remote Surveillance": { req: "Camera Feed", desc: "Access the city's CCTV network to scout locations before hitting them." },
+  "Web Bridge": { req: "None", desc: "Synchronizes your in-game status directly with this web portal." },
+  "Debug Suite": { req: "Admin Access", desc: "Developer tools to monitor server performance, entity counts, and network latency." },
+  "Leaderboard Sync": { req: "None", desc: "Tracks your global ranking in kills, heists completed, and total wealth." },
+  "Mining": { req: "Pickaxe", desc: "Strike rock deposits in the quarry to extract unrefined ores and rare minerals." },
+  "Forestry": { req: "Chainsaw", desc: "Cut down marked trees in the northern forests to harvest timber logs." },
+  "Agriculture": { req: "Seeds, Water", desc: "Plant crops in fertile soil, water them, and wait for them to fully grow before harvesting." },
+  "Livestock Harvesting": { req: "Combat Knife", desc: "Deploy animal bait, then harvest meat or use buckets for milk." },
+  "Weapon Manuf": { req: "Metal Scrap, Blueprints", desc: "Assemble firearms at a weapons workbench using raw industrial materials." },
+  "Crafting NUI": { req: "Workbench", desc: "Access the general crafting interface to build tools, attachments, and utility items." },
+  "Tailor Elite": { req: "Fabric", desc: "Sew custom designer clothing and tactical gear with unique stat bonuses." },
+  "Cooking Elite": { req: "Stove, Ingredients", desc: "Prepare high-tier meals that provide long-lasting buffs to health and stamina." },
+  "Job Cleaner": { req: "Mop, Trash Bag", desc: "Accept sanitation contracts to clean up the city. A great legal starting job." },
+  "Waste Management": { req: "Garbage Truck", desc: "Drive the collection routes. Occasionally find discarded valuables in the trash." },
+  "Banking Elite": { req: "Bank Account", desc: "Manage your finances, transfer funds, and secure your wealth from robberies." },
+  "Auction House": { req: "None", desc: "Bid on rare vehicles, seized properties, and exclusive items in a live player market." },
+  "Bitcoin Mining": { req: "GPU Rack, Cooling", desc: "Set up a server farm to passively generate cryptocurrency. Requires high power." },
+  "Home Income": { req: "Property", desc: "Rent out your owned properties to generate passive daily income." },
+  "Alchemy Synthesis": { req: "Alchemical Table", desc: "Combine mystic herbs and rare elements to create powerful, reality-bending elixirs." },
+  "Shadow Rites": { req: "Grimoire", desc: "Perform ancient rituals at specific moon phases to unlock hidden server events." },
+  "Elixir Brewing": { req: "Vials, Reagents", desc: "Brew temporary stat-boosting potions. Warning: May cause extreme hallucinations." },
+  "Mystic Herbs": { req: "Sickle", desc: "Forage for rare glowing flora in the deep wilderness during night hours." },
+  "Executive Housing": { req: "Millions", desc: "Purchase ultra-luxury penthouses with functional vaults, garages, and helipads." },
+  "Luxury Boutique": { req: "None", desc: "Shop for the most expensive designer clothing to flaunt your wealth." },
+  "Elite Store": { req: "VIP Access", desc: "A restricted marketplace offering the finest vehicles and premium assets." },
+  "Beauty Elite": { req: "None", desc: "Access high-end salons for custom hairstyles, tattoos, and character customization." },
+  "Pokemon Cards": { req: "Booster Pack", desc: "Open packs to collect rare holographic cards. Trade them with other players." },
+  "Luxury Watches": { req: "Rolex", desc: "Equip expensive watches that visibly display on your character model." },
+  "Custom Chains": { req: "Gold, Diamonds", desc: "Commission a jeweler to create a personalized, iced-out chain for your gang." },
+  "Mystic Quests": { req: "None", desc: "Follow cryptic clues left by the admins to uncover the deepest lore of Ransom." },
+  "Multiversal Puzzles": { req: "High IQ", desc: "Solve complex environmental puzzles that span across different dimensions." },
+  "Black Sites": { req: "Keycard", desc: "Infiltrate heavily guarded, unmapped military facilities to steal classified tech." }
+};
+
 const App = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [glitch, setGlitch] = useState(false);
@@ -203,9 +264,15 @@ const App = () => {
                   <div>
                     <h3 className="text-xs font-black uppercase text-white/40 mb-4 tracking-widest border-b border-white/10 pb-2">Operational Parameters</h3>
                     <p className="text-sm text-white/70 leading-relaxed">
-                      This module is actively monitored by the Ransom Core Network. Ensure all required dependencies and items are equipped before initiating operations. 
-                      Unauthorized access to {selectedDossier.name} subsystems will result in immediate network retaliation.
+                      {dossierDetails[selectedDossier.name] ? dossierDetails[selectedDossier.name].desc : `This module is actively monitored by the Ransom Core Network. Ensure all required dependencies and items are equipped before initiating operations. Unauthorized access to ${selectedDossier.name} subsystems will result in immediate network retaliation.`}
                     </p>
+                    
+                    <div className="mt-6 p-4 border border-cyan-400/20 bg-cyan-400/5 rounded">
+                      <h4 className="text-[10px] font-black tracking-widest uppercase text-cyan-400 mb-2">Required Equipment</h4>
+                      <div className="text-xs text-white/80 font-mono uppercase">
+                        {dossierDetails[selectedDossier.name] ? dossierDetails[selectedDossier.name].req : "N/A"}
+                      </div>
+                    </div>
                   </div>
                   <div className="glass p-6 bg-black/40 border-white/5">
                     <h3 className="text-[10px] font-black uppercase text-cyan-400 mb-4 tracking-widest flex items-center gap-2">
