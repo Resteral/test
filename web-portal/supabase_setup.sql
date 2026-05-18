@@ -1,65 +1,70 @@
--- Ransom City Supabase Initialization Script
--- Run this in your Supabase SQL Editor
+-- BuildFlow Construction Manager - Supabase Database Schema
+-- Run this script inside your Supabase SQL Editor to prepare your remote database for synchronization.
 
--- 1. Create Heists Table
-CREATE TABLE IF NOT EXISTS public.heists (
+-- =========================================================================
+-- 1. BUILDFLOW PARTNERS (Certified Brand Logos for Partner Marquee)
+-- =========================================================================
+
+CREATE TABLE IF NOT EXISTS public.buildflow_partners (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
-    heist_type TEXT NOT NULL,
-    leader TEXT NOT NULL,
-    status TEXT DEFAULT 'planned' CHECK (status IN ('planned', 'active', 'completed', 'failed')),
-    reward_pool BIGINT DEFAULT 0,
-    planned_at TIMESTAMP WITH TIME ZONE
+    name TEXT NOT NULL,
+    logo_url TEXT NOT NULL
 );
 
--- 2. Create Multiversal Puzzles Table
-CREATE TABLE IF NOT EXISTS public.puzzles (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    puzzle_name TEXT NOT NULL,
-    current_stage INTEGER DEFAULT 1,
-    max_stages INTEGER NOT NULL,
-    stability INTEGER DEFAULT 100,
-    solved_by TEXT,
-    last_update TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
+-- Enable Row Level Security (RLS)
+ALTER TABLE public.buildflow_partners ENABLE ROW LEVEL SECURITY;
+
+-- Create Public Access Policies
+DROP POLICY IF EXISTS "Allow public read access on partners" ON public.buildflow_partners;
+CREATE POLICY "Allow public read access on partners" ON public.buildflow_partners FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow public insert access on partners" ON public.buildflow_partners;
+CREATE POLICY "Allow public insert access on partners" ON public.buildflow_partners FOR INSERT WITH CHECK (true);
+
+
+-- Seed default construction certified partners
+INSERT INTO public.buildflow_partners (name, logo_url) VALUES 
+('Apex Steel Framing', 'https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=80&h=80&fit=crop'),
+('Titan Concrete Industries', 'https://images.unsplash.com/photo-1590069261209-f8e9b8642343?w=80&h=80&fit=crop'),
+('Lumina Smart Wiring', 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=80&h=80&fit=crop'),
+('Metropolis Lumber Group', 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?w=80&h=80&fit=crop')
+ON CONFLICT DO NOTHING;
+
+
+-- =========================================================================
+-- 2. BUILDFLOW JOBS (Contractor Sheets, Milestones, and Invoice Lists)
+-- =========================================================================
+
+CREATE TABLE IF NOT EXISTS public.buildflow_jobs (
+    id TEXT PRIMARY KEY, -- Stores the User Session ID (buildflow_session.id)
+    jobs JSONB DEFAULT '[]'::jsonb NOT NULL, -- JSONB Array containing all construction projects, client profiles, milestones & invoices
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 3. Create Storage Table (Sync for Stashes)
-CREATE TABLE IF NOT EXISTS public.storage (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    owner_identifier TEXT NOT NULL,
-    stash_name TEXT NOT NULL,
-    items JSONB DEFAULT '[]'::jsonb,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
-);
+-- Enable Row Level Security (RLS)
+ALTER TABLE public.buildflow_jobs ENABLE ROW LEVEL SECURITY;
 
--- 4. Create Server Status Table
-CREATE TABLE IF NOT EXISTS public.server_status (
-    id INTEGER PRIMARY KEY DEFAULT 1,
-    players_online INTEGER DEFAULT 0,
-    active_events TEXT[] DEFAULT '{}',
-    uptime TEXT,
-    last_heartbeat TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
-);
+-- Create Public Access Policies (allowing full sync operations)
+DROP POLICY IF EXISTS "Allow public read access on jobs" ON public.buildflow_jobs;
+CREATE POLICY "Allow public read access on jobs" ON public.buildflow_jobs FOR SELECT USING (true);
 
--- Enable Realtime for these tables
-ALTER PUBLICATION supabase_realtime ADD TABLE heists;
-ALTER PUBLICATION supabase_realtime ADD TABLE puzzles;
-ALTER PUBLICATION supabase_realtime ADD TABLE server_status;
+DROP POLICY IF EXISTS "Allow public insert access on jobs" ON public.buildflow_jobs;
+CREATE POLICY "Allow public insert access on jobs" ON public.buildflow_jobs FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update access on jobs" ON public.buildflow_jobs;
+CREATE POLICY "Allow public update access on jobs" ON public.buildflow_jobs FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Allow public delete access on jobs" ON public.buildflow_jobs;
+CREATE POLICY "Allow public delete access on jobs" ON public.buildflow_jobs FOR DELETE USING (true);
 
 
--- CCTV Feed Infrastructure
-CREATE TABLE public.cctv_feeds (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    owner VARCHAR(255) NOT NULL,
-    property_name VARCHAR(255) NOT NULL,
-    snapshot_url TEXT,
-    status VARCHAR(50) DEFAULT 'online', -- 'online', 'disabled', 'offline'
-    telemetry JSONB DEFAULT '{}'::jsonb,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc', now())
-);
+-- =========================================================================
+-- 3. REALTIME REPLICATION CONFIGURATION
+-- =========================================================================
 
-ALTER TABLE public.cctv_feeds ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow public read access on cctv" ON public.cctv_feeds FOR SELECT USING (true);
-CREATE POLICY "Allow public insert access on cctv" ON public.cctv_feeds FOR INSERT WITH CHECK (true);
-CREATE POLICY "Allow public update access on cctv" ON public.cctv_feeds FOR UPDATE USING (true);
-
+-- Re-create publication or append tables if publication exists
+DROP PUBLICATION IF EXISTS supabase_realtime;
+CREATE PUBLICATION supabase_realtime FOR TABLE 
+    public.buildflow_partners,
+    public.buildflow_jobs;
