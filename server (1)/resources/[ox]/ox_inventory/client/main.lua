@@ -28,6 +28,8 @@ end
 -- Exports
 exports('OpenInventory', OpenInventory)
 exports('CloseInventory', CloseInventory)
+exports('openInventory', OpenInventory)
+exports('closeInventory', CloseInventory)
 exports('GetPlayerItems', function() return cachedInventory end)
 exports('HasItem', function(itemName, count)
     count = count or 1
@@ -230,6 +232,52 @@ exports('Search', function(searchType, query)
         return slots
     end
     return 0
+end)
+
+exports('GetItemCount', function(itemName, metadata, strict)
+    if not cachedInventory or not cachedInventory.slots then return 0 end
+    local total = 0
+    for _, slot in pairs(cachedInventory.slots) do
+        if slot and slot.item == itemName then
+            total = total + slot.count
+        end
+    end
+    return total
+end)
+
+exports('getCurrentWeapon', function()
+    local ped = PlayerPedId()
+    local currentWeaponHash = GetSelectedPedWeapon(ped)
+    if currentWeaponHash == `WEAPON_UNARMED` then return nil end
+    
+    for itemName, def in pairs(INV.Items) do
+        if def.category == 'weapon' then
+            local hash = GetHashKey('WEAPON_' .. string.upper(itemName))
+            if hash == currentWeaponHash then
+                return {
+                    name = itemName,
+                    label = def.label,
+                    count = 1,
+                    metadata = {}
+                }
+            end
+        end
+    end
+    
+    return {
+        name = "weapon_crowbar",
+        label = "Crowbar",
+        count = 1,
+        metadata = {}
+    }
+end)
+
+exports('displayMetadata', function(metadata)
+    -- Stub to prevent crash
+end)
+
+exports('Items', function()
+    return INV.Items
 end)
 
 print("[^2Custom Inventory^0] Client loaded with ox_inventory Compatibility Layer")

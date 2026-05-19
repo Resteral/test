@@ -33,7 +33,11 @@ CreateThread(function()
             print("^1[OasisCore] Failed to load zh_oasis_tactical.sql. Database might need manual initialization.^0")
         end
     else
-        print("^2[OasisCore] Database validation passed: 'zh_syndicate_groups' is online.^0")
+        print("^2[OasisCore] Database validation passed: 'zh_syndicate_groups' is online. Self-healing columns...^0")
+        pcall(function()
+            MySQL.query.await("ALTER TABLE `zh_operative_stats` ADD COLUMN IF NOT EXISTS `missions_completed` INT DEFAULT 0")
+            MySQL.query.await("ALTER TABLE `zh_drug_market_standing` ADD COLUMN IF NOT EXISTS `total_revenue_earned` INT DEFAULT 0")
+        end)
     end
 end)
 
@@ -241,4 +245,23 @@ RegisterNetEvent('zh-oasis:server:kickFromGroup', function(targetId)
 end)
 
 -- ── RC Transfer (Handled centrally in server/banking.lua) ──────────
+
+-- ── Initiate Custom Call Notification ──────────────────────────────
+RegisterNetEvent('zh-phone:server:initiateCall', function(targetId, targetName)
+    local src = source
+    local player = qbx:GetPlayer(src)
+    local target = qbx:GetPlayer(targetId)
+    if not player or not target then return end
+
+    local callerName = player.PlayerData.charinfo.firstname .. ' ' .. player.PlayerData.charinfo.lastname
+    
+    TriggerClientEvent('ox_lib:notify', targetId, {
+        title = 'INCOMING SECURE LINK',
+        description = callerName .. ' is dialing you on a secure channel...',
+        type = 'info',
+        duration = 10000
+    })
+
+    TriggerClientEvent('zh-phone:client:birdyNotification', targetId, callerName, 'SECURE SIGNAL DECRYPTED: Answer the cellular channel induction.')
+end)
 

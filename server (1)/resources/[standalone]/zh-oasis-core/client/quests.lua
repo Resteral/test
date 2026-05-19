@@ -284,14 +284,97 @@ local RandomQuests = {
 CreateThread(function()
     exports.ox_target:addModel(CitizenModels, {
         {
-            name = 'approach_contact',
-            icon = 'fas fa-fingerprint',
-            label = "Analyze Pedestrian Profile",
+            name = 'pickpocket_citizen',
+            icon = 'fas fa-hand-holding-usd',
+            label = "Pickpocket Citizen",
             onSelect = function(data)
-                ApproachNPC(data.entity)
+                PickpocketNPC(data.entity)
             end
         }
     })
+end)
+
+function PickpocketNPC(entity)
+    local ped = PlayerPedId()
+    
+    -- Pickpocket animation & facing
+    TaskTurnPedToFaceEntity(ped, entity, 1000)
+    Wait(200)
+    TaskPlayAnim(ped, "helper_post_office", "card_deliver", 8.0, 8.0, 2000, 48, 0, false, false, false)
+    
+    if lib.progressBar({
+        duration = 4000,
+        label = 'Pickpocketing citizen...',
+        useWhileDead = false,
+        canCancel = true,
+        disable = { move = true, combat = true }
+    }) then
+        TriggerServerEvent('zh-oasis:server:pickpocketCitizen')
+    end
+end
+
+-- Proximity scanning for civilian E interaction
+local closestPed = nil
+local closestDist = 999.0
+
+CreateThread(function()
+    while true do
+        Wait(500)
+        if not isHUDDossierActive then
+            local playerPed = PlayerPedId()
+            local playerCoords = GetEntityCoords(playerPed)
+            closestPed = nil
+            closestDist = 999.0
+
+            local peds = GetGamePool('CPed')
+            for _, ped in ipairs(peds) do
+                if DoesEntityExist(ped) and not IsPedAPlayer(ped) and not IsEntityDead(ped) then
+                    local model = GetEntityModel(ped)
+                    local isCitizen = false
+                    for _, citizenModel in ipairs(CitizenModels) do
+                        if model == citizenModel then
+                            isCitizen = true
+                            break
+                        end
+                    end
+
+                    if isCitizen then
+                        local dist = #(playerCoords - GetEntityCoords(ped))
+                        if dist < closestDist then
+                            closestDist = dist
+                            closestPed = ped
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+CreateThread(function()
+    local textUiOpen = false
+    while true do
+        if closestPed and closestDist < 3.0 and not isHUDDossierActive then
+            Wait(0)
+            if not textUiOpen then
+                lib.showTextUI('[E] Scan Pedestrian Profile', { position = 'left-center' })
+                textUiOpen = true
+            end
+
+            if IsControlJustReleased(0, 38) then -- E key
+                lib.hideTextUI()
+                textUiOpen = false
+                ApproachNPC(closestPed)
+                Wait(500) -- throttle
+            end
+        else
+            if textUiOpen then
+                lib.hideTextUI()
+                textUiOpen = false
+            end
+            Wait(300)
+        end
+    end
 end)
 
 function ApproachNPC(entity)
@@ -341,17 +424,45 @@ function CloseNPCDossierHUD()
     SendNUIMessage({ action = 'closeNPCDossier' })
 end
 
--- Proximity Distance Check Loop
+-- Proximity Distance & Screen Projection Tracking Loop
 CreateThread(function()
     while true do
-        Wait(250)
         if isHUDDossierActive then
+            Wait(0) -- Fast tick for 60fps floating screen coordinate projection
             local myPed = PlayerPedId()
             local npcEntity = currentDossierData.entity
             
-            if not DoesEntityExist(npcEntity) or IsEntityDead(npcEntity) or #(GetEntityCoords(myPed) - GetEntityCoords(npcEntity)) > 4.5 then
+            if not DoesEntityExist(npcEntity) or IsEntityDead(npcEntity) then
                 CloseNPCDossierHUD()
+            else
+                local myCoords = GetEntityCoords(myPed)
+                local npcCoords = GetEntityCoords(npcEntity)
+                local dist = #(myCoords - npcCoords)
+                
+                if dist > 4.5 then
+                    CloseNPCDossierHUD()
+                else
+                    -- Project Z-offset coords (slightly above NPC's head)
+                    local floatPos = vec3(npcCoords.x, npcCoords.y, npcCoords.z + 0.95)
+                    local onScreen, screenX, screenY = GetScreenCoordFrom3dCoords(floatPos.x, floatPos.y, floatPos.z)
+                    
+                    if onScreen then
+                        SendNUIMessage({
+                            action = 'updateDossierPosition',
+                            visible = true,
+                            x = screenX,
+                            y = screenY
+                        })
+                    else
+                        SendNUIMessage({
+                            action = 'updateDossierPosition',
+                            visible = false
+                        })
+                    end
+                end
             end
+        else
+            Wait(250)
         end
     end
 end)
@@ -478,4 +589,24 @@ end
 
 RegisterNetEvent('zh-oasis:client:approachNPC', function(entity)
     ApproachNPC(entity)
+end)
+
+RegisterNetEvent('zh-oasis:client:pickpocketAlert', function()
+    local playerPed = PlayerPedId()
+    local playerCoords = GetEntityCoords(playerPed)
+    local handle, ped = FindFirstPed()
+    local success
+    repeat
+        if DoesEntityExist(ped) and not IsPedAPlayer(ped) then
+            local dist = #(playerCoords - GetEntityCoords(ped))
+            if dist < 4.0 then
+                -- Make NPC scream and flee
+                TaskSmartFleePed(ped, playerPed, 100.0, -1, false, true)
+                PlayAmbientSpeech1(ped, "GENERIC_FRIGHTENED_HIGH", "SPEECH_PARAMS_FORCE_SHOUT")
+                break
+            end
+        end
+        success, ped = FindNextPed(handle)
+    until not success
+    EndFindPed(handle)
 end)

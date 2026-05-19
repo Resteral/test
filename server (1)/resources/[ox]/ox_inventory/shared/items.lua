@@ -505,6 +505,46 @@ INV.Items = {
     },
 
     -- ==========================================
+    -- TIERED CROWBARS
+    -- ==========================================
+    ['weapon_crowbar'] = {
+        label = 'Standard Crowbar',
+        weight = 2.0,
+        maxStack = 1,
+        category = 'weapon',
+        usable = true,
+        description = 'A heavy iron prying tool. Useful for opening wooden crates and basic lockbreaking.',
+        image = 'crowbar',
+        tier = 1,
+        pryingBonus = 0.0,
+        durability = 50,
+    },
+    ['heavy_crowbar'] = {
+        label = 'Heavy Steel Crowbar',
+        weight = 3.0,
+        maxStack = 1,
+        category = 'weapon',
+        usable = true,
+        description = 'Reinforced heavy carbon steel pry bar. Grants +20% faster breaching speed.',
+        image = 'heavy_crowbar',
+        tier = 2,
+        pryingBonus = 0.20,
+        durability = 120,
+    },
+    ['titanium_crowbar'] = {
+        label = 'Titanium Tactical Crowbar',
+        weight = 1.5,
+        maxStack = 1,
+        category = 'weapon',
+        usable = true,
+        description = 'Indestructible titanium-alloy prying tool. Grants +40% faster breaching speed and double crate loot yields.',
+        image = 'titanium_crowbar',
+        tier = 3,
+        pryingBonus = 0.40,
+        durability = 999,
+    },
+
+    -- ==========================================
     -- TIERED BAGS (Inventory expansion)
     -- ==========================================
     ['duffel_bag'] = {

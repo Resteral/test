@@ -136,6 +136,10 @@ function NegotiateSale(ped)
         return
     end
 
+    local metadata = qbx:GetPlayerData().metadata
+    local threat = metadata and metadata['zh_threat_level'] or 0.0
+    local multiplier = 1.0 + (threat / 100.0)
+
     SetNuiFocus(true, true)
     SendNUIMessage({
         action = 'openDrugSale',
@@ -144,6 +148,7 @@ function NegotiateSale(ped)
             favDrugName = favDrug.name,
             rep = rep,
             inventory = inventory,
+            multiplier = multiplier,
             hasBloodMoney = (exports.ox_inventory:Search('count', 'blood_money') > 0)
         }
     })

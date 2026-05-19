@@ -138,6 +138,25 @@ function AddItem(source, itemName, count, meta)
 end
 
 -- ============================================
+-- SET ITEM
+-- ============================================
+function SetItem(source, itemName, count, meta)
+    count = count or 0
+    meta = meta or {}
+    local inv = PlayerInventories[source]
+    if not inv then return false, "No inventory" end
+
+    local currentCount = GetItemCount(source, itemName)
+    if count == currentCount then return true end
+
+    if count < currentCount then
+        return RemoveItem(source, itemName, currentCount - count)
+    else
+        return AddItem(source, itemName, count - currentCount, meta)
+    end
+end
+
+-- ============================================
 -- REMOVE ITEM
 -- ============================================
 function RemoveItem(source, itemName, count)
@@ -1047,4 +1066,22 @@ exports('RegisterShop', function(shopType, shopDetails)
     -- Stub compatibility
 end)
 
-print("[^2Custom Inventory^0] Server loaded with ox_inventory Compatibility Layer")
+exports('SetItem', function(source, itemName, count, meta)
+    return SetItem(source, itemName, count, meta)
+end)
+
+exports('CanCarryItem', function(source, itemName, count)
+    local inv = PlayerInventories[source]
+    if not inv then return false end
+    local def = INV.GetItemDef(itemName)
+    if not def then return false end
+    local addWeight = def.weight * (count or 1)
+    local currentWeight = CalcWeight(inv)
+    return (currentWeight + addWeight) <= INV.Config.MaxWeight
+end)
+
+exports('Items', function()
+    return INV.Items
+end)
+
+print("[^2Custom Inventory^0] Server loaded with ox_inventory Compatibility Layer SetItem Patch")

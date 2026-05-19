@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USB Hacking Minigame</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <span class="title">ROOT_ACCESS_TERMINAL // USB_INTERFACE</span>
+                <span class="close-btn" id="close-btn">[X]</span>
+            </div>
+            <div class="terminal-body">
+                
+                <!-- Boot Sequence -->
+                <div id="boot-screen" class="screen hidden">
+                    <div class="console-text" id="boot-text"></div>
+                </div>
+
+                <!-- Number Sequence Game -->
+                <div id="number-game" class="screen hidden">
+                    <div class="header-text">SYSTEM OVERRIDE REQUIRED</div>
+                    <div class="sub-text">MEMORIZE AND REPLICATE THE ACCESS SEQUENCE</div>
+                    
+                    <div class="status-bar">
+                        <div class="timer">TIME: <span id="num-time">00:00</span></div>
+                        <div class="level">LEVEL: <span id="num-level">1</span>/<span id="num-total-levels">3</span></div>
+                    </div>
+
+                    <div class="number-display" id="num-display">
+                        <!-- Numbers go here -->
+                    </div>
+
+                    <div class="number-input hidden" id="num-input-container">
+                        <input type="text" id="num-input" autocomplete="off" placeholder="ENTER SEQUENCE" maxlength="10" autofocus>
+                        <button id="num-submit">EXECUTE</button>
+                    </div>
+
+                    <div class="feedback" id="num-feedback"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

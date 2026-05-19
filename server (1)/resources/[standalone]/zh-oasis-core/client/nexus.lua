@@ -20,8 +20,7 @@ function ToggleNexus()
                 description = 'Access group management and operations',
                 icon = 'fas fa-users',
                 onSelect = function()
-                    -- Legacy fallback to NUI if needed or placeholder
-                    lib.notify({title = 'Syndicate Hub', description = 'Group: ' .. (player.metadata['zh_group_name'] or "UNALIGNED"), type = 'inform'})
+                    TriggerEvent('zh-oasis:client:openUnifiedMenu')
                 end
             },
             {
@@ -196,3 +195,31 @@ RegisterNUICallback('createGroup', function(data, cb)
     end
     cb('ok')
 end)
+
+-- Beautiful Cell Manifestation Dialog and Effects
+RegisterNetEvent('zh-oasis:client:openCellCreateDialog', function()
+    local input = lib.inputDialog('MANIFEST NEW SYNDICATE CELL', {
+        {
+            type = 'input',
+            label = 'Cell Designation',
+            placeholder = 'e.g. SHADOW_UNIT',
+            required = true,
+            min = 3,
+            max = 20,
+            icon = 'fingerprint'
+        }
+    })
+
+    if not input or not input[1] then return end
+    
+    local cellName = input[1]:gsub("%s+", "_"):upper()
+    TriggerServerEvent('zh-oasis:server:submitCellCreate', cellName)
+end)
+
+RegisterNetEvent('zh-oasis:client:cellCreatedEffect', function()
+    -- Play futuristic screen flash
+    StartScreenEffect('SuccessNeutral', 0, false)
+    -- Play premium mechanical chimes
+    PlaySoundFrontend(-1, "LEADERBOARD", "HUD_MINI_GAME_SOUNDS", 1)
+end)
+

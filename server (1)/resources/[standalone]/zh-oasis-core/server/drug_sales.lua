@@ -59,6 +59,17 @@ RegisterServerEvent('zh-oasis:server:processDrugSale', function(drugName, isFav)
         end
     end
 
+    -- Threat Level Sales Payout Multiplier (Notoriety pricing up to 2.0x!)
+    local threatMultiplier = exports['zh-oasis-core']:GetThreatSalesMultiplier(src)
+    if threatMultiplier > 1.0 then
+        finalPrice = math.floor(finalPrice * threatMultiplier)
+        TriggerClientEvent('ox_lib:notify', src, {
+            title = 'NOTORIETY PRICE PREMIUM',
+            description = 'Your threat level granted a +' .. math.floor((threatMultiplier - 1.0) * 100) .. '% sales price bonus!',
+            type = 'warning'
+        })
+    end
+
     -- Process Transaction
     if exports.ox_inventory:RemoveItem(src, drugName, 1) then
         if drugName == 'ransom_drug' then
@@ -66,10 +77,26 @@ RegisterServerEvent('zh-oasis:server:processDrugSale', function(drugName, isFav)
         end
         player.Functions.AddMoney('cash', finalPrice, "drug-sale")
         
+        -- Increase player threat level on successful street narcotic deal
+        local threatGain = 6.0
+        if drugName == 'ransom_drug' then
+            threatGain = 15.0
+        end
+        exports['zh-oasis-core']:IncreasePlayerThreat(src, threatGain)
+        
         -- Update Reputation
         local newRep = math.min(rep + drugData.repGain, 1000)
         player.Functions.SetMetaData('zh_drug_rep', newRep)
         player.Functions.SetMetaData('zh_rep_drugdealer', newRep)
+
+        -- Update Sales Stats
+        local currentSalesRevenue = player.PlayerData.metadata['zh_drug_sales_revenue'] or 0
+        player.Functions.SetMetaData('zh_drug_sales_revenue', currentSalesRevenue + finalPrice)
+
+        local cid = player.PlayerData.citizenid
+        pcall(function()
+            MySQL.query.await("INSERT INTO zh_drug_market_standing (citizenid, rep_score, total_sales, total_revenue_earned) VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE total_sales = total_sales + 1, total_revenue_earned = total_revenue_earned + ?, rep_score = ?", { cid, newRep, finalPrice, finalPrice, newRep })
+        end)
         
         TriggerClientEvent('ox_lib:notify', src, {
             title = 'Deal Struck',

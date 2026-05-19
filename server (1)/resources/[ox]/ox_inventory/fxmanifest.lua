@@ -36,6 +36,8 @@ exports {
     -- Client exports
     'OpenInventory',
     'CloseInventory',
+    'openInventory',
+    'closeInventory',
     'GetPlayerItems',
     'HasItem',
     'GetEquippedBackpack',
@@ -45,6 +47,10 @@ exports {
     'GetPlayerWeight',
     'GetPlayerMaxWeight',
     'Search',
+    'GetItemCount',
+    'getCurrentWeapon',
+    'displayMetadata',
+    'Items',
 }
 
 server_exports {
@@ -52,6 +58,7 @@ server_exports {
     'GetInventory',
     'AddItem',
     'RemoveItem',
+    'SetItem',
     'HasItem',
     'GetItemCount',
     'SetInventory',
@@ -66,6 +73,8 @@ server_exports {
     'SetMaxWeight',
     'registerHook',
     'RegisterShop',
+    'CanCarryItem',
+    'Items',
 }
 
 lua54 'yes'

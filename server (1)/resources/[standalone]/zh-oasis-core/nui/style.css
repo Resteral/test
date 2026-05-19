@@ -1231,12 +1231,12 @@ body { background: transparent; overflow: hidden; }
     gap: 2px;
     z-index: 100;
     pointer-events: none;
-    background: rgba(10, 12, 18, 0.75);
-    border: 1px solid rgba(255, 149, 0, 0.25);
+    background: none;
+    border: none;
     border-radius: 8px;
     padding: 6px 10px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: none;
+    box-shadow: none;
 }
 
 #postal-badge {
@@ -1915,4 +1915,37 @@ body { background: transparent; overflow: hidden; }
 @keyframes spinDrum {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
+}
+
+/* WANTED STARS DESIGN - SLEEK AMBER MATRIX NEON */
+.wanted-stars-container {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 12px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 149, 0, 0.15);
+    box-shadow: 0 0 15px rgba(255, 149, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.wanted-star {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.15); /* Default empty star color */
+    text-shadow: none;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.wanted-star.active {
+    color: var(--ransom-amber);
+    text-shadow: 0 0 8px rgba(255, 149, 0, 0.8);
+    transform: scale(1.1);
+    animation: pulseStar 1.5s infinite alternate;
+}
+
+@keyframes pulseStar {
+    0% { transform: scale(1.1); filter: brightness(1); }
+    100% { transform: scale(1.2); filter: brightness(1.3); }
 }

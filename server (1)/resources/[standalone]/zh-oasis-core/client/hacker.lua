@@ -25,7 +25,14 @@ function InitiateUSBBreach(targetId)
     exports.qbx_core:Notify("Injecting Cryptographic Payloads...", "inform")
 
     -- Multi-Tier Security Bypass (Puzzle)
-    if lib.skillCheck({'medium', 'hard'}, {'w', 'a', 's', 'd'}) then
+    local success = nil
+    local p = promise.new()
+    exports['usb-hacking']:StartHackMinigame('number_sequence', 3, function(res)
+        p:resolve(res)
+    end)
+    success = Citizen.Await(p)
+
+    if success then
         if lib.progressBar({
             duration = 5000,
             label = 'Exfiltrating Data Manifest...',

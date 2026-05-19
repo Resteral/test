@@ -12,16 +12,17 @@ function ToggleRansomInventory()
             return 
         end
         
-        local rawItems = exports.ox_inventory:GetPlayerItems() or {}
+        local rawInv = exports.ox_inventory:GetPlayerItems() or {}
+        local slots = rawInv.slots or {}
         local items = {}
-        for _, item in pairs(rawItems) do
-            if item and item.name then
+        for slotIndex, item in pairs(slots) do
+            if item and item.item then
                 table.insert(items, {
-                    name = item.name,
-                    label = item.label,
-                    count = item.count,
-                    slot = item.slot,
-                    metadata = item.metadata
+                    name = item.item,
+                    label = item.label or item.item,
+                    count = item.count or 1,
+                    slot = slotIndex,
+                    metadata = item.meta or {}
                 })
             end
         end
@@ -128,7 +129,7 @@ RegisterNUICallback('openOxInventory', function(data, cb)
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'closeUI', ui = 'inventory' })
     SetTimeout(80, function()
-        TriggerEvent('ox_inventory:openInventory')
+        exports.ox_inventory:OpenInventory()
     end)
     cb('ok')
 end)
@@ -147,7 +148,7 @@ RegisterNUICallback('openBagFromInv', function(data, cb)
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'closeUI', ui = 'inventory' })
     SetTimeout(80, function()
-        TriggerEvent('ox_inventory:openInventory')
+        exports.ox_inventory:OpenInventory()
     end)
     cb('ok')
 end)

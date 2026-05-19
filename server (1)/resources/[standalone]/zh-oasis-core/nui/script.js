@@ -139,11 +139,31 @@ function toggleDrugSale(state, payload) {
         el.style.display = 'flex';
         document.getElementById('customer-name').innerText = payload.customerName || 'LOCAL_CITIZEN';
         document.getElementById('sale-rep-value').innerText = (payload.rep || 0) + ' / 1000';
-        // Populate drug inventory list
+        
+        // Display notoriety bonus in drug sale negotiation UI
+        const multEl = document.getElementById('drug-threat-multiplier');
+        if (multEl) {
+            const mult = payload.multiplier || 1.0;
+            if (mult > 1.0) {
+                multEl.style.display = 'block';
+                multEl.innerText = `NOTORIETY_BONUS: +${Math.floor((mult - 1.0) * 100)}%`;
+            } else {
+                multEl.style.display = 'none';
+            }
+        }
+
+        // Display favorite drug
+        const favEl = document.getElementById('customer-fav-drug');
+        if (favEl && payload.favDrugLabel) {
+            favEl.innerText = payload.favDrugLabel.toUpperCase();
+        }
+
+        // Populate drug inventory list (defensively handles both .drugs and .inventory)
         const list = document.getElementById('drug-inventory-list');
-        if (list && payload.drugs) {
+        const drugs = payload.drugs || payload.inventory;
+        if (list && drugs) {
             list.innerHTML = '';
-            payload.drugs.forEach(drug => {
+            drugs.forEach(drug => {
                 const div = document.createElement('div');
                 div.className = 'drug-inv-item';
                 div.onclick = () => selectDrug(drug, div);
@@ -632,7 +652,7 @@ function renderInventoryGrid(items) {
             const type = item.name.replace('clothing_', '');
             const slotEl = document.getElementById(`slot-${type}`);
             if (slotEl) {
-                slotEl.innerHTML = `<img src="nui://ox_inventory/web/images/${item.name}.png" style="width:100%; height:100%; object-fit:contain; border-radius:8px;">`;
+                slotEl.innerHTML = `<img src="nui://ox_inventory/html/images/${item.name}.png" style="width:100%; height:100%; object-fit:contain; border-radius:8px;">`;
                 slotEl.classList.add('has-item');
             }
             continue;
@@ -648,7 +668,7 @@ function renderInventoryGrid(items) {
 
     if (activeWeapon && weaponSlot) {
         weaponSlot.innerHTML = `
-            <img src="nui://ox_inventory/web/images/${activeWeapon.name}.png" style="width:100%; height:100%; object-fit:contain; border-radius:8px;">
+            <img src="nui://ox_inventory/html/images/${activeWeapon.name}.png" style="width:100%; height:100%; object-fit:contain; border-radius:8px;">
             <div class="equip-label" style="background:var(--ransom-amber); color:black;">${activeWeapon.label}</div>
         `;
         weaponSlot.classList.add('has-item');
@@ -665,7 +685,7 @@ function renderInventoryGrid(items) {
         if (item) {
             slot.classList.add('filled');
             slot.innerHTML = `
-                <img src="nui://ox_inventory/web/images/${item.name}.png" class="item-img">
+                <img src="nui://ox_inventory/html/images/${item.name}.png" class="item-img">
                 <div class="item-count">${item.count}</div>
                 <div class="item-label">${item.label}</div>
             `;
@@ -1070,6 +1090,28 @@ function updateTacticalHUD(data) {
 
     if (data.street) document.getElementById('street-name').innerText = data.street.toUpperCase();
     if (data.zone) document.getElementById('zone-name').innerText = data.zone.toUpperCase();
+
+    // Wanted stars update
+    const wContainer = document.getElementById('hud-wanted-stars');
+    if (wContainer) {
+        const threat = data.threatLevel || 0.0;
+        if (threat > 0.0) {
+            wContainer.style.display = 'flex';
+            // Each star represents 20% threat
+            for (let i = 1; i <= 5; i++) {
+                const star = document.getElementById(`wstar-${i}`);
+                if (star) {
+                    if (threat >= i * 20.0) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                }
+            }
+        } else {
+            wContainer.style.display = 'none';
+        }
+    }
 }
 
 window.addEventListener('keydown', (event) => {
@@ -1699,29 +1741,198 @@ window.addEventListener('message', (event) => {
     const action = event.data.action;
     if (action === 'openWorkbench') toggleWorkbench(true, event.data.weapon);
     if (action === 'openNPCDossier') openNPCDossier(event.data);
+    if (action === 'closeNPCDossier') closeNPCDossier();
     if (action === 'openNPCDialogue') openNPCDialogue(event.data);
+    if (action === 'updateDossierPosition') {
+        const el = document.getElementById('npc-dossier-ui');
+        if (el) {
+            if (event.data.visible) {
+                el.style.display = 'block';
+                el.style.position = 'absolute';
+                el.style.left = (event.data.x * 100) + '%';
+                el.style.top = (event.data.y * 100) + '%';
+                el.style.transform = 'translate(-50%, -50%)'; // perfectly center the projected panel over the NPC
+            } else {
+                el.style.display = 'none';
+            }
+        }
+    }
 });
 
-// Dual Tab Inventory Right Panel Switcher
+// Tri-Tab Inventory Right Panel Switcher
 function switchInvRightTab(tab) {
     const groupContent = document.getElementById('inv-right-group-content');
     const contractsContent = document.getElementById('inv-right-contracts-content');
+    const callersContent = document.getElementById('inv-right-callers-content');
     const groupBtn = document.getElementById('inv-tab-group-btn');
     const contractsBtn = document.getElementById('inv-tab-contracts-btn');
+    const callersBtn = document.getElementById('inv-tab-callers-btn');
 
-    if (!groupContent || !contractsContent || !groupBtn || !contractsBtn) return;
+    if (!groupContent || !contractsContent || !callersContent || !groupBtn || !contractsBtn || !callersBtn) return;
+
+    // Reset display
+    groupContent.style.display = 'none';
+    contractsContent.style.display = 'none';
+    callersContent.style.display = 'none';
+
+    // Reset active button class
+    groupBtn.classList.remove('active-tab');
+    contractsBtn.classList.remove('active-tab');
+    callersBtn.classList.remove('active-tab');
 
     if (tab === 'group') {
         groupContent.style.display = 'flex';
-        contractsContent.style.display = 'none';
         groupBtn.classList.add('active-tab');
-        contractsBtn.classList.remove('active-tab');
-    } else {
-        groupContent.style.display = 'none';
+    } else if (tab === 'contracts') {
         contractsContent.style.display = 'block';
-        groupBtn.classList.remove('active-tab');
         contractsBtn.classList.add('active-tab');
+    } else if (tab === 'callers') {
+        callersContent.style.display = 'flex';
+        callersBtn.classList.add('active-tab');
+        updateRecentCallersList();
     }
+}
+
+function updateRecentCallersList() {
+    const list = document.getElementById('inv-callers-list');
+    if (!list) return;
+
+    const defaultCallers = [
+        { name: "THE FIXER", id: "fixer", type: "incoming", msg: "EMP package is active and ready.", time: "2m ago", icon: "fa-user-secret", color: "var(--ransom-amber)" },
+        { name: "THE BROKER", id: "broker", type: "outgoing", msg: "New blueprints successfully decrypted.", time: "1h ago", icon: "fa-network-wired", color: "#007aff" },
+        { name: "CELL INFORMANT", id: "informant", type: "missed", msg: "Cops are scanning sector 4. Off-grid now.", time: "4h ago", icon: "fa-skull", color: "#ff3b30" }
+    ];
+
+    fetch(`https://${GetParentResourceName()}/getOnlineContacts`, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            list.innerHTML = '';
+            const allCallers = [...defaultCallers];
+            if (data && data.contacts && data.contacts.length > 0) {
+                data.contacts.forEach(c => {
+                    allCallers.unshift({
+                        name: c.name,
+                        id: c.id,
+                        type: "online",
+                        msg: "Operative active on secure network link.",
+                        time: "Active Now",
+                        icon: "fa-signal",
+                        color: "#2ecc71"
+                    });
+                });
+            }
+
+            allCallers.forEach(caller => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel';
+                card.style.cssText = 'padding:10px 14px; border-radius:10px; border-left:3px solid ' + caller.color + '; display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom: 2px;';
+                
+                let typeIcon = '';
+                if (caller.type === 'incoming') {
+                    typeIcon = '<i class="fas fa-phone-arrow-down-left" style="color:#2ecc71; margin-right:4px;"></i>Incoming';
+                } else if (caller.type === 'outgoing') {
+                    typeIcon = '<i class="fas fa-phone-arrow-up-right" style="color:#007aff; margin-right:4px;"></i>Outgoing';
+                } else if (caller.type === 'missed') {
+                    typeIcon = '<i class="fas fa-phone-slash" style="color:#ff3b30; margin-right:4px;"></i>Missed';
+                } else {
+                    typeIcon = '<i class="fas fa-circle-dot" style="color:#2ecc71; margin-right:4px;"></i>Secure Signal';
+                }
+
+                card.innerHTML = `
+                    <div style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.03); border:1px solid ${caller.color}; display:flex; align-items:center; justify-content:center;">
+                        <i class="fas ${caller.icon}" style="color:${caller.color}; font-size:11px;"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:11px; font-weight:900; color:white;">${caller.name}</span>
+                            <span style="font-size:7px; color:rgba(255,255,255,0.3); font-weight: 700;">${caller.time}</span>
+                        </div>
+                        <div style="font-size:9px; color:rgba(255,255,255,0.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; margin-top:2px;">"${caller.msg}"</div>
+                        <div style="font-size:7px; color:rgba(255,255,255,0.3); margin-top:3px;">${typeIcon}</div>
+                    </div>
+                    <button id="dial-btn-${caller.id}" style="background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.3); border-radius:6px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; color:#2ecc71; cursor:pointer; outline:none; transition:all 0.2s;">
+                        <i class="fas fa-phone" style="font-size:10px;"></i>
+                    </button>
+                `;
+                
+                const dialBtn = card.querySelector('button');
+                dialBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    dialContact(caller.id, caller.name);
+                };
+                dialBtn.addEventListener('mouseenter', () => {
+                    dialBtn.style.background = 'rgba(46,204,113,0.3)';
+                    dialBtn.style.transform = 'scale(1.05)';
+                });
+                dialBtn.addEventListener('mouseleave', () => {
+                    dialBtn.style.background = 'rgba(46,204,113,0.15)';
+                    dialBtn.style.transform = '';
+                });
+
+                list.appendChild(card);
+            });
+        }).catch(() => {
+            list.innerHTML = '';
+            defaultCallers.forEach(caller => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel';
+                card.style.cssText = 'padding:10px 14px; border-radius:10px; border-left:3px solid ' + caller.color + '; display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom: 2px;';
+                
+                let typeIcon = '';
+                if (caller.type === 'incoming') {
+                    typeIcon = '<i class="fas fa-phone-arrow-down-left" style="color:#2ecc71; margin-right:4px;"></i>Incoming';
+                } else if (caller.type === 'outgoing') {
+                    typeIcon = '<i class="fas fa-phone-arrow-up-right" style="color:#007aff; margin-right:4px;"></i>Outgoing';
+                } else {
+                    typeIcon = '<i class="fas fa-phone-slash" style="color:#ff3b30; margin-right:4px;"></i>Missed';
+                }
+
+                card.innerHTML = `
+                    <div style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.03); border:1px solid ${caller.color}; display:flex; align-items:center; justify-content:center;">
+                        <i class="fas ${caller.icon}" style="color:${caller.color}; font-size:11px;"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:11px; font-weight:900; color:white;">${caller.name}</span>
+                            <span style="font-size:7px; color:rgba(255,255,255,0.3); font-weight: 700;">${caller.time}</span>
+                        </div>
+                        <div style="font-size:9px; color:rgba(255,255,255,0.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; margin-top:2px;">"${caller.msg}"</div>
+                        <div style="font-size:7px; color:rgba(255,255,255,0.3); margin-top:3px;">${typeIcon}</div>
+                    </div>
+                    <button id="dial-btn-${caller.id}" style="background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.3); border-radius:6px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; color:#2ecc71; cursor:pointer; outline:none; transition:all 0.2s;">
+                        <i class="fas fa-phone" style="font-size:10px;"></i>
+                    </button>
+                `;
+                
+                const dialBtn = card.querySelector('button');
+                dialBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    dialContact(caller.id, caller.name);
+                };
+                dialBtn.addEventListener('mouseenter', () => {
+                    dialBtn.style.background = 'rgba(46,204,113,0.3)';
+                    dialBtn.style.transform = 'scale(1.05)';
+                });
+                dialBtn.addEventListener('mouseleave', () => {
+                    dialBtn.style.background = 'rgba(46,204,113,0.15)';
+                    dialBtn.style.transform = '';
+                });
+
+                list.appendChild(card);
+            });
+        });
+}
+
+function dialContact(id, name) {
+    const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/1657/1657-84.wav');
+    audio.volume = 0.25;
+    audio.play().catch(() => {});
+
+    fetch(`https://${GetParentResourceName()}/dialContact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id, name: name })
+    });
 }
 
 // GPS Waypoint Mark Post Back

@@ -102,3 +102,45 @@ RegisterCommand("testbridge", function(source, args, rawCommand)
         print("[zh-web-bridge] Test heist sync sent!")
     end
 end, true)
+
+-- Sync server status on player connection/disconnection
+local function SyncServerStatusOnEvent(playerName, eventType)
+    local players = GetPlayers()
+    local playerCount = #players
+    
+    -- If joining, account for the incoming player
+    if eventType == "connecting" then
+        playerCount = playerCount + 1
+    end
+
+    local maxClients = GetConvar("sv_maxclients", "48")
+    local gameBuild = GetConvar("sv_enforceGameBuild", "Unknown")
+    local projectName = GetConvar("sv_projectName", GetConvar("sv_hostname", "Unknown"))
+
+    print(string.format("[zh-web-bridge] Player '%s' is %s. Current players: %d/%s | Build: %s | Project: %s", 
+        playerName, eventType, playerCount, maxClients, gameBuild, projectName))
+
+    local payload = {
+        players_online = playerCount,
+        uptime = string.format("Active (Build %s)", gameBuild),
+        last_heartbeat = os.date("!%Y-%m-%dT%H:%M:%SZ")
+    }
+
+    SupabaseRequest("PATCH", "server_status?id=eq.1", payload, function(code, res)
+        if code == 200 or code == 204 then
+            print("[zh-web-bridge] Real-time server variables successfully updated on player join/leave.")
+        else
+            print("[zh-web-bridge] Failed to update server variables: " .. tostring(code))
+        end
+    end)
+end
+
+AddEventHandler('playerConnecting', function(name, setKickReason, deferrals)
+    SyncServerStatusOnEvent(name, "connecting")
+end)
+
+AddEventHandler('playerDropped', function(reason)
+    local name = GetPlayerName(source) or "Unknown Player"
+    SyncServerStatusOnEvent(name, "dropped")
+end)
+

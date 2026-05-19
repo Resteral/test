@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS `zh_operative_stats` (
     `citizenid` VARCHAR(50) PRIMARY KEY,
     `total_revenue` BIGINT DEFAULT 0,
     `heists_completed` INT DEFAULT 0,
+    `missions_completed` INT DEFAULT 0,
     `tactical_level` INT DEFAULT 1,
     `xp_standing` INT DEFAULT 0,
     `reputation_score` INT DEFAULT 100, -- Neutral standing
@@ -138,6 +139,7 @@ CREATE TABLE IF NOT EXISTS `zh_drug_market_standing` (
     `citizenid` VARCHAR(50) PRIMARY KEY,
     `rep_score` INT DEFAULT 0, -- 0-1000
     `total_sales` INT DEFAULT 0,
+    `total_revenue_earned` INT DEFAULT 0,
     `favorite_sector` VARCHAR(50) DEFAULT 'DOWNTOWN',
     `last_sale` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

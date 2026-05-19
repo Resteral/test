@@ -112,6 +112,8 @@ CreateThread(function()
             local zoneLabel = GetNameOfZone(pos.x, pos.y, pos.z)
             local zoneName = GetLabelText(zoneLabel)
             
+            local threatLevel = status['zh_threat_level'] or 0.0
+            
             -- Update NUI if visible
             if hudVisible then
                 SendNUIMessage({
@@ -125,7 +127,8 @@ CreateThread(function()
                         adrenaline = drugToxicity, -- Mapped to NUI's 4th bar
                         street = streetName,
                         zone = zoneName,
-                        isBuffed = (GetEntityHealth(ped) > 150)
+                        isBuffed = (GetEntityHealth(ped) > 150),
+                        threatLevel = threatLevel
                     }
                 })
             end

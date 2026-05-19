@@ -226,3 +226,29 @@ exports('useBluetoothMic', function(data, slot)
         lib.notify({ title = 'Sync Failed', description = 'No cellular manifest detected.', type = 'error' })
     end
 end)
+
+-- ── Dial Contact ──────────────────────────────────────────────────
+RegisterNUICallback('dialContact', function(data, cb)
+    local targetId = data.id
+    local name = data.name
+
+    isInventoryOpen = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'closeUI', ui = 'all' })
+
+    PlaySoundFrontend(-1, 'Event_Message_Inbound', 'GTAO_FM_Events_Soundset', 1)
+
+    if targetId == "fixer" then
+        exports.qbx_core:Notify("Connecting secure channel to THE FIXER...", "success")
+        TriggerEvent('zh-oasis:client:openFixerDialogue')
+    elseif targetId == "broker" then
+        exports.qbx_core:Notify("Connecting secure channel to THE BROKER...", "success")
+        OpenBrokerMenu()
+    elseif targetId == "informant" then
+        exports.qbx_core:Notify("Establishing link to CELL INFORMANT... Signal offline.", "error")
+    else
+        exports.qbx_core:Notify("Dialing Operative " .. name .. " (ID: " .. targetId .. ")... Secure channel establishing.", "success")
+        TriggerServerEvent('zh-phone:server:initiateCall', tonumber(targetId), name)
+    end
+    cb('ok')
+end)

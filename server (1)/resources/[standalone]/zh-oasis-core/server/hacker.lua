@@ -125,5 +125,7 @@ RegisterNetEvent('zh-oasis:server:processPickpocket', function(targetId, isPlaye
 end)
 
 RegisterNetEvent('zh-oasis:server:failedPickpocketAlert', function(targetId)
+    local src = source
     TriggerClientEvent('ox_lib:notify', targetId, { title = 'SECURITY_ALERT', description = 'Someone was just fumbling with your pockets!', type = 'error' })
+    exports['zh-oasis-core']:IncreasePlayerThreat(src, 12.0)
 end)

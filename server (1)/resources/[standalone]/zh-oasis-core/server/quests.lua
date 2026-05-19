@@ -77,6 +77,20 @@ RegisterNetEvent('zh-oasis:server:completeMission', function(id)
             exports.ox_inventory:AddItem(src, reward.item, reward.count or 1)
         end
 
+        -- Faction standing: Blackmarket Rep
+        local currentBMRep = player.PlayerData.metadata['zh_rep_blackmarket'] or 0
+        player.Functions.SetMetaData('zh_rep_blackmarket', currentBMRep + (reward.xp or 200))
+
+        -- Track missions completed (Missions won)
+        local cid = player.PlayerData.citizenid
+        local currentMissions = player.PlayerData.metadata['zh_missions_completed'] or 0
+        player.Functions.SetMetaData('zh_missions_completed', currentMissions + 1)
+
+        -- DB Save
+        pcall(function()
+            MySQL.query.await("INSERT INTO zh_operative_stats (citizenid, missions_completed) VALUES (?, 1) ON DUPLICATE KEY UPDATE missions_completed = missions_completed + 1", { cid })
+        end)
+
         -- Award Group/Squad Points
         local groupName = player.PlayerData.metadata['zh_group_name']
         local groupPoints = reward.xp or 0
@@ -149,6 +163,17 @@ RegisterNetEvent('zh-oasis:server:sellDrugToNPC', function(drug)
         payout = math.random(300, 500) -- Weed, etc.
     end
 
+    -- Threat Level Sales Payout Multiplier (Notoriety pricing up to 2.0x!)
+    local threatMultiplier = exports['zh-oasis-core']:GetThreatSalesMultiplier(src)
+    if threatMultiplier > 1.0 then
+        payout = math.floor(payout * threatMultiplier)
+        TriggerClientEvent('ox_lib:notify', src, {
+            title = 'NOTORIETY BONUS',
+            description = 'Your syndicate wanted status increased transaction reward by +' .. math.floor((threatMultiplier - 1.0) * 100) .. '%!',
+            type = 'warning'
+        })
+    end
+
     -- Payout clean/black money or Crypto
     if isRansom then
         local currentRC = player.PlayerData.metadata['zh_crypto_balance'] or 0
@@ -166,6 +191,13 @@ RegisterNetEvent('zh-oasis:server:sellDrugToNPC', function(drug)
             type = 'success'
         })
     end
+
+    -- Increase player threat level on clandestine transaction
+    local threatGain = 8.0
+    if isRansom then
+        threatGain = 18.0
+    end
+    exports['zh-oasis-core']:IncreasePlayerThreat(src, threatGain)
 
     -- Reward XP
     local xpReward = isRansom and 500 or 150
@@ -187,4 +219,54 @@ RegisterNetEvent('zh-oasis:server:completeRansomQuest', function()
 
     exports.ox_inventory:RemoveItem(src, 'ransom_drug', 1)
     TriggerEvent('zh-oasis:server:completeMission', 'sell_ransom')
+end)
+
+-- Pickpocket Citizen Server Event
+RegisterNetEvent('zh-oasis:server:pickpocketCitizen', function()
+    local src = source
+    local player = qbx:GetPlayer(src)
+    if not player then return end
+
+    -- 20% failure chance
+    if math.random(1, 100) <= 20 then
+        TriggerClientEvent('ox_lib:notify', src, { title = 'Pickpocket Failed', description = 'The citizen noticed you and screamed!', type = 'error' })
+        TriggerClientEvent('zh-oasis:client:pickpocketAlert', src)
+        exports['zh-oasis-core']:IncreasePlayerThreat(src, 15.0)
+        return
+    end
+
+    -- Pickpocket rewards!
+    local roll = math.random(1, 100)
+    if roll <= 45 then
+        -- Clean cash payout
+        local cashAmt = math.random(100, 350)
+        player.Functions.AddMoney('cash', cashAmt, "Pickpocket citizen")
+        TriggerClientEvent('ox_lib:notify', src, { title = 'Pickpocket Successful', description = 'Snatched $' .. cashAmt .. ' cash.', type = 'success' })
+    elseif roll <= 75 then
+        -- RC Payout (Crypto points)
+        local rcAmt = math.random(50, 150)
+        local currentRC = player.PlayerData.metadata['zh_crypto_balance'] or 0
+        player.Functions.SetMetaData('zh_crypto_balance', currentRC + rcAmt)
+        TriggerClientEvent('ox_lib:notify', src, { title = 'Pickpocket Successful', description = 'Snatched a hardware wallet containing ' .. rcAmt .. ' RC.', type = 'success' })
+    else
+        -- High-tier crafting/industrial item!
+        local items = {
+            'scrap_metal', 'steel_refined', 'aluminum_powder', 'ceramic_powder',
+            'titanium_ore', 'obsidian_fragment', 'butane_canister', 'electronic_parts'
+        }
+        local item = items[math.random(1, #items)]
+        local added, err = exports.ox_inventory:AddItem(src, item, 1)
+        if added then
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Pickpocket Successful', description = 'Snatched 1x ' .. item:upper() .. ' from their bag.', type = 'success' })
+        else
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Pickpocket Successful', description = 'Their pockets were full but yours are too!', type = 'inform' })
+        end
+    end
+
+    -- Small progression XP
+    if exports['zh-oasis-hub'] then
+        exports['zh-oasis-hub']:AddXP(src, 50, 'Clandestine Pickpocketing')
+    end
+
+    TriggerEvent('zh-oasis:server:syncAll', src)
 end)

@@ -17,6 +17,9 @@ RegisterServerEvent('zh-oasis:server:lootATM', function(netId)
     local player = qbx:GetPlayer(src)
     if not player then return end
 
+    -- Escalating threat due to kinetics ATM vault breach
+    exports['zh-oasis-core']:IncreasePlayerThreat(src, 25.0)
+
     local lootMult = 1.0
     -- In a real scenario, we'd check the client's state bag or pass the bonus
     -- For now, let's assume the client sends the request and we verify

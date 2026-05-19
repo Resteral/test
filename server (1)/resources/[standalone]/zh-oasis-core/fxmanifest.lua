@@ -18,6 +18,7 @@ client_scripts {
     '@ox_lib/init.lua',
     'client/init.lua',
     'client/hud.lua',
+    'client/threat.lua',
     'client/inventory.lua',
     'client/buffs.lua',
     'client/phone.lua',
@@ -59,7 +60,9 @@ client_scripts {
     'client/coords.lua',
     'client/mechanic.lua',
     'client/hacking.lua',
-    'client/workbench.lua'
+    'client/workbench.lua',
+    'client/safehouses.lua',
+    'client/menu.lua'
 }
 
 data_file 'FILE' 'nui/assets/anim_data.json'
@@ -68,7 +71,9 @@ server_scripts {
     '@oxmysql/lib/MySQL.lua',
     '@ox_lib/init.lua',
     'server/main.lua',
+    'server/threat.lua',
     'server/groups.lua',
+    'server/safehouses.lua',
     'server/police.lua',
     'server/drones.lua',
     'server/messenger.lua',
@@ -115,5 +120,7 @@ exports {
     'GetHackingBonus',
     'GetHeistBonus',
     'GetLootMultiplier',
-    'GetYieldMultiplier'
+    'GetYieldMultiplier',
+    'GetThreatSalesMultiplier',
+    'IncreasePlayerThreat'
 }

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group NPC Menu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="npc-menu">
+            
+            <div class="npc-header">
+                <div class="npc-info-left">
+                    <h1 id="npc-name">NPC Name</h1>
+                    <h3 id="npc-faction">Faction Name</h3>
+                </div>
+                <div class="npc-close" id="btn-close">&times;</div>
+            </div>
+
+            <div class="npc-body">
+                
+                <!-- Left Panel: Stats & Info -->
+                <div class="panel-left">
+                    <div class="dialogue-box">
+                        <span class="quote">"</span>
+                        <p id="npc-greeting">What do you want?</p>
+                        <span class="quote">"</span>
+                    </div>
+
+                    <div class="info-block">
+                        <h4>ABOUT</h4>
+                        <p id="npc-desc">Description goes here.</p>
+                    </div>
+
+                    <div class="info-block favorite-drug">
+                        <h4>PREFERRED PRODUCT</h4>
+                        <p id="npc-drug">None</p>
+                        <button id="btn-offer-drug" class="btn-action">Offer Product (+Rep)</button>
+                    </div>
+
+                    <div class="stats-box">
+                        <div class="stat">
+                            <span class="stat-label">REPUTATION</span>
+                            <span class="stat-value" id="stat-rep">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">GROUP POINTS</span>
+                            <span class="stat-value" id="stat-points" style="color: #4ade80;">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">DEALS DONE</span>
+                            <span class="stat-value" id="stat-deals" style="color: #a855f7;">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Tasks -->
+                <div class="panel-right">
+                    <h2 class="tasks-title">AVAILABLE TASKS</h2>
+                    <div class="tasks-list" id="tasks-container">
+                        <!-- JS injected tasks -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

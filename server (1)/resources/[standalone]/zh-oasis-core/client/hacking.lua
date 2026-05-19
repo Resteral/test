@@ -71,7 +71,12 @@ function AttemptDownload(usbItem, payloadCount)
         disable = { move = true, combat = true }
     }) then
         -- Minigame
-        local success = lib.skillCheck({'hard', 'hard', 'hard'}, {'w', 'a', 's', 'd'})
+        local success = nil
+        local p = promise.new()
+        exports['usb-hacking']:StartHackMinigame('number_sequence', payloadCount + 1, function(res)
+            p:resolve(res)
+        end)
+        success = Citizen.Await(p)
         ClearPedTasks(ped)
         
         if success then
