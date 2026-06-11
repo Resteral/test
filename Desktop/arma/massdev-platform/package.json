@@ -1,0 +1,22 @@
+{
+  "name": "massdev-platform",
+  "version": "1.0.0",
+  "description": "Nostalgic Social Media Platform for Verified Human Developers",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "keywords": [
+    "massdev",
+    "myspace",
+    "social-media",
+    "human-code",
+    "saas"
+  ],
+  "author": "MassDev Team",
+  "license": "MIT"
+}
