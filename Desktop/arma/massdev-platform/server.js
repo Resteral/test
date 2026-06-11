@@ -1044,6 +1044,400 @@ app.post('/api/debates/:id/vote', (req, res) => {
     res.status(200).json({ status: "VOTED", balance: globalDevCoinBalance, devcPrice: getDevcPrice(), debate });
 });
 
+// ====================================================
+// POP-UP STAGE DEBATE BACKEND CONTROLLER
+// ====================================================
+
+let stageDebate = {
+    id: `stage-${Date.now()}`,
+    status: "idle", // idle, debating, voting, finished
+    timer: 600,     // 10 minutes (600s)
+    speakers: {
+        A: null,    // { name: "modder_Sean", streamActive: true, tips: 0 }
+        B: null
+    },
+    spectatorsCount: 0,
+    comments: [],
+    votes: { A: 0, B: 0 },
+    winner: null,
+    voters: []      // to prevent duplicate voting
+};
+
+const stageSpectatorNames = ["cfx_mod_xx", "bot_slayer", "antigrav_fan", "deauth_wave", "aimbot_detector", "scrim_watcher", "resell_coder", "web3_dev", "ether_shibe", "sol_maxi"];
+const stageCommentTemplates = [
+    "Wow, Speaker A makes a great point about compile-time safety!",
+    "I disagree, Speaker B's argument on developer productivity is much stronger.",
+    "Is DEVC the currency for this debate contract?",
+    "Wait, are they streaming from an ESP32 micro-cam?",
+    "Tip sent! Keep going, this is heating up!",
+    "Solid counter-point on runtime latency.",
+    "Speaker A ELO is definitely higher than B's.",
+    "This popup stage layout is premium, loving the custom visualizer.",
+    "Cast your votes! 10 minutes went by fast.",
+    "WebRTC streams are super low latency here."
+];
+
+function simulateStageActivity() {
+    // Increment spectators count dynamically
+    if (Math.random() < 0.2) {
+        stageDebate.spectatorsCount = Math.max(10, stageDebate.spectatorsCount + Math.floor(Math.random() * 5) - 2);
+    }
+    
+    // Simulate spectator comments
+    if (Math.random() < 0.15) {
+        const randomName = stageSpectatorNames[Math.floor(Math.random() * stageSpectatorNames.length)];
+        const randomText = stageCommentTemplates[Math.floor(Math.random() * stageCommentTemplates.length)];
+        stageDebate.comments.push({
+            name: randomName,
+            text: randomText,
+            time: new Date().toLocaleTimeString()
+        });
+        if (stageDebate.comments.length > 50) stageDebate.comments.shift();
+    }
+    
+    // Simulate tips from spectators to speakers
+    if (Math.random() < 0.05) {
+        const randomName = stageSpectatorNames[Math.floor(Math.random() * stageSpectatorNames.length)];
+        const tipAmounts = [1, 5, 10];
+        const tipAmt = tipAmounts[Math.floor(Math.random() * tipAmounts.length)];
+        const targetSide = Math.random() < 0.5 ? "A" : "B";
+        const targetSpeaker = stageDebate.speakers[targetSide];
+        
+        if (targetSpeaker) {
+            targetSpeaker.tips = parseFloat((targetSpeaker.tips + tipAmt).toFixed(2));
+            
+            // If the speaker is modder_Sean, reward the global wallet balance!
+            if (targetSpeaker.name === "modder_Sean") {
+                globalDevCoinBalance = parseFloat((globalDevCoinBalance + tipAmt).toFixed(6));
+                stageDebate.comments.push({
+                    name: "SYSTEM",
+                    text: `@${randomName} tipped @modder_Sean ${tipAmt.toFixed(2)} DEVC! Balance credited!`,
+                    time: new Date().toLocaleTimeString()
+                });
+            } else {
+                stageDebate.comments.push({
+                    name: "SYSTEM",
+                    text: `@${randomName} tipped @${targetSpeaker.name} ${tipAmt.toFixed(2)} DEVC!`,
+                    time: new Date().toLocaleTimeString()
+                });
+            }
+            if (stageDebate.comments.length > 50) stageDebate.comments.shift();
+        }
+    }
+}
+
+function simulateSpectatorVotes() {
+    if (Math.random() < 0.45) {
+        const votesToAdd = Math.floor(Math.random() * 3) + 1;
+        const targetSide = Math.random() < 0.55 ? "A" : "B";
+        stageDebate.votes[targetSide] += votesToAdd;
+    }
+}
+
+// Background stage state loop (runs every second)
+setInterval(() => {
+    if (stageDebate.status === "debating") {
+        if (stageDebate.timer > 0) {
+            stageDebate.timer--;
+            simulateStageActivity();
+        } else {
+            // Transition to voting phase
+            stageDebate.status = "voting";
+            stageDebate.timer = 30; // 30s voting phase
+            stageDebate.votes = { A: 0, B: 0 };
+            stageDebate.voters = [];
+            stageDebate.comments.push({
+                name: "SYSTEM",
+                text: "Debate timer has expired! Voting phase is now open for 30 seconds.",
+                time: new Date().toLocaleTimeString()
+            });
+        }
+    } else if (stageDebate.status === "voting") {
+        if (stageDebate.timer > 0) {
+            stageDebate.timer--;
+            simulateSpectatorVotes();
+        } else {
+            // End debate, calculate winner
+            stageDebate.status = "finished";
+            
+            const votesA = stageDebate.votes.A;
+            const votesB = stageDebate.votes.B;
+            let resultText = "";
+            
+            if (votesA > votesB) {
+                stageDebate.winner = "A";
+                resultText = `Speaker A (${stageDebate.speakers.A ? stageDebate.speakers.A.name : 'Unknown'}) wins the debate by votes!`;
+            } else if (votesB > votesA) {
+                stageDebate.winner = "B";
+                resultText = `Speaker B (${stageDebate.speakers.B ? stageDebate.speakers.B.name : 'Unknown'}) wins the debate by votes!`;
+            } else {
+                stageDebate.winner = "draw";
+                resultText = "The debate ended in a tie/draw!";
+            }
+            
+            // Add threat/audit log
+            const time = new Date().toLocaleTimeString();
+            const winLog = {
+                server: `Debate Arena`,
+                type: "DEBATE_STAGE_RESOLVED",
+                badgetype: "badge-verified",
+                details: `Pop-up debate resolved. A: ${votesA} votes | B: ${votesB} votes. Outcome: ${resultText}`,
+                action: "RESOLVED",
+                timestamp: time
+            };
+            threatLogs.push(winLog);
+            if (threatLogs.length > 100) threatLogs.shift();
+            
+            stageDebate.comments.push({
+                name: "SYSTEM",
+                text: `Voting closed. ${resultText}`,
+                time: new Date().toLocaleTimeString()
+            });
+        }
+    }
+}, 1000);
+
+// API GET: Get current stage debate state
+app.get('/api/debates/stage', (req, res) => {
+    res.json(stageDebate);
+});
+
+// API POST: Join the stage debate
+app.post('/api/debates/stage/join', (req, res) => {
+    const { side, name } = req.body;
+    
+    if (stageDebate.status !== "idle" && stageDebate.status !== "finished") {
+        return res.status(400).json({ error: "Cannot join stage. A debate is currently active." });
+    }
+    
+    if (side !== "A" && side !== "B") {
+        return res.status(400).json({ error: "Invalid stage side." });
+    }
+    
+    if (stageDebate.speakers[side]) {
+        return res.status(400).json({ error: "Stage slot is already claimed." });
+    }
+    
+    // Check if user is already on the other slot
+    const otherSide = side === "A" ? "B" : "A";
+    if (stageDebate.speakers[otherSide] && stageDebate.speakers[otherSide].name === name) {
+        return res.status(400).json({ error: "You are already occupying the other speaker slot." });
+    }
+    
+    // If we were finished, clean up state when someone joins a new one
+    if (stageDebate.status === "finished") {
+        stageDebate.status = "idle";
+        stageDebate.timer = 600;
+        stageDebate.votes = { A: 0, B: 0 };
+        stageDebate.winner = null;
+        stageDebate.voters = [];
+        stageDebate.speakers = { A: null, B: null };
+        stageDebate.comments = [];
+        stageDebate.id = `stage-${Date.now()}`;
+    }
+    
+    stageDebate.speakers[side] = {
+        name: name || "Anonymous Modder",
+        streamActive: true,
+        tips: 0
+    };
+    
+    stageDebate.spectatorsCount = Math.max(stageDebate.spectatorsCount, 5);
+    
+    stageDebate.comments.push({
+        name: "SYSTEM",
+        text: `@${name || 'Anonymous'} went live on Speaker ${side} Stage!`,
+        time: new Date().toLocaleTimeString()
+    });
+    
+    console.log(`[🎙️ Stage] ${name} joined Speaker ${side} slot.`);
+    
+    res.json(stageDebate);
+});
+
+// API POST: Start the debate
+app.post('/api/debates/stage/start', (req, res) => {
+    if (stageDebate.status !== "idle") {
+        return res.status(400).json({ error: "Debate is already running or voting." });
+    }
+    
+    if (!stageDebate.speakers.A || !stageDebate.speakers.B) {
+        return res.status(400).json({ error: "Both Speaker slots must be occupied before starting." });
+    }
+    
+    stageDebate.status = "debating";
+    stageDebate.timer = 600; // 10 minutes
+    stageDebate.votes = { A: 0, B: 0 };
+    stageDebate.voters = [];
+    stageDebate.winner = null;
+    
+    stageDebate.comments.push({
+        name: "SYSTEM",
+        text: "The stage is LIVE! Both speakers have 10 minutes to debate the motion.",
+        time: new Date().toLocaleTimeString()
+    });
+    
+    console.log(`[🎙️ Stage] Debate started between @${stageDebate.speakers.A.name} and @${stageDebate.speakers.B.name}`);
+    res.json(stageDebate);
+});
+
+// API POST: Leave the stage debate
+app.post('/api/debates/stage/leave', (req, res) => {
+    const { side, name } = req.body;
+    
+    if (!stageDebate.speakers[side] || stageDebate.speakers[side].name !== name) {
+        return res.status(400).json({ error: "You are not occupying this speaker slot." });
+    }
+    
+    stageDebate.speakers[side] = null;
+    stageDebate.comments.push({
+        name: "SYSTEM",
+        text: `@${name} left the stage.`,
+        time: new Date().toLocaleTimeString()
+    });
+    
+    // If a speaker leaves, reset back to idle if it was debating
+    if (stageDebate.status === "debating") {
+        stageDebate.status = "idle";
+        stageDebate.timer = 600;
+        stageDebate.comments.push({
+            name: "SYSTEM",
+            text: "Debate interrupted. Resetting stage back to waiting.",
+            time: new Date().toLocaleTimeString()
+        });
+    }
+    
+    console.log(`[🎙️ Stage] ${name} left Speaker ${side} slot.`);
+    res.json(stageDebate);
+});
+
+// API POST: Tip a speaker
+app.post('/api/debates/stage/tip', (req, res) => {
+    const { side, amount } = req.body;
+    const tipAmt = parseFloat(amount) || 1.0;
+    const time = new Date().toLocaleTimeString();
+    
+    if (globalDevCoinBalance < tipAmt) {
+        return res.status(400).json({ error: `Insufficient DEVC balance. Tipping requires ${tipAmt.toFixed(2)} DEVC.` });
+    }
+    
+    const targetSpeaker = stageDebate.speakers[side];
+    if (!targetSpeaker) {
+        return res.status(400).json({ error: "No speaker active on this side to tip." });
+    }
+    
+    // Deduct tip from wallet
+    globalDevCoinBalance = parseFloat((globalDevCoinBalance - tipAmt).toFixed(6));
+    
+    // Trigger AMM sell pressure
+    executeAmmTrade(tipAmt, 'sell');
+    
+    targetSpeaker.tips = parseFloat((targetSpeaker.tips + tipAmt).toFixed(2));
+    
+    stageDebate.comments.push({
+        name: "SYSTEM",
+        text: `@modder_Sean tipped @${targetSpeaker.name} ${tipAmt.toFixed(2)} DEVC!`,
+        time: new Date().toLocaleTimeString()
+    });
+    
+    const tipLog = {
+        server: `Debate Arena`,
+        type: "DEBATE_STAGE_TIP",
+        badgetype: "badge-verified",
+        details: `Operator "modder_Sean" tipped Speaker ${side} (@${targetSpeaker.name}) ${tipAmt.toFixed(2)} DEVC. AMM pressure logged.`,
+        action: "TIPPED",
+        timestamp: time
+    };
+    threatLogs.push(tipLog);
+    if (threatLogs.length > 100) threatLogs.shift();
+    
+    console.log(`[🎙️ Stage] modder_Sean tipped Speaker ${side} (${targetSpeaker.name}) ${tipAmt} DEVC.`);
+    
+    res.json({ status: "TIPPED", balance: globalDevCoinBalance, devcPrice: getDevcPrice(), stage: stageDebate });
+});
+
+// API POST: Send a comment
+app.post('/api/debates/stage/comment', (req, res) => {
+    const { name, text } = req.body;
+    if (!text) return res.status(400).json({ error: "Comment text cannot be empty." });
+    
+    stageDebate.comments.push({
+        name: name || "modder_Sean",
+        text: text.substring(0, 100),
+        time: new Date().toLocaleTimeString()
+    });
+    if (stageDebate.comments.length > 50) stageDebate.comments.shift();
+    
+    res.json(stageDebate);
+});
+
+// API POST: Cast winner vote
+app.post('/api/debates/stage/vote', (req, res) => {
+    const { side, name } = req.body;
+    
+    if (stageDebate.status !== "voting") {
+        return res.status(400).json({ error: "Voting is not currently active." });
+    }
+    
+    if (side !== "A" && side !== "B") {
+        return res.status(400).json({ error: "Invalid vote target." });
+    }
+    
+    if (stageDebate.voters.includes(name)) {
+        return res.status(400).json({ error: "You have already cast a vote for this debate." });
+    }
+    
+    stageDebate.votes[side]++;
+    stageDebate.voters.push(name);
+    
+    stageDebate.comments.push({
+        name: "SYSTEM",
+        text: `@${name} cast a vote for Speaker ${side}!`,
+        time: new Date().toLocaleTimeString()
+    });
+    
+    res.json(stageDebate);
+});
+
+// API POST: Skip debate clock (Developer bypass for quick testing)
+app.post('/api/debates/stage/skip', (req, res) => {
+    if (stageDebate.status === "debating") {
+        stageDebate.timer = 0; // expires debate, triggers voting
+        console.log(`[🎙️ Stage] Developer skipped debate countdown clock.`);
+        res.json({ status: "SKIPPED", stage: stageDebate });
+    } else if (stageDebate.status === "voting") {
+        stageDebate.timer = 0; // expires voting, triggers resolution
+        console.log(`[🎙️ Stage] Developer skipped voting countdown clock.`);
+        res.json({ status: "SKIPPED", stage: stageDebate });
+    } else {
+        res.status(400).json({ error: "Debate is not active." });
+    }
+});
+
+// API POST: Reset stage debate (Admin bypass / reset)
+app.post('/api/debates/stage/reset', (req, res) => {
+    stageDebate = {
+        id: `stage-${Date.now()}`,
+        status: "idle",
+        timer: 600,
+        speakers: { A: null, B: null },
+        spectatorsCount: 0,
+        comments: [],
+        votes: { A: 0, B: 0 },
+        winner: null,
+        voters: []
+    };
+    
+    stageDebate.comments.push({
+        name: "SYSTEM",
+        text: "The debate stage has been manually reset by administration.",
+        time: new Date().toLocaleTimeString()
+    });
+    
+    console.log(`[🎙️ Stage] Debate stage has been reset.`);
+    res.json(stageDebate);
+});
+
 // API: Retrieve active server telemetry logs for the dashboard
 app.get('/api/threats', (req, res) => {
     res.json(threatLogs);

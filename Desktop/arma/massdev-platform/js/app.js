@@ -5230,6 +5230,11 @@ document.addEventListener('DOMContentLoaded', () => {
         renderLeaderboardTable();
         loadSponsoredHighlights();
 
+        window.adjustUserDebates = (amount) => {
+            userActivity.debates += amount;
+            renderLeaderboardTable();
+        };
+
         // 10s auto-refresh
         setInterval(loadSponsoredHighlights, 10000);
     };
@@ -5559,6 +5564,13 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('arena-stats-streak').innerText = `W${arenaState.streak}`;
         };
         renderPlayerProfile();
+
+        window.adjustArenaElo = (amount) => {
+            arenaState.elo += amount;
+            arenaState.matches += 1;
+            renderPlayerProfile();
+            appendHardwareLog(`[ARENA] ELO adjusted by ${amount}. New ELO: ${arenaState.elo}`);
+        };
 
         // ----------------------------------------------------
         // MATCHMAKER QUEUE SYSTEM
@@ -6681,9 +6693,736 @@ document.addEventListener('DOMContentLoaded', () => {
         loadVideos();
     };
 
+    // ----------------------------------------------------
+    // POP-UP STAGE DEBATE MODULE
+    // ----------------------------------------------------
+    const initStageDebateModule = () => {
+        const widget = document.getElementById('dialectics-stage-widget');
+        if (!widget) return;
+
+        // Elements
+        const statusBadge = document.getElementById('stage-status-badge');
+        const timerText = document.getElementById('stage-timer');
+        const spectatorsText = document.getElementById('stage-spectators');
+        const btnStart = document.getElementById('btn-stage-start');
+        const btnSkip = document.getElementById('btn-stage-skip');
+        const btnReset = document.getElementById('btn-stage-reset');
+
+        const speakerBoxA = document.getElementById('speaker-box-A');
+        const speakerBoxB = document.getElementById('speaker-box-B');
+        const nameA = document.getElementById('speaker-name-A');
+        const nameB = document.getElementById('speaker-name-B');
+        const badgeA = document.getElementById('speaker-badge-A');
+        const badgeB = document.getElementById('speaker-badge-B');
+        const videoA = document.getElementById('video-speaker-A');
+        const videoB = document.getElementById('video-speaker-B');
+        const canvasA = document.getElementById('canvas-speaker-A');
+        const canvasB = document.getElementById('canvas-speaker-B');
+        const overlayA = document.getElementById('visualizer-overlay-A');
+        const overlayB = document.getElementById('visualizer-overlay-B');
+        const dbA = document.getElementById('audio-db-A');
+        const dbB = document.getElementById('audio-db-B');
+
+        const btnJoinA = document.getElementById('btn-join-A');
+        const btnJoinB = document.getElementById('btn-join-B');
+        const btnLeaveA = document.getElementById('btn-leave-A');
+        const btnLeaveB = document.getElementById('btn-leave-B');
+        const btnMicA = document.getElementById('btn-mic-A');
+        const btnMicB = document.getElementById('btn-mic-B');
+        const btnCamA = document.getElementById('btn-cam-A');
+        const btnCamB = document.getElementById('btn-cam-B');
+
+        const tipsTotalA = document.getElementById('tips-total-A');
+        const tipsTotalB = document.getElementById('tips-total-B');
+        const btnTipsA = document.querySelectorAll('.btn-tip-A');
+        const btnTipsB = document.querySelectorAll('.btn-tip-B');
+
+        const votingPanel = document.getElementById('stage-voting-panel');
+        const btnVoteA = document.getElementById('btn-vote-A');
+        const btnVoteB = document.getElementById('btn-vote-B');
+        const voteBarA = document.getElementById('vote-bar-A');
+        const voteBarB = document.getElementById('vote-bar-B');
+        const votePercentA = document.getElementById('vote-percent-A');
+        const votePercentB = document.getElementById('vote-percent-B');
+
+        const chatMessages = document.getElementById('stage-chat-messages');
+        const chatInput = document.getElementById('stage-chat-input');
+        const btnChatSend = document.getElementById('btn-stage-chat-send');
+
+        // State variables
+        let lastDebateId = null;
+        let lastProcessedDebateId = null;
+        let isUserSpeaker = null; // null, "A", or "B"
+        let isMuted = false;
+        let isCamOff = false;
+        let localStream = null;
+        let audioContext = null;
+        let analyserNode = null;
+        let micSource = null;
+        let cancelVisualizerA = null;
+        let cancelVisualizerB = null;
+        let commentsHash = "";
+
+        // Waveform Drawing Helpers
+        const drawWaveform = (canvas, audioAnalyser, isBot = false, active = false) => {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            let animId;
+            const center = height / 2;
+
+            const draw = () => {
+                ctx.fillStyle = '#070913';
+                ctx.fillRect(0, 0, width, height);
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 10;
+
+                if (active) {
+                    ctx.strokeStyle = isBot ? '#00F2FE' : '#9B51E0';
+                    ctx.shadowColor = isBot ? 'rgba(0, 242, 254, 0.4)' : 'rgba(155, 81, 224, 0.4)';
+
+                    let dataArray = [];
+                    let amplitude = 0.15;
+                    if (audioAnalyser) {
+                        const bufferLength = audioAnalyser.frequencyBinCount;
+                        dataArray = new Uint8Array(bufferLength);
+                        audioAnalyser.getByteTimeDomainData(dataArray);
+
+                        let sum = 0;
+                        for (let i = 0; i < bufferLength; i++) {
+                            const v = (dataArray[i] - 128) / 128;
+                            sum += v * v;
+                        }
+                        amplitude = Math.sqrt(sum / bufferLength);
+                    } else if (isBot) {
+                        amplitude = 0.15 + Math.sin(Date.now() * 0.007) * 0.08;
+                    }
+
+                    ctx.beginPath();
+                    const pointsCount = 40;
+                    const sliceWidth = width / pointsCount;
+
+                    for (let i = 0; i <= pointsCount; i++) {
+                        const x = i * sliceWidth;
+                        let y = center;
+
+                        if (audioAnalyser && dataArray.length > 0) {
+                            const idx = Math.floor((i / pointsCount) * dataArray.length);
+                            const v = (dataArray[idx] - 128) / 128;
+                            y = center + v * center * 0.95;
+                        } else {
+                            const frequency = 0.04 + Math.sin(Date.now() * 0.001) * 0.015;
+                            y = center + Math.sin(x * frequency + Date.now() * 0.015) * center * amplitude;
+                        }
+
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // Second harmonic wave
+                    ctx.strokeStyle = isBot ? 'rgba(0, 242, 254, 0.35)' : 'rgba(155, 81, 224, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    for (let i = 0; i <= pointsCount; i++) {
+                        const x = i * sliceWidth;
+                        let y = center;
+                        if (audioAnalyser && dataArray.length > 0) {
+                            const idx = Math.floor((1 - i / pointsCount) * dataArray.length);
+                            const v = (dataArray[idx] - 128) / 128;
+                            y = center - v * center * 0.45;
+                        } else {
+                            const frequency = 0.025 + Math.cos(Date.now() * 0.0008) * 0.01;
+                            y = center + Math.cos(x * frequency - Date.now() * 0.01) * center * amplitude * 0.65;
+                        }
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                } else {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(0, center);
+                    ctx.lineTo(width, center);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                    ctx.font = '10px var(--font-sans)';
+                    ctx.textAlign = 'center';
+                    ctx.fillText("STAGE OFFLINE / STANDBY", width / 2, center - 12);
+                }
+                animId = requestAnimationFrame(draw);
+            };
+            draw();
+            return () => cancelAnimationFrame(animId);
+        };
+
+        // Initialize waveform standby visuals
+        const resetVisualizers = () => {
+            if (cancelVisualizerA) cancelVisualizerA();
+            if (cancelVisualizerB) cancelVisualizerB();
+            cancelVisualizerA = drawWaveform(canvasA, null, false, false);
+            cancelVisualizerB = drawWaveform(canvasB, null, false, false);
+        };
+        resetVisualizers();
+
+        // Start WebRTC capture
+        const startLocalCapture = async (side) => {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 180, frameRate: 15 },
+                    audio: true
+                });
+                isCamOff = false;
+                isMuted = false;
+            } catch (err) {
+                console.warn("Camera and Mic failed, trying mic only", err);
+                try {
+                    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    isCamOff = true;
+                    isMuted = false;
+                } catch (audioErr) {
+                    console.error("Audio capture failed", audioErr);
+                    appendHardwareLog("[STAGE] Media capture permission denied. Falling back to simulation mode.");
+                    alert("⚠️ MEDIA ACCESS BLOCKED: Microphone/camera access was blocked or is unavailable. Joining stage as a virtual audio presenter.");
+                    localStream = null;
+                }
+            }
+
+            // Setup preview streams
+            if (localStream) {
+                const targetVideo = side === "A" ? videoA : videoB;
+                const targetCanvas = side === "A" ? canvasA : canvasB;
+                const targetOverlay = side === "A" ? overlayA : overlayB;
+                const targetDb = side === "A" ? dbA : dbB;
+
+                if (!isCamOff) {
+                    targetVideo.srcObject = localStream;
+                    targetVideo.style.display = "block";
+                    targetCanvas.style.display = "none";
+                } else {
+                    targetVideo.style.display = "none";
+                    targetCanvas.style.display = "block";
+                }
+
+                // Audio analyzer setup
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyserNode = audioContext.createAnalyser();
+                    analyserNode.fftSize = 64;
+                    micSource = audioContext.createMediaStreamSource(localStream);
+                    micSource.connect(analyserNode);
+
+                    // Animate visualizer
+                    if (side === "A") {
+                        if (cancelVisualizerA) cancelVisualizerA();
+                        cancelVisualizerA = drawWaveform(canvasA, analyserNode, false, true);
+                    } else {
+                        if (cancelVisualizerB) cancelVisualizerB();
+                        cancelVisualizerB = drawWaveform(canvasB, analyserNode, false, true);
+                    }
+
+                    targetOverlay.style.opacity = "1";
+
+                    // volume dB telemetry loop
+                    const volumeInterval = setInterval(() => {
+                        if (!localStream) {
+                            clearInterval(volumeInterval);
+                            return;
+                        }
+                        const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+                        analyserNode.getByteFrequencyData(dataArray);
+                        let sum = 0;
+                        dataArray.forEach(v => sum += v);
+                        const avg = sum / dataArray.length;
+                        const pct = Math.min(100, Math.round((avg / 255) * 100));
+                        targetDb.innerText = isMuted ? "MUTED" : `${pct}%`;
+                    }, 200);
+
+                } catch (audioCtxErr) {
+                    console.error("AudioContext initialization failed", audioCtxErr);
+                }
+            }
+        };
+
+        const stopLocalCapture = () => {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+            videoA.style.display = "none";
+            videoB.style.display = "none";
+            canvasA.style.display = "block";
+            canvasB.style.display = "block";
+            overlayA.style.opacity = "0";
+            overlayB.style.opacity = "0";
+            resetVisualizers();
+        };
+
+        // Stage operations
+        const joinStage = async (side) => {
+            try {
+                const res = await fetch('/api/debates/stage/join', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ side, name: "modder_Sean" })
+                });
+
+                if (res.ok) {
+                    isUserSpeaker = side;
+                    appendHardwareLog(`[STAGE] Successfully went live on Speaker ${side} Stage.`);
+                    await startLocalCapture(side);
+                    syncStageState();
+                } else {
+                    const err = await res.json();
+                    alert(`⚠️ Failed to join stage: ${err.error}`);
+                }
+            } catch (err) {
+                console.error("Error joining stage:", err);
+            }
+        };
+
+        const leaveStage = async () => {
+            if (!isUserSpeaker) return;
+            try {
+                const res = await fetch('/api/debates/stage/leave', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ side: isUserSpeaker, name: "modder_Sean" })
+                });
+
+                if (res.ok) {
+                    stopLocalCapture();
+                    isUserSpeaker = null;
+                    appendHardwareLog(`[STAGE] Left the debate stage.`);
+                    syncStageState();
+                }
+            } catch (err) {
+                console.error("Error leaving stage:", err);
+            }
+        };
+
+        // Sync and render stage loop
+        const syncStageState = async () => {
+            try {
+                const res = await fetch('/api/debates/stage');
+                if (!res.ok) return;
+
+                const stage = await res.json();
+                lastDebateId = stage.id;
+
+                // 1. Render HUD & status
+                let stateLabel = "STAGE IDLE";
+                let badgeColor = "var(--accent-cyan)";
+                let borderBg = "rgba(0, 242, 254, 0.15)";
+                
+                if (stage.status === "debating") {
+                    stateLabel = "LIVE DEBATING";
+                    badgeColor = "var(--color-danger)";
+                    borderBg = "rgba(255, 51, 102, 0.15)";
+                } else if (stage.status === "voting") {
+                    stateLabel = "VOTING PHASE";
+                    badgeColor = "var(--color-warning)";
+                    borderBg = "rgba(255, 171, 0, 0.15)";
+                } else if (stage.status === "finished") {
+                    stateLabel = "DEBATE RESOLVED";
+                    badgeColor = "var(--color-success)";
+                    borderBg = "rgba(0, 230, 118, 0.15)";
+                }
+
+                statusBadge.innerText = stateLabel;
+                statusBadge.style.color = badgeColor;
+                statusBadge.style.background = borderBg;
+                statusBadge.style.borderColor = badgeColor.replace(')', ', 0.25)');
+
+                // Timer tick format
+                const mins = Math.floor(stage.timer / 60);
+                const secs = stage.timer % 60;
+                timerText.innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+                spectatorsText.innerText = stage.spectatorsCount.toLocaleString();
+
+                // 2. Start buttons view
+                if (stage.status === "idle" && stage.speakers.A && stage.speakers.B) {
+                    btnStart.style.display = "block";
+                } else {
+                    btnStart.style.display = "none";
+                }
+
+                if (stage.status === "debating" || stage.status === "voting") {
+                    btnSkip.style.display = "block";
+                } else {
+                    btnSkip.style.display = "none";
+                }
+
+                // 3. Render Speakers slots
+                // Speaker A
+                if (stage.speakers.A) {
+                    nameA.innerText = stage.speakers.A.name;
+                    badgeA.innerText = "ON STAGE";
+                    badgeA.style.color = "var(--color-success)";
+                    badgeA.style.background = "rgba(0, 230, 118, 0.1)";
+                    btnJoinA.style.display = "none";
+
+                    if (stage.speakers.A.name === "modder_Sean") {
+                        btnLeaveA.style.display = "block";
+                        btnMicA.style.display = "block";
+                        btnCamA.style.display = "block";
+                        btnMicA.innerText = isMuted ? "🔇" : "🎤";
+                        btnCamA.innerText = isCamOff ? "🎦" : "📷";
+                    } else {
+                        btnLeaveA.style.display = "none";
+                        btnMicA.style.display = "none";
+                        btnCamA.style.display = "none";
+
+                        // Draw active bot visualizer if we haven't already
+                        if (!cancelVisualizerA) {
+                            cancelVisualizerA = drawWaveform(canvasA, null, true, true);
+                        }
+                    }
+                    tipsTotalA.innerText = `${stage.speakers.A.tips.toFixed(2)} DEVC`;
+                } else {
+                    nameA.innerText = "Waiting for Speaker...";
+                    badgeA.innerText = "OFFLINE";
+                    badgeA.style.color = "var(--text-secondary)";
+                    badgeA.style.background = "rgba(255,255,255,0.05)";
+                    btnJoinA.style.display = stage.status === "idle" ? "block" : "none";
+                    btnLeaveA.style.display = "none";
+                    btnMicA.style.display = "none";
+                    btnCamA.style.display = "none";
+                    tipsTotalA.innerText = "0.00 DEVC";
+                    if (cancelVisualizerA) {
+                        cancelVisualizerA();
+                        cancelVisualizerA = null;
+                        resetVisualizers();
+                    }
+                }
+
+                // Speaker B
+                if (stage.speakers.B) {
+                    nameB.innerText = stage.speakers.B.name;
+                    badgeB.innerText = "ON STAGE";
+                    badgeB.style.color = "var(--accent-cyan)";
+                    badgeB.style.background = "rgba(0, 242, 254, 0.1)";
+                    btnJoinB.style.display = "none";
+
+                    if (stage.speakers.B.name === "modder_Sean") {
+                        btnLeaveB.style.display = "block";
+                        btnMicB.style.display = "block";
+                        btnCamB.style.display = "block";
+                        btnMicB.innerText = isMuted ? "🔇" : "🎤";
+                        btnCamB.innerText = isCamOff ? "🎦" : "📷";
+                    } else {
+                        btnLeaveB.style.display = "none";
+                        btnMicB.style.display = "none";
+                        btnCamB.style.display = "none";
+
+                        if (!cancelVisualizerB) {
+                            cancelVisualizerB = drawWaveform(canvasB, null, true, true);
+                        }
+                    }
+                    tipsTotalB.innerText = `${stage.speakers.B.tips.toFixed(2)} DEVC`;
+                } else {
+                    nameB.innerText = "Waiting for Speaker...";
+                    badgeB.innerText = "OFFLINE";
+                    badgeB.style.color = "var(--text-secondary)";
+                    badgeB.style.background = "rgba(255,255,255,0.05)";
+                    btnJoinB.style.display = stage.status === "idle" ? "block" : "none";
+                    btnLeaveB.style.display = "none";
+                    btnMicB.style.display = "none";
+                    btnCamB.style.display = "none";
+                    tipsTotalB.innerText = "0.00 DEVC";
+                    if (cancelVisualizerB) {
+                        cancelVisualizerB();
+                        cancelVisualizerB = null;
+                        resetVisualizers();
+                    }
+                }
+
+                // 4. Voting Panel rendering
+                if (stage.status === "voting") {
+                    votingPanel.style.display = "flex";
+                    btnVoteA.innerText = `Vote A: ${stage.speakers.A ? stage.speakers.A.name : 'Speaker A'}`;
+                    btnVoteB.innerText = `Vote B: ${stage.speakers.B ? stage.speakers.B.name : 'Speaker B'}`;
+
+                    const totalV = stage.votes.A + stage.votes.B;
+                    const pctA = totalV === 0 ? 50 : Math.round((stage.votes.A / totalV) * 100);
+                    const pctB = totalV === 0 ? 50 : 100 - pctA;
+
+                    voteBarA.style.width = `${pctA}%`;
+                    voteBarB.style.width = `${pctB}%`;
+                    votePercentA.innerText = `${pctA}% (${stage.votes.A} votes)`;
+                    votePercentB.innerText = `${pctB}% (${stage.votes.B} votes)`;
+                } else {
+                    votingPanel.style.display = "none";
+                }
+
+                // 5. Comments Sync (Compare hash or clear redraw)
+                const currentCommentsHash = stage.comments.map(c => `${c.name}:${c.text}`).join('|');
+                if (commentsHash !== currentCommentsHash) {
+                    commentsHash = currentCommentsHash;
+                    chatMessages.innerHTML = "";
+                    stage.comments.forEach(c => {
+                        const row = document.createElement('div');
+                        row.style.lineHeight = "1.35";
+                        row.style.marginBottom = "0.25rem";
+                        
+                        let labelColor = "var(--text-secondary)";
+                        let labelStyle = "font-weight:700;";
+                        
+                        if (c.name === "SYSTEM") {
+                            labelColor = "var(--color-warning)";
+                            labelStyle = "font-weight:800; font-family:var(--font-mono);";
+                        } else if (c.name === "modder_Sean") {
+                            labelColor = "var(--accent-cyan)";
+                            labelStyle = "font-weight:800;";
+                        } else if (stage.speakers.A && c.name === stage.speakers.A.name) {
+                            labelColor = "var(--accent-purple)";
+                        } else if (stage.speakers.B && c.name === stage.speakers.B.name) {
+                            labelColor = "var(--accent-cyan)";
+                        }
+
+                        row.innerHTML = `<span style="color:${labelColor}; ${labelStyle} margin-right:0.35rem;">@${c.name}:</span> <span style="color:#FFF;">${c.text}</span>`;
+                        chatMessages.appendChild(row);
+                    });
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+
+                // 6. Handle debate finish ELO boost / penalty logic
+                if (stage.status === "finished" && lastProcessedDebateId !== stage.id) {
+                    let wasUserIn = false;
+                    let userSide = "";
+                    if (stage.speakers.A && stage.speakers.A.name === "modder_Sean") {
+                        wasUserIn = true;
+                        userSide = "A";
+                    } else if (stage.speakers.B && stage.speakers.B.name === "modder_Sean") {
+                        wasUserIn = true;
+                        userSide = "B";
+                    }
+
+                    if (wasUserIn) {
+                        lastProcessedDebateId = stage.id;
+                        stopLocalCapture();
+                        isUserSpeaker = null;
+
+                        if (stage.winner === userSide) {
+                            window.adjustArenaElo(25);
+                            window.adjustUserDebates(1);
+                            
+                            if (window.spaceParticles) {
+                                for (let i = 0; i < 50; i++) {
+                                    window.spaceParticles.push({
+                                        x: 0, y: 0, z: 0,
+                                        vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, vz: (Math.random() - 0.5) * 8,
+                                        size: Math.random() * 4 + 1, color: '#00E676', life: 1.5
+                                    });
+                                }
+                            }
+                            alert(`🏆 DEBATE STAGE VICTORY!\n\nYou won the decentralized stage debate by popular spectator voting!\n\n+25 ELO points gained!\nDebates record incremented on the Social Ladder!`);
+                        } else if (stage.winner === "draw") {
+                            window.adjustUserDebates(1);
+                            alert(`🤝 DEBATE STAGE DRAW!\n\nThe debate has concluded in a tie vote!\n\nELO is unaffected. Debates record logged (+1 activity count).`);
+                        } else {
+                            window.adjustArenaElo(-15);
+                            window.adjustUserDebates(1);
+                            alert(`📉 DEBATE STAGE DEFEAT!\n\nSpectator voting crowned your opponent the debate winner.\n\n-15 ELO points rating adjusted.\nActivity count incremented on Social Ladder.`);
+                        }
+                    }
+                }
+
+            } catch (err) {
+                console.error("Error syncing stage debate:", err);
+            }
+        };
+
+        // Event triggers
+        btnJoinA.addEventListener('click', () => joinStage("A"));
+        btnJoinB.addEventListener('click', () => joinStage("B"));
+        btnLeaveA.addEventListener('click', leaveStage);
+        btnLeaveB.addEventListener('click', leaveStage);
+
+        // Mic and Camera toggles
+        const toggleMic = () => {
+            if (!localStream) return;
+            const audioTrack = localStream.getAudioTracks()[0];
+            if (audioTrack) {
+                audioTrack.enabled = !audioTrack.enabled;
+                isMuted = !audioTrack.enabled;
+                appendHardwareLog(`[STAGE] Mute toggled: ${isMuted}`);
+                syncStageState();
+            }
+        };
+
+        const toggleCam = () => {
+            if (!localStream) return;
+            const videoTrack = localStream.getVideoTracks()[0];
+            if (videoTrack) {
+                videoTrack.enabled = !videoTrack.enabled;
+                isCamOff = !videoTrack.enabled;
+
+                const targetVideo = isUserSpeaker === "A" ? videoA : videoB;
+                const targetCanvas = isUserSpeaker === "A" ? canvasA : canvasB;
+
+                if (!isCamOff) {
+                    targetVideo.style.display = "block";
+                    targetCanvas.style.display = "none";
+                } else {
+                    targetVideo.style.display = "none";
+                    targetCanvas.style.display = "block";
+                }
+
+                appendHardwareLog(`[STAGE] Camera toggled: ${isCamOff ? "OFF" : "ON"}`);
+                syncStageState();
+            }
+        };
+
+        btnMicA.addEventListener('click', toggleMic);
+        btnMicB.addEventListener('click', toggleMic);
+        btnCamA.addEventListener('click', toggleCam);
+        btnCamB.addEventListener('click', toggleCam);
+
+        // Tips
+        const sendTip = async (side, amount) => {
+            try {
+                const res = await fetch('/api/debates/stage/tip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ side, amount })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    window.updateGlobalWalletBalance(data.balance, data.devcPrice);
+                    appendHardwareLog(`[WALLET] Sent tip of ${amount} DEVC to Speaker ${side}.`);
+                    syncStageState();
+                } else {
+                    const err = await res.json();
+                    alert(`⚠️ Staking/tipping failed: ${err.error}`);
+                }
+            } catch (err) {
+                console.error("Tip network error", err);
+            }
+        };
+
+        btnTipsA.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const amount = parseFloat(btn.getAttribute('data-amount'));
+                sendTip("A", amount);
+            });
+        });
+
+        btnTipsB.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const amount = parseFloat(btn.getAttribute('data-amount'));
+                sendTip("B", amount);
+            });
+        });
+
+        // Chat send
+        const sendComment = async () => {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            try {
+                const res = await fetch('/api/debates/stage/comment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: "modder_Sean", text })
+                });
+
+                if (res.ok) {
+                    chatInput.value = "";
+                    syncStageState();
+                }
+            } catch (err) {
+                console.error("Comment post error", err);
+            }
+        };
+
+        btnChatSend.addEventListener('click', sendComment);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendComment();
+        });
+
+        // Start Debate
+        btnStart.addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/debates/stage/start', { method: 'POST' });
+                if (res.ok) {
+                    appendHardwareLog(`[STAGE] Decentralized stage debate contract started.`);
+                    syncStageState();
+                }
+            } catch (err) {
+                console.error("Start debate error", err);
+            }
+        });
+
+        // Cast Vote
+        const castVote = async (side) => {
+            try {
+                const res = await fetch('/api/debates/stage/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ side, name: "modder_Sean" })
+                });
+
+                if (res.ok) {
+                    appendHardwareLog(`[STAGE] Cast vote for Speaker ${side}.`);
+                    syncStageState();
+                } else {
+                    const err = await res.json();
+                    alert(`⚠️ Vote submission failed: ${err.error}`);
+                }
+            } catch (err) {
+                console.error("Vote network error", err);
+            }
+        };
+
+        btnVoteA.addEventListener('click', () => castVote("A"));
+        btnVoteB.addEventListener('click', () => castVote("B"));
+
+        // Developer Skip Clock
+        btnSkip.addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/debates/stage/skip', { method: 'POST' });
+                if (res.ok) {
+                    appendHardwareLog(`[STAGE] Developer bypassed debate countdown clock.`);
+                    syncStageState();
+                }
+            } catch (err) {
+                console.error("Skip clock error", err);
+            }
+        });
+
+        // Admin Reset Stage
+        btnReset.addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/debates/stage/reset', { method: 'POST' });
+                if (res.ok) {
+                    stopLocalCapture();
+                    isUserSpeaker = null;
+                    appendHardwareLog(`[STAGE] Admin reset debate stage.`);
+                    syncStageState();
+                }
+            } catch (err) {
+                console.error("Reset stage error", err);
+            }
+        });
+
+        // Initialize state sync interval
+        syncStageState();
+        setInterval(syncStageState, 2000);
+    };
+
     initSecureGatewayModule();
     initArenaModule();
     initMediaModule();
+    initStageDebateModule();
 
     // Initial render
     renderActiveChannelMessages();
