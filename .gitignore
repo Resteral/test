@@ -3,3 +3,4 @@ cache/
 *.log
 server (1)/
 txData/
+.vercel
